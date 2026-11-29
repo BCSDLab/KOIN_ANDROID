@@ -123,11 +123,18 @@ jobs:
           cp "$apk" ./koin-qa.apk
 
       - name: Install Maestro 2.2.0
+        env:
+          MAESTRO_VERSION: "2.2.0"
+          MAESTRO_SHA256: "6de501d2e8adf2d60f4b6b3174dc4b5e393f2f2617245d350a659627dccb0922"
         run: |
-          export MAESTRO_VERSION=2.2.0
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          "$HOME/.maestro/bin/maestro" --version
+          archive="$RUNNER_TEMP/maestro.zip"
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --location --silent --show-error \
+            "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip" \
+            --output "$archive"
+          printf '%s  %s\n' "$MAESTRO_SHA256" "$archive" | sha256sum --check --strict
+          unzip -q "$archive" -d "$RUNNER_TEMP/maestro-cli"
+          echo "$RUNNER_TEMP/maestro-cli/maestro/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/maestro-cli/maestro/bin/maestro" --version
 
       - name: Enable KVM permissions
         run: sudo chmod 666 /dev/kvm
