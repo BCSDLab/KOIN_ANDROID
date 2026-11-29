@@ -22,13 +22,16 @@ jobs:
     timeout-minutes: 45
     outputs:
       date: ${{ steps.date.outputs.date }}
+      source_sha: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
-        # Scheduled workflows run on the default branch; test production explicitly.
+        # Resolve production once for schedules; other events use their immutable commit.
         with:
-          ref: ${{ github.event_name == 'schedule' && 'production' || github.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'production' || github.sha }}
 
-
+      - name: Pin APK source revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Get execution date (KST)
         id: date
         run: echo "date=$(TZ=Asia/Seoul date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
@@ -91,9 +94,21 @@ jobs:
           - settings
     steps:
       - uses: actions/checkout@v4
-        # Keep the runner and flows on the workflow revision, not the APK's production ref.
+        # Keep the runner contract on the workflow revision.
         with:
           ref: ${{ github.workflow_sha }}
+
+      - name: Check out APK-matched Maestro flows
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.source_sha }}
+          path: .maestro-source
+          sparse-checkout: .maestro
+
+      - name: Stage APK-matched Maestro flows
+        run: |
+          rm -rf .maestro
+          mv .maestro-source/.maestro .maestro
 
       - name: Download stage QA APK
         uses: actions/download-artifact@v4
