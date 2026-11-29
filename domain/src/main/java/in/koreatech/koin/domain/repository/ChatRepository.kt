@@ -34,7 +34,7 @@ interface ChatRepository {
     @Deprecated("Use subscribeLostItemChatRoom")
     fun subscribeChatRoom(articleId: Int, chatRoomId: Int): Flow<ChatMessage>
 
-    @Deprecated("Use subscribeLostItemChatList")
+    @Deprecated("Use subscribeChatRooms")
     fun subscribeChatList(userId: Int): Flow<List<ChatListItem>>
 
     @Deprecated("Use sendLostItemChatMessage")
@@ -57,7 +57,7 @@ interface ChatRepository {
         chatRoomId: Int
     ): Flow<ChatRoomMessage>
 
-    fun subscribeLostItemChatList(): Flow<List<ChatRoomInfo>>
+    fun subscribeChatRooms(): Flow<List<ChatRoomInfo>>
 
     suspend fun sendLostItemChatMessage(
         articleId: Int,

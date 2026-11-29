@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.koreatech.koin.core.viewmodel.BaseViewModel
 import `in`.koreatech.koin.core.viewmodel.SingleLiveEvent
 import `in`.koreatech.koin.domain.model.user.User
-import `in`.koreatech.koin.domain.usecase.chat.GetChatListUseCase
+import `in`.koreatech.koin.domain.usecase.chat.GetChatRoomsUseCase
 import `in`.koreatech.koin.domain.usecase.session.GetSessionIdUseCase
 import `in`.koreatech.koin.domain.usecase.setting.GetDeveloperSettingUseCase
 import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
@@ -18,8 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -29,7 +27,7 @@ class KoinNavigationDrawerViewModel @Inject constructor(
     private val updateDeviceTokenUseCase: UpdateDeviceTokenUseCase,
     private val userLogoutUseCase: UserLogoutUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase,
-    private val getChatListUseCase: GetChatListUseCase,
+    private val getChatRoomsUseCase: GetChatRoomsUseCase,
     private val getDeveloperSettingUseCase: GetDeveloperSettingUseCase,
     private val getSessionIdUseCase: GetSessionIdUseCase
 ) : BaseViewModel() {
@@ -59,19 +57,10 @@ class KoinNavigationDrawerViewModel @Inject constructor(
 
     fun getUnreadMessageCount() = viewModelScope.launch {
         if (userInfoFlow.value == User.Anonymous) return@launch
-        var tempUnReadMessageCount = 0
-        getChatListUseCase().catch {
+        getChatRoomsUseCase().onSuccess { rooms ->
+            _unReadMessageCount.value = rooms.sumOf { it.unreadMessageCount }
+        }.onFailure {
             Timber.e("Failed to get chat list: ${it.message}")
-        }.collectLatest { messages ->
-            messages.forEach { message ->
-                tempUnReadMessageCount += message.unReadMessageCount
-            }
-        }
-
-        if (tempUnReadMessageCount == _unReadMessageCount.value) {
-            return@launch
-        } else {
-            _unReadMessageCount.value = tempUnReadMessageCount
         }
     }
 

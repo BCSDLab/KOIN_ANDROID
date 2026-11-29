@@ -27,22 +27,16 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.chat.R
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-
-private val CHAT_LIST_TIME_FORMATTER = DateTimeFormatter.ofPattern("a hh:mm")
 
 @Composable
 fun ChatListItem(
     title: String,
     recentMessage: String,
     imageUrl: String,
-    lastMessageAt: LocalTime,
+    lastMessageAt: String?,
     unReadMessageCount: Int,
     modifier: Modifier = Modifier
 ) {
-    val convertedLastMessageTime = lastMessageAt.format(CHAT_LIST_TIME_FORMATTER)
-
     Row(
         modifier =
         modifier
@@ -105,11 +99,13 @@ fun ChatListItem(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Text(
-                    text = convertedLastMessageTime,
-                    style = RebrandKoinTheme.typography.regular12,
-                    color = RebrandKoinTheme.colors.neutral500
-                )
+                if (lastMessageAt != null) {
+                    Text(
+                        text = lastMessageAt,
+                        style = RebrandKoinTheme.typography.regular12,
+                        color = RebrandKoinTheme.colors.neutral500
+                    )
+                }
             }
 
             Row(

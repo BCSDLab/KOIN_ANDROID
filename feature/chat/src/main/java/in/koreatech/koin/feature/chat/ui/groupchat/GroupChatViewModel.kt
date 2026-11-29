@@ -8,6 +8,7 @@ import `in`.koreatech.koin.core.navigation.ChatDomain
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_CONTEXT_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_DOMAIN_TYPE
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_ROOM_ID
+import `in`.koreatech.koin.core.navigation.utils.EXTRA_COMMON_CHAT_ROOM_ID
 import `in`.koreatech.koin.domain.error.chat.KoinChatException
 import `in`.koreatech.koin.domain.model.chat.ChatConnectionState
 import `in`.koreatech.koin.domain.model.chat.ChatDomainType
@@ -65,6 +66,7 @@ class GroupChatViewModel @Inject internal constructor(
     private val domainType = ChatDomain.valueOf(checkNotNull(savedStateHandle[EXTRA_CHAT_DOMAIN_TYPE])).toChatDomainType()
     private val contextId: Int = checkNotNull(savedStateHandle[EXTRA_CHAT_CONTEXT_ID])
     private val legacyChatRoomId: Int? = savedStateHandle[EXTRA_CHAT_ROOM_ID]
+    private val commonRoomId: String? = savedStateHandle[EXTRA_COMMON_CHAT_ROOM_ID]
     private var roomInfo: ChatRoomInfo? = null
     private val loadedRoomId = CompletableDeferred<String>()
     private var receivingMessagesJob: Job? = null
@@ -124,6 +126,7 @@ class GroupChatViewModel @Inject internal constructor(
     }
 
     private suspend fun getRoom(): Result<ChatRoomInfo> = suspendRunCatching {
+        if (commonRoomId != null) return@suspendRunCatching getChatRoomInfo(commonRoomId).getOrThrow()
         val room = getRooms(domainType).getOrThrow().singleOrNull {
             it.domainType == domainType && it.contextId == contextId &&
                 (legacyChatRoomId == null || it.chatRoomId == legacyChatRoomId)

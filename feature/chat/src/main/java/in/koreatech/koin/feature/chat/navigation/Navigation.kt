@@ -5,7 +5,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import `in`.koreatech.koin.core.navigation.ChatDomain
 import `in`.koreatech.koin.feature.chat.ui.chat.ChatScreen
 import `in`.koreatech.koin.feature.chat.ui.groupchat.GroupChatScreen
 import `in`.koreatech.koin.feature.chat.ui.list.ChatList
@@ -16,8 +15,16 @@ internal fun ChatNavHost(startDestination: ChatNavType) {
     NavHost(navController = navController, startDestination = startDestination) {
         composable<ChatNavType.ChatList> { entry ->
             ChatList(
-                navigateToChatRoom = { articleId, chatRoomId ->
-                    navController.navigate(ChatNavType.Chat(ChatDomain.LOST_ITEM.name, articleId, chatRoomId))
+                navigateToChatRoom = { room ->
+                    if (room.isGroupChat) {
+                        navController.navigate(
+                            ChatNavType.GroupChat(room.domainType.name, room.contextId, commonRoomId = room.roomId)
+                        )
+                    } else {
+                        navController.navigate(
+                            ChatNavType.Chat(room.domainType.name, room.contextId, commonRoomId = room.roomId)
+                        )
+                    }
                 },
                 showBlockedMessage = entry.toRoute<ChatNavType.ChatList>().showBlockedMessage
             )
