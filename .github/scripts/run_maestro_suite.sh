@@ -1,82 +1,65 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
 
-if [[ "$#" -ne 3 ]]; then
-  echo "Usage: $0 <suite_path> <suite_name> <app_id>" >&2
-  exit 1
+if [[ $# -lt 2 || $# -gt 3 || ! "$1" =~ ^[a-z][a-z0-9_]*$ ]]; then
+  echo "Usage: $0 <feature> <emulator-serial> [stage-apk]" >&2
+  exit 2
 fi
 
-suite_path="$1"
-suite_name="$2"
-app_id="$3"
+feature="$1"
+serial="$2"
+flow=".maestro/${feature}.yaml"
+output="build/maestro/${feature}/${serial}"
+remote_base="/data/local/tmp/koin-maestro-${feature}-$$"
+recorder_pid=""
 
-if [[ -z "${USER_PASSWORD:-}" ]]; then
-  echo "USER_PASSWORD is required for auth Maestro suites. Set MAESTRO_USER_PASSWORD secret in GitHub Actions." >&2
-  exit 1
+[[ -f "$flow" ]] || { echo "Missing flow: $flow" >&2; exit 2; }
+[[ "$serial" =~ ^emulator-[0-9]+$ ]] || { echo "An explicit emulator serial is required" >&2; exit 2; }
+mkdir -p "$output"
+
+# Poll the actual boot property, never a fixed startup delay.
+timeout 180s bash -c '
+  set -euo pipefail
+  adb -s "$1" wait-for-device
+  until [[ "$(adb -s "$1" shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do :; done
+' _ "$serial"
+printf '%s sys.boot_completed=1\n' "$serial"
+
+if [[ $# == 3 ]]; then
+  adb -s "$serial" install -r -t "$3"
 fi
+adb -s "$serial" shell pm path in.koreatech.koin.dev | grep -q '^package:'
 
-mkdir -p recordings debug-output .maestro/.generated
+finish() {
+  local status=$?
+  trap - EXIT INT TERM
+  if [[ -n "$recorder_pid" ]]; then
+    # SIGINT finalizes the MP4; wait for the recorder instead of sleeping.
+    adb -s "$serial" shell "if [ -f '${remote_base}.pid' ]; then kill -2 \"\$(cat '${remote_base}.pid')\"; fi" || status=1
+    wait "$recorder_pid" || status=1
+    adb -s "$serial" pull "${remote_base}.mp4" "$output/screen.mp4" || status=1
+    adb -s "$serial" shell rm -f "${remote_base}.pid" "${remote_base}.mp4" || status=1
+    [[ -s "$output/screen.mp4" ]] || status=1
+  fi
+  exit "$status"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-wrapper_flow=".maestro/.generated/${suite_name}_recorded.yaml"
-relative_suite_path="$suite_path"
-junit_output="recordings/${suite_name}-result.xml"
-video_output="recordings/${suite_name}.mp4"
-debug_output="debug-output/${suite_name}"
+# The test deadline is shorter than screenrecord's API-34 recording limit.
+adb -s "$serial" shell "echo \$\$ > '${remote_base}.pid'; exec screenrecord --time-limit 180 --bit-rate 4000000 '${remote_base}.mp4'" > "$output/screenrecord.log" 2>&1 &
+recorder_pid=$!
+# Wait for the recording file, and fail if the encoder never starts.
+timeout 15s bash -c '
+  until adb -s "$1" shell test -s "$2"; do
+    kill -0 "$3" || exit 1
+  done
+' _ "$serial" "${remote_base}.mp4" "$recorder_pid"
 
-if [[ "$suite_path" == .maestro/* ]]; then
-  relative_suite_path="../${suite_path#.maestro/}"
-fi
-
-cat > "$wrapper_flow" <<EOF
-appId: "\${APP_ID}"
-env:
-  APP_ID: "${app_id}"
-onFlowStart:
-  - startRecording:
-      path: "../../recordings/${suite_name}"
-onFlowComplete:
-  - stopRecording
----
-- runFlow: ${relative_suite_path}
-EOF
-
-echo "Running Maestro suite: ${suite_name}"
-
-start_time="$(date +%s)"
-test_exit_code=0
-record_args=(
-  --local
-  --debug-output "$debug_output"
-  -e "APP_ID=$app_id"
-  -e "USER_PASSWORD=${USER_PASSWORD:-}"
-  "$wrapper_flow"
-  "$video_output"
-)
-
-if ! maestro record "${record_args[@]}"; then
-  test_exit_code=1
-fi
-end_time="$(date +%s)"
-duration="$((end_time - start_time))"
-
-if [[ "$test_exit_code" -eq 0 ]]; then
-  failure_count="0"
-  testcase_status='status="SUCCESS"'
-  failure_block=""
-else
-  failure_count="1"
-  testcase_status='status="FAILED"'
-  failure_block='<failure message="Maestro flow failed"/>'
-fi
-
-cat > "$junit_output" <<EOF
-<?xml version='1.0' encoding='UTF-8'?>
-<testsuites>
-  <testsuite name="Test Suite" tests="1" failures="${failure_count}" time="${duration}.0">
-    <testcase id="${suite_name}" name="${suite_name}" classname="${suite_name}" time="${duration}.0" ${testcase_status}>${failure_block}</testcase>
-  </testsuite>
-</testsuites>
-EOF
-
-exit "$test_exit_code"
+timeout 150s maestro --udid "$serial" test \
+  --format JUNIT \
+  --output "$output/result.xml" \
+  --debug-output "$output/debug" \
+  --test-output-dir "$output" \
+  "$flow"

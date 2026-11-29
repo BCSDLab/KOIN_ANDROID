@@ -21,6 +21,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -148,6 +149,7 @@ import `in`.koreatech.koin.feature.dining.constants.PARAMS_DATE
 import `in`.koreatech.koin.feature.dining.constants.PARAMS_PLACE
 import `in`.koreatech.koin.feature.dining.constants.PARAMS_TYPE
 import `in`.koreatech.koin.feature.dining.mapper.toDining
+import `in`.koreatech.koin.feature.dining.preview.previewDining
 import `in`.koreatech.koin.feature.dining.ui.diningdetail.scroll.DiningNestedScrollConnection
 import java.io.File
 import java.util.Date
@@ -346,7 +348,7 @@ fun DiningDetailScreen(
                                 onTopbarActionClick()
                             },
                         imageVector = ImageVector.vectorResource(R.drawable.ic_notice),
-                        contentDescription = ""
+                        contentDescription = stringResource(R.string.dining_notice_appbar_title)
                     )
                 },
                 onNavigationIconClick = onTopbarBackClick
@@ -422,25 +424,6 @@ private fun DiningDetailScreenImpl(
     var showImageDialog by remember { mutableStateOf(false) }
     var selectedImage by remember { mutableStateOf("") }
 
-    var isUserScrolling by remember { mutableStateOf(true) }
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.isScrollInProgress }
-            .collect { isProgress ->
-                if (isProgress) {
-                    if (isUserScrolling) {
-                        EventLogger.logCustomEvent(
-                            action = EventAction.DA1.value,
-                            category = DiningAnalyticsConstant.Category.SCROLL,
-                            label = DiningAnalyticsConstant.Label.MEAL_TIME_SCROLL,
-                            value = tabList[pagerState.currentPage]
-                        )
-                    } else {
-                        isUserScrolling = true
-                    }
-                }
-            }
-    }
-
     if (showImageDialog) {
         DiningImageDialog(
             imageModel = ImageRequest.Builder(context)
@@ -512,8 +495,9 @@ private fun DiningDetailScreenImpl(
                     )
                 }
             }
-            KoinTabRow(
+            DiningTabRow(
                 selectedTabIndex = pagerState.currentPage,
+                titles = tabList,
                 onTabSelected = {
                     EventLogger.logCustomEvent(
                         action = EventAction.DA1.value,
@@ -521,14 +505,10 @@ private fun DiningDetailScreenImpl(
                         label = DiningAnalyticsConstant.Label.MEAL_TIME_SELECT,
                         value = tabList[it]
                     )
-                    isUserScrolling = false
                     scope.launch {
                         pagerState.animateScrollToPage(it)
                     }
-                },
-                indicatorColor = RebrandKoinTheme.colors.primary500,
-                selectedTextColor = RebrandKoinTheme.colors.primary500,
-                titles = tabList.map { it }
+                }
             )
             HorizontalPager(
                 modifier = Modifier
@@ -573,21 +553,52 @@ private fun DiningDetailScreenImpl(
                             }
                         }
                     }
+                    val shareViewAllText = stringResource(R.string.kakao_share_view_all)
+                    val soldOutReportIcon = ImageVector.vectorResource(R.drawable.ic_dining_soldout_report)
+                    val soldOutReportDescription = stringResource(R.string.dining_sold_out_report_title)
+                    val scrollState = when (tabList[page]) {
+                        DiningType.Breakfast.typeKorean -> breakfastScrollState
+                        DiningType.Lunch.typeKorean -> lunchScrollState
+                        else -> dinnerScrollState
+                    }
+                    LaunchedEffect(scrollState, page) {
+                        var isDragging = false
+                        var hasLoggedScroll = false
+                        launch {
+                            scrollState.interactionSource.interactions.collect { interaction ->
+                                when (interaction) {
+                                    is DragInteraction.Start -> {
+                                        isDragging = true
+                                        hasLoggedScroll = false
+                                    }
+
+                                    is DragInteraction.Stop, is DragInteraction.Cancel -> isDragging = false
+                                }
+                            }
+                        }
+                        var previousOffset = scrollState.value
+                        snapshotFlow { scrollState.value }.collect { offset ->
+                            if (isDragging && !hasLoggedScroll && offset != previousOffset) {
+                                EventLogger.logCustomEvent(
+                                    action = EventAction.DA1.value,
+                                    category = DiningAnalyticsConstant.Category.SCROLL,
+                                    label = DiningAnalyticsConstant.Label.MEAL_TIME_SCROLL,
+                                    value = tabList[page]
+                                )
+                                hasLoggedScroll = true
+                            }
+                            previousOffset = offset
+                        }
+                    }
                     Column(
                         modifier = Modifier
-                            .verticalScroll(
-                                when (tabList[page]) { // Can't use currentScrollState.value; because all pages have to give each other scroll state, not same currentScrollState
-                                    DiningType.Breakfast.typeKorean -> breakfastScrollState
-                                    DiningType.Lunch.typeKorean -> lunchScrollState
-                                    DiningType.Dinner.typeKorean -> dinnerScrollState
-                                    else -> breakfastScrollState
-                                }
-                            )
+                            .verticalScroll(scrollState)
                             .padding(vertical = 16.dp)
                             .navigationBarsPadding(),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         diningFilterList.forEachIndexed { index, dining ->
+                            val shareProfileText = dining.toShareProfileText()
                             Box(
                                 contentAlignment = Alignment.BottomCenter
                             ) {
@@ -610,7 +621,7 @@ private fun DiningDetailScreenImpl(
                                             DiningAnalyticsConstant.Label.SHARE_KAKAO,
                                             DiningAnalyticsConstant.Value.SHARE
                                         )
-                                        val messageTemplate = createFeedMessageTemplate(dining)
+                                        val messageTemplate = createFeedMessageTemplate(dining, shareProfileText, shareViewAllText)
 
                                         if (ShareClient.instance.isKakaoTalkSharingAvailable(context)) {
                                             ShareClient.instance.shareDefault(
@@ -638,9 +649,9 @@ private fun DiningDetailScreenImpl(
                                                         ) {
                                                             onReport(DiningPlace.entries.first { it.place == dining.place })
                                                         },
-                                                    imageVector = ImageVector.vectorResource(R.drawable.ic_dining_soldout_report),
+                                                    imageVector = soldOutReportIcon,
                                                     tint = RebrandKoinTheme.colors.primary500,
-                                                    contentDescription = stringResource(R.string.dining_sold_out_report_title)
+                                                    contentDescription = soldOutReportDescription
                                                 )
                                             }
 
@@ -698,6 +709,21 @@ private fun DiningDetailScreenImpl(
             }
         }
     }
+}
+
+@Composable
+private fun DiningTabRow(
+    selectedTabIndex: Int,
+    titles: List<String>,
+    onTabSelected: (Int) -> Unit
+) {
+    KoinTabRow(
+        selectedTabIndex = selectedTabIndex,
+        onTabSelected = onTabSelected,
+        indicatorColor = RebrandKoinTheme.colors.primary500,
+        selectedTextColor = RebrandKoinTheme.colors.primary500,
+        titles = titles
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1049,7 +1075,28 @@ private fun handleImage(
     }
 }
 
-private fun createFeedMessageTemplate(dining: Dining): FeedTemplate {
+@Composable
+private fun Dining.toShareProfileText(): String {
+    val dateText = when {
+        TimeUtil.isToday(date) -> stringResource(R.string.kakao_share_today)
+        TimeUtil.isTomorrow(date) -> stringResource(R.string.kakao_share_tomorrow)
+        else -> TimeUtil.formatDateToKorean(date)
+    }
+    val typeText = stringResource(
+        when (type) {
+            DiningType.Lunch.typeEnglish -> R.string.kakao_share_type_lunch
+            DiningType.Dinner.typeEnglish -> R.string.kakao_share_type_dinner
+            else -> R.string.kakao_share_type_breakfast
+        }
+    )
+    return stringResource(R.string.kakao_share_profile_text, dateText, typeText)
+}
+
+private fun createFeedMessageTemplate(
+    dining: Dining,
+    profileText: String,
+    viewAllText: String
+): FeedTemplate {
     val executionParams = mapOf(
         PARAMS_DATE to dining.date,
         PARAMS_TYPE to dining.type,
@@ -1066,15 +1113,7 @@ private fun createFeedMessageTemplate(dining: Dining): FeedTemplate {
             link = link
         ),
         itemContent = ItemContent(
-            profileText = "${
-                if (TimeUtil.isToday(dining.date)) {
-                    "오늘"
-                } else if (TimeUtil.isTomorrow(dining.date)) {
-                    "내일"
-                } else {
-                    TimeUtil.formatDateToKorean(dining.date)
-                }
-            } ${DiningUtil.getKoreanName(dining.type)} 식단",
+            profileText = profileText,
             items = listOf(
                 ItemInfo(
                     item = dining.place,
@@ -1083,7 +1122,7 @@ private fun createFeedMessageTemplate(dining: Dining): FeedTemplate {
             )
         ),
         buttons = listOf(
-            Button("코인에서 식단 전체보기", link)
+            Button(viewAllText, link)
         )
     )
 }
@@ -1149,65 +1188,26 @@ private fun handleSideEffect(
 private fun DiningScreenPreview() {
     DiningDetailScreenImpl(
         diningList = persistentListOf(
-            Dining(
-                id = 0,
-                date = "2025.05.17",
-                type = "BREAKFAST",
+            previewDining(
                 place = "A코너",
-                priceCard = "1000",
-                priceCash = "1000",
-                kcal = "786",
-                menu = listOf("밥", "국", "김치", "아침"),
-                imageUrl = "https://image.utoimage.com/preview/cp872722/2022/12/202212008462_500.jpg",
-                createdAt = "2025.05.17",
-                updatedAt = "2025.05.17",
-                soldOutAt = "",
-                changedAt = "2025.05.17"
-            ),
-            Dining(
-                id = 0,
-                date = "2025.05.17",
                 type = "BREAKFAST",
+                menu = listOf("밥", "국", "김치", "아침"),
+                imageUrl = "https://image.utoimage.com/preview/cp872722/2022/12/202212008462_500.jpg"
+            ),
+            previewDining(
                 place = "B코너",
-                priceCard = "1000",
-                priceCash = "1000",
-                kcal = "786",
-                menu = listOf("밥", "국", "김치", "아침"),
-                imageUrl = "",
-                createdAt = "2025.05.17",
-                updatedAt = "2025.05.17",
-                soldOutAt = "",
-                changedAt = "2025.05.17"
+                type = "BREAKFAST",
+                menu = listOf("밥", "국", "김치", "아침")
             ),
-            Dining(
-                id = 0,
-                date = "2025.05.17",
-                type = "아침",
+            previewDining(
                 place = "LUNCH",
-                priceCard = "1000",
-                priceCash = "1000",
-                kcal = "786",
-                menu = listOf("밥", "국", "김치", "점심"),
-                imageUrl = "",
-                createdAt = "2025.05.17",
-                updatedAt = "2025.05.17",
-                soldOutAt = "",
-                changedAt = "2025.05.17"
+                type = "아침",
+                menu = listOf("밥", "국", "김치", "점심")
             ),
-            Dining(
-                id = 0,
-                date = "2025.05.17",
-                type = "DINNER",
+            previewDining(
                 place = "A코너",
-                priceCard = "1000",
-                priceCash = "1000",
-                kcal = "786",
-                menu = listOf("밥", "국", "김치", "저녁"),
-                imageUrl = "",
-                createdAt = "2025.05.17",
-                updatedAt = "2025.05.17",
-                soldOutAt = "",
-                changedAt = "2025.05.17"
+                type = "DINNER",
+                menu = listOf("밥", "국", "김치", "저녁")
             )
         ),
         contentPadding = PaddingValues(),

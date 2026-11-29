@@ -44,14 +44,14 @@ import `in`.koreatech.koin.core.util.whiteStatusBar
 import `in`.koreatech.koin.data.constant.URLConstant
 import `in`.koreatech.koin.domain.model.user.User
 import `in`.koreatech.koin.feature.callvan.CallvanActivity
-import `in`.koreatech.koin.feature.chat.ui.list.ChatListActivity
+import `in`.koreatech.koin.feature.chat.ui.ChatActivity
 import `in`.koreatech.koin.feature.club.ui.ClubActivity
 import `in`.koreatech.koin.feature.dining.ui.DiningActivity
+import `in`.koreatech.koin.feature.land.LandActivity
 import `in`.koreatech.koin.feature.lostandfound.ui.LostAndFoundActivity
 import `in`.koreatech.koin.feature.store.StoreActivity
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
 import `in`.koreatech.koin.feature.user.ui.signup.SignUpActivity
-import `in`.koreatech.koin.ui.land.LandActivity
 import `in`.koreatech.koin.ui.main.activity.MainActivity
 import `in`.koreatech.koin.ui.navigation.state.MenuState
 import `in`.koreatech.koin.ui.navigation.viewmodel.KoinNavigationDrawerViewModel
@@ -441,7 +441,7 @@ abstract class KoinNavigationDrawerActivity :
                                     } else if (user.name?.isNotEmpty() == true) {
                                         user.name!!
                                     } else {
-                                        "회원"
+                                        getString(R.string.navigation_default_user_name)
                                     }
                                 nameTextView.visibility = View.VISIBLE
                                 helloMessageTextView.text = getString(R.string.navigation_hello_message)
@@ -471,7 +471,7 @@ abstract class KoinNavigationDrawerActivity :
                                     } else if (user.name.isNotEmpty()) {
                                         user.name
                                     } else {
-                                        "회원"
+                                        getString(R.string.navigation_default_user_name)
                                     }
                                 nameTextView.visibility = View.VISIBLE
                                 helloMessageTextView.text = getString(R.string.navigation_hello_message)
@@ -695,7 +695,7 @@ abstract class KoinNavigationDrawerActivity :
             AnalyticsConstant.Label.CHAT.HAMBURGER,
             "쪽지"
         )
-        Intent(this, ChatListActivity::class.java).apply {
+        Intent(this, ChatActivity::class.java).apply {
             startActivity(this)
         }
     }

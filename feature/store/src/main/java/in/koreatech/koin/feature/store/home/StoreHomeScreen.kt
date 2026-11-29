@@ -56,9 +56,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberAsyncImagePainter
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventAction
-import `in`.koreatech.koin.core.analytics.EventExtra
 import `in`.koreatech.koin.core.analytics.EventLogger
-import `in`.koreatech.koin.core.analytics.EventUtils
 import `in`.koreatech.koin.core.analytics.ShopAnalyticsConstant
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
@@ -181,7 +179,6 @@ fun StoreHomeScreen(
             .fillMaxSize()
     ) {
         StoreHomeTopAppBar(
-            previousCategoryName = uiState.storeCategories.firstOrNull { it.id == uiState.categoryId }?.name.orEmpty(),
             cartItemCount = uiState.cartItemCount,
             onBackClick = onBackPressed,
             onCartClick = viewModel::navigateToCart
@@ -223,7 +220,6 @@ fun StoreHomeScreen(
 
 @Composable
 private fun StoreHomeTopAppBar(
-    previousCategoryName: String,
     cartItemCount: Int,
     onBackClick: () -> Unit,
     onCartClick: () -> Unit
@@ -233,12 +229,9 @@ private fun StoreHomeTopAppBar(
         onNavigationIconClick = {
             onBackClick()
             EventLogger.logClickEvent(
-                EventAction.BUSINESS,
-                AnalyticsConstant.Label.SHOP_CATEGORIES_BACK,
-                "",
-                EventExtra(AnalyticsConstant.PREVIOUS_PAGE, previousCategoryName),
-                EventExtra(AnalyticsConstant.CURRENT_PAGE, "메인"),
-                EventExtra(AnalyticsConstant.DURATION_TIME, "${EventUtils.getElapsedTime()}")
+                EventAction.DA1,
+                ShopAnalyticsConstant.SHOP_LIST_NAVIGATION_BACK_CLICK,
+                "메인"
             )
         },
         actions = {
@@ -322,7 +315,7 @@ private fun StoreHomeOrderInProgress(
                     OrderType.DELIVERY -> R.string.store_fab_delivery_eta
                     OrderType.TAKE_OUT -> R.string.store_fab_takeout_eta
                 },
-                order.estimatedAt?.format(DateTimeFormatter.ofPattern("a h시 m분"))
+                order.estimatedAt?.format(DateTimeFormatter.ofPattern(stringResource(R.string.store_fab_eta_time_pattern)))
                     ?: stringResource(R.string.store_fab_eta_unavailable)
             )
 

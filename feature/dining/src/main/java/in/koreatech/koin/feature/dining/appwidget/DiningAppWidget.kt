@@ -12,6 +12,8 @@ import android.widget.RemoteViews
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
+import `in`.koreatech.koin.core.qualifier.IoDispatcher
+import `in`.koreatech.koin.core.qualifier.MainDispatcher
 import `in`.koreatech.koin.domain.model.dining.Dining
 import `in`.koreatech.koin.domain.usecase.dining.GetDiningUseCase
 import `in`.koreatech.koin.domain.util.DiningUtil
@@ -20,8 +22,9 @@ import `in`.koreatech.koin.feature.dining.R
 import `in`.koreatech.koin.feature.dining.constants.DINING
 import java.util.Date
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
@@ -32,6 +35,15 @@ import kotlinx.coroutines.withContext
 class DiningAppWidget : AppWidgetProvider() {
     @Inject
     lateinit var getDiningUseCase: GetDiningUseCase
+
+    @Inject
+    @IoDispatcher
+    lateinit var ioDispatcher: CoroutineDispatcher
+
+    @Inject
+    @MainDispatcher
+    lateinit var mainDispatcher: CoroutineDispatcher
+
     private var currentDiningPlace: String? = null
     private var job: Job? = null
 
@@ -95,15 +107,18 @@ class DiningAppWidget : AppWidgetProvider() {
             R.id.dining_widget_refresh_imageview
         )
         job =
-            CoroutineScope(Dispatchers.IO).launch {
-                getDiningUseCase(TimeUtil.dateFormatToYYMMDD(targetDay)).catch {
-                    Toast.makeText(
-                        context,
-                        R.string.error_network,
-                        Toast.LENGTH_SHORT
-                    ).show()
+            CoroutineScope(ioDispatcher).launch {
+                getDiningUseCase(TimeUtil.dateFormatToYYMMDD(targetDay)).catch { throwable ->
+                    if (throwable is CancellationException) throw throwable
+                    withContext(mainDispatcher) {
+                        Toast.makeText(
+                            context,
+                            R.string.error_network,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }.collectLatest {
-                    withContext(Dispatchers.Main) {
+                    withContext(mainDispatcher) {
                         setDiningList(it, context)
                     }
                 }
@@ -123,53 +138,21 @@ class DiningAppWidget : AppWidgetProvider() {
         val remoteViews = RemoteViews(context.packageName, R.layout.dining_widget)
         val currentType = DiningUtil.getCurrentType()
         remoteViews.removeAllViews(R.id.dining_widget_place_layout)
-        with(DiningUtil.typeFiltering(diningList, currentType)) {
-            var isCurrentPlaceInDining = false
-            forEachIndexed { index, dining ->
-                if (index < DINING.WIDGET_PLACE_NUMBERS && dining.place == currentDiningPlace) {
-                    isCurrentPlaceInDining =
-                        true
-                }
+        val filteredDining = DiningUtil.typeFiltering(diningList, currentType)
+        val visiblePlaceCount = minOf(filteredDining.size, DINING.WIDGET_PLACE_NUMBERS)
+        var isCurrentPlaceInDining = false
+        for (index in 0 until visiblePlaceCount) {
+            if (filteredDining[index].place == currentDiningPlace) {
+                isCurrentPlaceInDining = true
+                break
             }
-            if (!isCurrentPlaceInDining) currentDiningPlace = null
-            forEachIndexed { index, dining ->
-                if (index < DINING.WIDGET_PLACE_NUMBERS) {
-                    val placeRemoteViews =
-                        RemoteViews(context.packageName, R.layout.dining_widget_place)
-                    remoteViews.addView(
-                        R.id.dining_widget_place_layout,
-                        placeRemoteViews
-                    )
-                    if (currentDiningPlace == null) {
-                        if (index == 0) {
-                            currentDiningPlace = dining.place
-                            makePlaceViewSelected(
-                                context,
-                                R.id.dining_widget_place_name_textview,
-                                placeRemoteViews
-                            )
-                        }
-                    } else {
-                        if (currentDiningPlace == dining.place) {
-                            makePlaceViewSelected(
-                                context,
-                                R.id.dining_widget_place_name_textview,
-                                placeRemoteViews
-                            )
-                        }
-                    }
-                    placeRemoteViews.setTextViewText(
-                        R.id.dining_widget_place_name_textview,
-                        dining.place
-                    )
-                    setButtonEventName(
-                        placeRemoteViews,
-                        context,
-                        "${DINING.WIDGET_ACTION_CLICKED} ${dining.place}",
-                        R.id.dining_widget_place_name_textview
-                    )
-                }
-            }
+        }
+        if (!isCurrentPlaceInDining) currentDiningPlace = null
+        for (index in 0 until visiblePlaceCount) {
+            remoteViews.addView(
+                R.id.dining_widget_place_layout,
+                createPlaceView(filteredDining[index], context)
+            )
         }
         val selectedDining =
             currentDiningPlace?.let { DiningUtil.findDining(diningList, currentType, it) }
@@ -179,6 +162,22 @@ class DiningAppWidget : AppWidgetProvider() {
             setDiningMenu(remoteViews, selectedDining.menu, context)
         }
         appWidgetManager.updateAppWidget(componentName, remoteViews)
+    }
+
+    private fun createPlaceView(dining: Dining, context: Context): RemoteViews {
+        val placeRemoteViews = RemoteViews(context.packageName, R.layout.dining_widget_place)
+        if (currentDiningPlace == null) currentDiningPlace = dining.place
+        if (currentDiningPlace == dining.place) {
+            makePlaceViewSelected(context, R.id.dining_widget_place_name_textview, placeRemoteViews)
+        }
+        placeRemoteViews.setTextViewText(R.id.dining_widget_place_name_textview, dining.place)
+        setButtonEventName(
+            placeRemoteViews,
+            context,
+            "${DINING.WIDGET_ACTION_CLICKED} ${dining.place}",
+            R.id.dining_widget_place_name_textview
+        )
+        return placeRemoteViews
     }
 
     private fun setNoMenu(remoteViews: RemoteViews) {
@@ -233,10 +232,5 @@ class DiningAppWidget : AppWidgetProvider() {
     private fun makePlaceViewSelected(context: Context, id: Int, remoteViews: RemoteViews) {
         remoteViews.setTextColor(id, ContextCompat.getColor(context, R.color.vivid_orange))
         remoteViews.setInt(id, "setBackgroundResource", R.drawable.bg_rect_vividorange_radius_10dp)
-    }
-
-    private fun makePlaceViewNonSelected(context: Context, id: Int, remoteViews: RemoteViews) {
-        remoteViews.setTextColor(id, ContextCompat.getColor(context, R.color.very_dark_gray))
-        remoteViews.setInt(id, "setBackgroundResource", R.color.white)
     }
 }

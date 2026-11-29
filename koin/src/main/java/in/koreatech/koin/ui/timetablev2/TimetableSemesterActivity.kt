@@ -112,11 +112,11 @@ class TimetableSemesterActivity : ComponentActivity() {
                         years = screenState.availableYears,
                         userSemesters = screenState.userSemesters,
                         onConfirm = { selectedSemesters ->
-                            logSemesterManageApply(screenState.userSemesters, selectedSemesters)
                             viewModel.updateSelectedSemesters(selectedSemesters)
                             if (screenState.userSemesters.any { it !in selectedSemesters }) {
                                 viewModel.updateDeleteSemesterDialogVisible(true)
                             } else {
+                                logSemesterManageApply(screenState.userSemesters, selectedSemesters)
                                 viewModel.updateEditSemesterDialogVisible(false)
                                 viewModel.updateUserSemesters()
                             }
@@ -137,7 +137,10 @@ class TimetableSemesterActivity : ComponentActivity() {
                             viewModel.updateEditTimetableDialogVisible(false)
                             viewModel.updateSideEffect(
                                 SemesterSideEffect.SnackBar(
-                                    "${dialogUiState.editedTimetableFrame?.timetableName}가 삭제되었어요"
+                                    getString(
+                                        R.string.timetable_frame_deleted,
+                                        dialogUiState.editedTimetableFrame?.timetableName.orEmpty()
+                                    )
                                 )
                             )
                         }
@@ -150,6 +153,7 @@ class TimetableSemesterActivity : ComponentActivity() {
                             viewModel.updateEditSemesterDialogVisible(false)
                         },
                         onConfirm = {
+                            logSemesterManageApply(screenState.userSemesters, dialogUiState.selectedSemesters)
                             viewModel.updateUserSemesters()
                             viewModel.updateDeleteSemesterDialogVisible(false)
                             viewModel.updateEditSemesterDialogVisible(false)
