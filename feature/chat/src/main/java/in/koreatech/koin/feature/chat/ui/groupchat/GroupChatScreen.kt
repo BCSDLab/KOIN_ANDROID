@@ -103,7 +103,7 @@ fun GroupChatScreen(
                     CallvanAnalyticsConstant.EVENT_NAME,
                     EventCategory.CLICK.value,
                     CallvanAnalyticsConstant.Label.CHAT_MESSAGE_SEND,
-                    ""
+                    CallvanAnalyticsConstant.Value.MESSAGE_SEND
                 )
             }
             viewModel.sendMessage()
