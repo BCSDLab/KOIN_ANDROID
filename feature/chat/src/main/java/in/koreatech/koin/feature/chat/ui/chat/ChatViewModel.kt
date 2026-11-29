@@ -9,6 +9,7 @@ import `in`.koreatech.koin.core.navigation.utils.EXTRA_APPLICATION_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_CONTEXT_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_DOMAIN_TYPE
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_ROOM_ID
+import `in`.koreatech.koin.core.navigation.utils.EXTRA_COMMON_CHAT_ROOM_ID
 import `in`.koreatech.koin.domain.error.chat.KoinChatException
 import `in`.koreatech.koin.domain.error.recruitment.KoinRecruitmentChatException
 import `in`.koreatech.koin.domain.model.chat.ChatConnectionState
@@ -72,6 +73,7 @@ class ChatViewModel @Inject internal constructor(
     private val contextId: Int = checkNotNull(savedStateHandle[EXTRA_CHAT_CONTEXT_ID])
     private val applicationId: Int? = savedStateHandle[EXTRA_APPLICATION_ID]
     private val requestedRoomId: Int? = savedStateHandle[EXTRA_CHAT_ROOM_ID]
+    private val commonRoomId: String? = savedStateHandle[EXTRA_COMMON_CHAT_ROOM_ID]
     private val loadedRoomId = CompletableDeferred<String>()
     private var receivingMessagesJob: Job? = null
 
@@ -117,6 +119,7 @@ class ChatViewModel @Inject internal constructor(
     }
 
     private suspend fun getRoom(): Result<ChatRoomInfo> {
+        commonRoomId?.let { return getChatRoomInfo(it) }
         if (domainType == ChatDomainType.LOST_ITEM) return getLostItemRoom(contextId, requestedRoomId)
         return suspendRunCatching {
             val resolvedRoomId = if (applicationId != null) {

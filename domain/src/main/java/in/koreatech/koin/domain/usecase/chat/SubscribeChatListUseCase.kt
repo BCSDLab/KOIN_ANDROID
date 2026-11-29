@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 class SubscribeChatListUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    @Deprecated("Use SubscribeLostItemChatListUseCase")
+    @Deprecated("Use SubscribeChatRoomsUseCase")
     operator fun invoke(
         userId: Int
     ): Flow<List<ChatListItem>> = chatRepository.subscribeChatList(userId)

@@ -30,12 +30,11 @@ import `in`.koreatech.koin.core.analytics.EventCategory
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
-import `in`.koreatech.koin.domain.model.chat.ChatListItem
 import `in`.koreatech.koin.feature.chat.R
 import `in`.koreatech.koin.feature.chat.ui.component.ChatProgressIndicator
 import `in`.koreatech.koin.feature.chat.ui.component.ChatTopBar
 import `in`.koreatech.koin.feature.chat.ui.list.component.ChatListItem
-import java.time.LocalDateTime
+import `in`.koreatech.koin.feature.chat.ui.model.ChatListItemUiModel
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
@@ -44,7 +43,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatList(
-    navigateToChatRoom: (Int, Int) -> Unit,
+    navigateToChatRoom: (ChatListItemUiModel) -> Unit,
     viewModel: ChatListViewModel = hiltViewModel(),
     showBlockedMessage: Boolean = false
 ) {
@@ -115,14 +114,14 @@ fun ChatList(
         ChatListContent(
             isLoading = uiState.isLoading,
             chatList = uiState.chatList,
-            navigateToChatRoom = { articleId, chatRoomId ->
+            navigateToChatRoom = { room ->
                 EventLogger.logCustomEvent(
                     ChatAnalyticsConstant.EVENT_NAME,
                     EventCategory.CLICK.value,
                     ChatAnalyticsConstant.Label.CHAT_LIST_CONVERSATION_ENTRY,
                     ChatAnalyticsConstant.Value.MESSAGE
                 )
-                navigateToChatRoom(articleId, chatRoomId)
+                navigateToChatRoom(room)
             },
             modifier = Modifier.padding(contentPadding)
         )
@@ -132,8 +131,8 @@ fun ChatList(
 @Composable
 fun ChatListContent(
     isLoading: Boolean,
-    chatList: List<ChatListItem>,
-    navigateToChatRoom: (Int, Int) -> Unit,
+    chatList: List<ChatListItemUiModel>,
+    navigateToChatRoom: (ChatListItemUiModel) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (isLoading) {
@@ -143,18 +142,16 @@ fun ChatListContent(
     LazyColumn(
         modifier = modifier
     ) {
-        items(chatList) {
+        items(chatList, key = { it.roomId }) {
             ChatListItem(
                 title = it.title,
                 recentMessage = it.recentMessage,
-                imageUrl = it.imageUrl ?: "",
-                lastMessageAt =
-                LocalDateTime.parse(it.lastMessageAt)
-                    .toLocalTime(),
-                unReadMessageCount = it.unReadMessageCount,
+                imageUrl = it.imageUrl,
+                lastMessageAt = it.lastMessageTime,
+                unReadMessageCount = it.unreadMessageCount,
                 modifier =
                 Modifier.clickable {
-                    navigateToChatRoom(it.articleId, it.chatRoomId)
+                    navigateToChatRoom(it)
                 }
             )
         }

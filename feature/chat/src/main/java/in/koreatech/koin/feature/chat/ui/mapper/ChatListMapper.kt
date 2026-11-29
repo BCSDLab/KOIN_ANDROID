@@ -1,20 +1,22 @@
 package `in`.koreatech.koin.feature.chat.ui.mapper
 
-import `in`.koreatech.koin.domain.model.chat.ChatListItem
 import `in`.koreatech.koin.domain.model.chat.ChatRoomInfo
+import `in`.koreatech.koin.feature.chat.ui.model.ChatListItemUiModel
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
-fun List<ChatRoomInfo>.toChatListItems(): List<ChatListItem> = mapNotNull { it.toChatListItem() }
+private val CHAT_LIST_TIME_FORMATTER = DateTimeFormatter.ofPattern("a hh:mm")
 
-private fun ChatRoomInfo.toChatListItem(): ChatListItem? {
-    val messageAt = lastMessageAt ?: return null
-    val legacyChatRoomId = chatRoomId ?: return null
-    return ChatListItem(
-        title = roomName.replace("\n", " "),
-        recentMessage = lastMessageContent.orEmpty(),
-        imageUrl = imageUrl,
-        unReadMessageCount = unreadMessageCount,
-        lastMessageAt = messageAt,
-        articleId = contextId,
-        chatRoomId = legacyChatRoomId
+fun List<ChatRoomInfo>.toChatListItems(): List<ChatListItemUiModel> = map { room ->
+    ChatListItemUiModel(
+        roomId = room.roomId,
+        domainType = room.domainType.toChatDomain(),
+        contextId = room.contextId,
+        isGroupChat = room.roomType == "GROUP",
+        title = room.roomName.replace("\n", " "),
+        recentMessage = room.lastMessageContent.orEmpty(),
+        imageUrl = room.imageUrl.orEmpty(),
+        lastMessageTime = room.lastMessageAt?.let { LocalDateTime.parse(it).format(CHAT_LIST_TIME_FORMATTER) },
+        unreadMessageCount = room.unreadMessageCount
     )
 }

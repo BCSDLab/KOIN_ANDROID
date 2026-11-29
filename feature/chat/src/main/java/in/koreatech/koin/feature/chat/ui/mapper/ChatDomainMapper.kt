@@ -8,3 +8,9 @@ internal fun ChatDomain.toChatDomainType(): ChatDomainType = when (this) {
     ChatDomain.CALLVAN -> ChatDomainType.CALLVAN
     ChatDomain.TEAM_RECRUITMENT -> ChatDomainType.TEAM_RECRUITMENT
 }
+
+internal fun ChatDomainType.toChatDomain(): ChatDomain = when (this) {
+    ChatDomainType.LOST_ITEM -> ChatDomain.LOST_ITEM
+    ChatDomainType.CALLVAN -> ChatDomain.CALLVAN
+    ChatDomainType.TEAM_RECRUITMENT -> ChatDomain.TEAM_RECRUITMENT
+}

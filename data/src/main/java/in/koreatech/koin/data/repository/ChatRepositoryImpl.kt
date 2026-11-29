@@ -150,11 +150,11 @@ class ChatRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun subscribeLostItemChatList(): Flow<List<ChatRoomInfo>> {
+    override fun subscribeChatRooms(): Flow<List<ChatRoomInfo>> {
         return flow {
             while (currentCoroutineContext().isActive) {
-                val result = suspendRunCatching { loadChatList() }
-                result.onFailure { Timber.e(it, "Failed to load lost item chat list") }
+                val result = getChatRooms(null)
+                result.onFailure { Timber.e(it, "Failed to load chat list") }
                 result.getOrNull()?.let { emit(it) }
                 delay(CHAT_LIST_REFRESH_INTERVAL_MS)
             }

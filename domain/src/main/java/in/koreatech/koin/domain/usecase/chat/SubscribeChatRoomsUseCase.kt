@@ -5,9 +5,9 @@ import `in`.koreatech.koin.domain.repository.ChatRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
-class SubscribeLostItemChatListUseCase @Inject constructor(
+class SubscribeChatRoomsUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
     operator fun invoke(): Flow<List<ChatRoomInfo>> =
-        chatRepository.subscribeLostItemChatList()
+        chatRepository.subscribeChatRooms()
 }

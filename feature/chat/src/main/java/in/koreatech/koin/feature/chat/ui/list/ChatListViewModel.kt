@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.koreatech.koin.domain.model.user.User
-import `in`.koreatech.koin.domain.usecase.chat.SubscribeLostItemChatListUseCase
+import `in`.koreatech.koin.domain.usecase.chat.SubscribeChatRoomsUseCase
 import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
 import `in`.koreatech.koin.feature.chat.ui.mapper.toChatListItems
 import javax.inject.Inject
@@ -23,7 +23,7 @@ import timber.log.Timber
 @HiltViewModel
 class ChatListViewModel @Inject constructor(
     private val getUserStatusUseCase: GetUserStatusUseCase,
-    private val subscribeChatListUseCase: SubscribeLostItemChatListUseCase
+    private val subscribeChatRoomsUseCase: SubscribeChatRoomsUseCase
 ) : ViewModel(), ContainerHost<ChatListState, ChatListSideEffect> {
     override val container = container<ChatListState, ChatListSideEffect>(ChatListState())
 
@@ -80,7 +80,7 @@ class ChatListViewModel @Inject constructor(
         if (!isChatListVisible || container.stateFlow.value.userId == -1 || chatListUpdateJob?.isActive == true) return
 
         chatListUpdateJob = viewModelScope.launch {
-            subscribeChatListUseCase().map { it.toChatListItems() }.catch {
+            subscribeChatRoomsUseCase().map { it.toChatListItems() }.catch {
                 Timber.e(it)
             }.collect { data ->
                 intent {
