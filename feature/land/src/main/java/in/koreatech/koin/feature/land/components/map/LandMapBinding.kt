@@ -147,11 +147,10 @@ private class LandMapBinding(
                     icons.updateLeafMarker(marker, landId == selectedLandId)
                     marker.setOnClickListener {
                         if (!isDisposed) {
+                            if (landId == selectedLandId) {
+                                focusLand(map, key.getPosition())
+                            }
                             onLandSelect(landId)
-                            map.moveCamera(
-                                CameraUpdate.scrollAndZoomTo(key.getPosition(), maxOf(map.cameraPosition.zoom, SELECTED_LAND_ZOOM))
-                                    .animate(CameraAnimation.Easing)
-                            )
                         }
                         true
                     }
@@ -162,6 +161,7 @@ private class LandMapBinding(
                 it.addAll(items)
                 it.map = map
             }
+        focusSelectedLand(map)
     }
 
     private fun onClusterClick(map: NaverMap, tag: LandClusterTag): Boolean {
@@ -181,7 +181,8 @@ private class LandMapBinding(
         selectedLandId: Int?
     ) {
         if (isDisposed) return
-        if (this.selectedLandId != selectedLandId) {
+        val selectionChanged = this.selectedLandId != selectedLandId
+        if (selectionChanged) {
             val previousLandId = this.selectedLandId
             this.selectedLandId = selectedLandId
             for ((marker, landId) in leafMarkers) {
@@ -194,13 +195,28 @@ private class LandMapBinding(
             this.bottomPaddingPx = bottomPaddingPx
             clusterer?.map?.setContentPadding(0, 0, 0, bottomPaddingPx, true)
         }
-        if (items == newItems) return
-        items = newItems
-        leafMarkers.clear()
-        clusterer?.let {
-            it.clear()
-            it.addAll(newItems)
+        if (items != newItems) {
+            items = newItems
+            leafMarkers.clear()
+            clusterer?.let {
+                it.clear()
+                it.addAll(newItems)
+            }
         }
+        if (selectionChanged) clusterer?.map?.let { focusSelectedLand(it) }
+    }
+
+    private fun focusSelectedLand(map: NaverMap) {
+        val landId = selectedLandId ?: return
+        val key = items.keys.firstOrNull { it.id == landId } ?: return
+        focusLand(map, key.getPosition())
+    }
+
+    private fun focusLand(map: NaverMap, position: LatLng) {
+        map.moveCamera(
+            CameraUpdate.scrollAndZoomTo(position, maxOf(map.cameraPosition.zoom, SELECTED_LAND_ZOOM))
+                .animate(CameraAnimation.Easing)
+        )
     }
 
     fun dispose() {
