@@ -25,6 +25,19 @@ timeout 180s bash -c '
 ' _ "$serial"
 printf '%s sys.boot_completed=1\n' "$serial"
 
+# These bundled Google apps are not part of the app-only flows. Disable them
+# before installing/launching KOIN so their first-boot ANRs cannot cover its UI.
+# Keep Google Play services and Android's ANR reporting enabled.
+installed_packages="$(adb -s "$serial" shell pm list packages --user 0 | tr -d '\r')"
+for package in \
+  com.google.android.apps.nexuslauncher \
+  com.google.android.apps.messaging
+do
+  if grep -Fxq "package:$package" <<< "$installed_packages"; then
+    adb -s "$serial" shell pm disable-user --user 0 "$package"
+  fi
+done
+
 if [[ $# == 3 ]]; then
   adb -s "$serial" install -r -t "$3"
 fi
