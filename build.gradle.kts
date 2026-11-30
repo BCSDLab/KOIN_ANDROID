@@ -7,8 +7,8 @@ buildscript {
     }
 
     extra.apply {
-        set("versionName", "5.2.4")
-        set("versionCode", 50204)
+        set("versionName", "5.2.5")
+        set("versionCode", 50205)
         // 코인 버전 관리
 
         set("versionBusinessName", "1.0.1")
