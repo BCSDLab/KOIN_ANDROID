@@ -1,0 +1,8 @@
+appId: in.koreatech.koin.dev
+---
+- runFlow:
+    when:
+      visible: "일주일 동안 그만 보기"
+    commands:
+      - assertVisible: "닫기"
+      - tapOn: "닫기"

@@ -1,36 +1,117 @@
 appId: in.koreatech.koin.dev
 ---
-- runFlow: common/open_category.yaml
-- scrollUntilVisible:
-    element:
-      text: "버스 시간표"
-    direction: DOWN
-    timeout: 15000
-- tapOn: "버스 시간표"
-- extendedWaitUntil:
-    visible: "버스 시간표"
-    timeout: 15000
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+# Wait for each destination, handling a late banner without restarting the app.
+- repeat:
+    times: 5
+    while:
+      notVisible: "셔틀버스 시간표"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "홈|카테고리|닫기|셔틀버스 시간표"
+          timeout: 30000
+      - runFlow: common/dismiss_home_banner.yaml
+      - runFlow:
+          when:
+            visible:
+              id: bottom_navigation_category
+              selected: false
+          commands:
+            - tapOn:
+                id: bottom_navigation_category
+                optional: true
+      - runFlow:
+          when:
+            visible:
+              id: bottom_navigation_category
+              selected: true
+          commands:
+            - tapOn:
+                text: "버스 시간표"
+                optional: true
+            - runFlow:
+                when:
+                  visible:
+                    id: bottom_navigation_category
+                    selected: true
+                commands:
+                  - scroll
+- assertVisible: "버스 시간표"
 - assertVisible: "셔틀버스 시간표"
-- tapOn: "대성"
-- extendedWaitUntil:
-    visible: "대성버스 시간표"
-    timeout: 15000
-- pressKey: BACK
-- runFlow: common/open_category.yaml
-- scrollUntilVisible:
-    element:
-      text: "교통편 조회하기"
-    direction: DOWN
-    timeout: 15000
-- tapOn: "교통편 조회하기"
-- extendedWaitUntil:
-    visible: "출발지 선택"
-    timeout: 15000
+- repeat:
+    times: 5
+    while:
+      notVisible: "대성버스 시간표"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "닫기|셔틀버스 시간표|대성버스 시간표"
+          timeout: 30000
+      - runFlow: common/dismiss_home_banner.yaml
+      - tapOn:
+          text: "대성"
+          optional: true
+- assertVisible: "대성버스 시간표"
+- repeat:
+    times: 5
+    while:
+      notVisible: "출발지 선택"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "홈|카테고리|닫기|대성버스 시간표|출발지 선택"
+          timeout: 30000
+      - runFlow: common/dismiss_home_banner.yaml
+      - runFlow:
+          when:
+            visible: "대성버스 시간표"
+          commands:
+            - pressKey: BACK
+      - runFlow:
+          when:
+            visible:
+              id: bottom_navigation_category
+              selected: false
+          commands:
+            - tapOn:
+                id: bottom_navigation_category
+                optional: true
+      - runFlow:
+          when:
+            visible:
+              id: bottom_navigation_category
+              selected: true
+          commands:
+            - tapOn:
+                text: "교통편 조회하기"
+                optional: true
+            - runFlow:
+                when:
+                  visible:
+                    id: bottom_navigation_category
+                    selected: true
+                commands:
+                  - scroll
+- assertVisible: "출발지 선택"
 - assertVisible: "도착지 선택"
-- tapOn: "출발지 선택"
-- extendedWaitUntil:
-    visible: "어디서 출발하시나요?"
-    timeout: 10000
+- repeat:
+    times: 5
+    while:
+      notVisible: "어디서 출발하시나요?"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            text: "닫기|출발지 선택|어디서 출발하시나요?"
+          timeout: 30000
+      - runFlow: common/dismiss_home_banner.yaml
+      - tapOn:
+          text: "출발지 선택"
+          optional: true
+- assertVisible: "어디서 출발하시나요?"
 - extendedWaitUntil:
     visible: "코리아텍"
     timeout: 10000
