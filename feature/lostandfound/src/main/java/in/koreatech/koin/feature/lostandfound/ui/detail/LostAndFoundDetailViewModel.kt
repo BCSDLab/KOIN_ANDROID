@@ -1,6 +1,5 @@
 package `in`.koreatech.koin.feature.lostandfound.ui.detail
 
-import android.webkit.URLUtil
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,6 +13,7 @@ import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
 import `in`.koreatech.koin.feature.lostandfound.enums.LostAndFoundSortType
 import `in`.koreatech.koin.feature.lostandfound.model.toLostAndFoundItemState
 import `in`.koreatech.koin.feature.lostandfound.navigation.ARTICLE_ID
+import `in`.koreatech.koin.feature.lostandfound.ui.detail.LostAndFoundDetailState.LoadState
 import javax.inject.Inject
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
@@ -69,7 +69,7 @@ class LostAndFoundDetailViewModel @Inject constructor(
     fun fetchLostAndFoundDetail(articleId: Int) = intent {
         reduce {
             state.copy(
-                isLoading = true
+                loadState = state.article?.copy(isRefreshing = true) ?: LoadState.Loading
             )
         }
         fetchLostAndFoundArticleV2UseCase(articleId).catch {
@@ -77,25 +77,11 @@ class LostAndFoundDetailViewModel @Inject constructor(
                 postSideEffect(LostAndFoundDetailSideEffect.DeletedArticle)
             }
         }.map {
-            it.toLostAndFoundDetailState()
+            it.toLoadedDetail()
         }.collectLatest { article ->
             reduce {
                 state.copy(
-                    lostOrFound = article.lostOrFound,
-                    id = article.id,
-                    category = article.category,
-                    foundPlace = article.foundPlace,
-                    foundDate = article.foundDate,
-                    content = article.content,
-                    author = article.author,
-                    images = article.images?.filter { URLUtil.isValidUrl(it.toString()) },
-                    registeredAt = article.registeredAt,
-                    updatedAt = article.updatedAt,
-                    organization = article.organization,
-                    isMine = article.isMine,
-                    isAuthorWithdraw = article.author == "탈퇴한 사용자",
-                    isLoading = false,
-                    isFound = article.isFound
+                    loadState = article
                 )
             }
             fetchRecentArticles()
@@ -199,9 +185,7 @@ class LostAndFoundDetailViewModel @Inject constructor(
     fun setFound() = intent { // TODO connect api
         updateItemFoundUseCase(state.id).onSuccess {
             reduce {
-                state.copy(
-                    isFound = true
-                )
+                state.article?.let { state.copy(loadState = it.copy(isFound = true)) } ?: state
             }
         }.onFailure {
             postSideEffect(LostAndFoundDetailSideEffect.UpdateFoundFail)

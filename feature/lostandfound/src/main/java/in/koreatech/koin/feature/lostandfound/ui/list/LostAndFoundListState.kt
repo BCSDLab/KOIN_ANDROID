@@ -12,11 +12,10 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class LostAndFoundListState(
-    val isLoading: Boolean = false,
+    val loadState: LoadState = LoadState.Init,
     val isLoggedIn: Boolean = false,
     val showFilterLoginDialog: Boolean = false,
     val showWriteLoginDialog: Boolean = false,
-    val isFirstPageLoading: Boolean = true,
     val showFilterBottomSheet: Boolean = false,
     val showWriteBottomSheet: Boolean = false,
     val searchQuery: String = "",
@@ -24,11 +23,33 @@ data class LostAndFoundListState(
     val lostOrFoundFilterType: LostOrFoundFilterType = LostOrFoundFilterType.ALL,
     val foundFilterType: FoundFilterType = FoundFilterType.ALL,
     val authorFilterType: AuthorFilterType = AuthorFilterType.ALL,
-    val searchedArticles: ImmutableList<LostAndFoundItemState> = persistentListOf(),
     val searchedArticlesCurrentPage: Int = 1,
     val searchedArticlesTotalPage: Int = 1,
     val isLoadingMoreArticles: Boolean = false,
     val hasMoreArticles: Boolean = true,
     val keywords: ImmutableList<String> = persistentListOf(),
     val selectedKeywordIndex: Int = 0
-) : Parcelable
+) : Parcelable {
+    internal val loaded: LoadState.Loaded? get() = loadState as? LoadState.Loaded
+
+    val isLoading: Boolean get() = loadState is LoadState.Loading || loaded?.isRefreshing == true
+    val isFirstPageLoading: Boolean get() = loadState is LoadState.Init || isLoading
+    val searchedArticles: List<LostAndFoundItemState> get() = loaded?.articles.orEmpty()
+
+    sealed interface LoadState : Parcelable {
+        @Parcelize
+        object Init : LoadState
+
+        @Parcelize
+        object Loading : LoadState
+
+        @Parcelize
+        data class Loaded(
+            val articles: List<LostAndFoundItemState>,
+            val isRefreshing: Boolean = false
+        ) : LoadState
+
+        @Parcelize
+        object Failed : LoadState
+    }
+}

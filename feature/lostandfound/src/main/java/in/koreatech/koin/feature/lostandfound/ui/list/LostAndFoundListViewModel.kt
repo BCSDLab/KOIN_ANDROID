@@ -14,6 +14,7 @@ import `in`.koreatech.koin.feature.lostandfound.enums.LostAndFoundFilterType.Los
 import `in`.koreatech.koin.feature.lostandfound.enums.LostAndFoundSortType
 import `in`.koreatech.koin.feature.lostandfound.model.toLostAndFoundItemState
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.LostAndFoundDetailViewModel.Companion.PAGE_SIZE
+import `in`.koreatech.koin.feature.lostandfound.ui.list.LostAndFoundListState.LoadState
 import javax.inject.Inject
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -71,8 +72,7 @@ class LostAndFoundListViewModel @Inject constructor(
         if (state.isLoading) return@intent
         reduce {
             state.copy(
-                isLoading = true,
-                isFirstPageLoading = true,
+                loadState = state.loaded?.copy(isRefreshing = true) ?: LoadState.Loading,
                 isLoadingMoreArticles = true
             )
         }
@@ -95,25 +95,22 @@ class LostAndFoundListViewModel @Inject constructor(
             .catch {
                 reduce {
                     state.copy(
-                        searchedArticles = persistentListOf(),
                         hasMoreArticles = false,
                         isLoadingMoreArticles = false,
-                        isLoading = false,
-                        isFirstPageLoading = false
+                        loadState = LoadState.Failed
                     )
                 }
                 Timber.e(it)
             }
             .collectLatest { pagination ->
                 reduce {
+                    val articles = pagination.articleLostAndFoundHeader.map { it.toLostAndFoundItemState() }.toPersistentList()
                     state.copy(
-                        searchedArticles = pagination.articleLostAndFoundHeader.map { it.toLostAndFoundItemState() }.toPersistentList(),
                         searchedArticlesCurrentPage = pagination.currentPage,
                         searchedArticlesTotalPage = pagination.totalPage,
                         hasMoreArticles = pagination.currentPage < pagination.totalPage,
                         isLoadingMoreArticles = false,
-                        isLoading = false,
-                        isFirstPageLoading = false
+                        loadState = LoadState.Loaded(articles)
                     )
                 }
             }
@@ -152,8 +149,10 @@ class LostAndFoundListViewModel @Inject constructor(
             .collectLatest { pagination ->
                 val filteredArticles = pagination.articleLostAndFoundHeader.map { it.toLostAndFoundItemState() }
                 reduce {
+                    val articles = (state.searchedArticles + filteredArticles).distinctBy { it.id }.toPersistentList()
+                    // A pending next page can finish during a first-page refresh or after it fails.
                     state.copy(
-                        searchedArticles = (state.searchedArticles + filteredArticles).distinctBy { it.id }.toPersistentList(),
+                        loadState = LoadState.Loaded(articles, isRefreshing = state.isLoading),
                         searchedArticlesCurrentPage = pagination.currentPage,
                         searchedArticlesTotalPage = pagination.totalPage,
                         hasMoreArticles = pagination.currentPage < pagination.totalPage,
