@@ -32,24 +32,24 @@ internal class LandDetailViewModel @Inject constructor(
             .onSuccess { detail ->
                 reduce {
                     state.copy(
-                        detail = detail.toUiModel(),
-                        isLoading = false,
-                        hasLoadError = false,
-                        canDialPhone = canDialLandPhone(detail.phone)
+                        loadState = LandDetailState.LoadState.Loaded(
+                            detail = detail.toUiModel(),
+                            canDialPhone = canDialLandPhone(detail.phone)
+                        )
                     )
                 }
             }
             .onFailure {
-                reduce { state.copy(isLoading = false, hasLoadError = true) }
+                reduce { state.copy(loadState = LandDetailState.LoadState.Failed) }
             }
     }
 
     fun onBackClick() = intent { postSideEffect(LandDetailSideEffect.NavigateBack) }
 
     fun onPhoneClick() = intent {
-        if (!state.canDialPhone) return@intent
-        val phone = state.detail?.phone ?: return@intent
-        postSideEffect(LandDetailSideEffect.CallPhone(phone.filterNot(Char::isWhitespace)))
+        val loaded = state.loadState as? LandDetailState.LoadState.Loaded ?: return@intent
+        if (!loaded.canDialPhone) return@intent
+        postSideEffect(LandDetailSideEffect.CallPhone(loaded.detail.phone.filterNot(Char::isWhitespace)))
     }
 
     private fun canDialLandPhone(phone: String): Boolean {

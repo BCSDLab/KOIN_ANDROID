@@ -7,9 +7,19 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 internal data class LandState(
-    val isLoading: Boolean = false,
-    val lands: ImmutableList<LandUiModel> = persistentListOf(),
+    val loadState: LoadState = LoadState.Init,
     val filter: LandFilter = LandFilter.ALL,
-    val hasLoadError: Boolean = false,
     val selectedLandId: Int? = null
-)
+) {
+    val isLoading: Boolean get() = loadState == LoadState.Loading
+    val hasLoadError: Boolean get() = loadState == LoadState.Failed
+    val lands: ImmutableList<LandUiModel>
+        get() = (loadState as? LoadState.Loaded)?.lands ?: persistentListOf()
+
+    sealed interface LoadState {
+        data object Init : LoadState
+        data object Loading : LoadState
+        data class Loaded(val lands: ImmutableList<LandUiModel>) : LoadState
+        data object Failed : LoadState
+    }
+}
