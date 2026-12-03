@@ -25,6 +25,7 @@ import `in`.koreatech.koin.domain.usecase.chat.SubscribeChatRoomEventsUseCase
 import `in`.koreatech.koin.domain.usecase.recruitment.chat.CreateOrGetRecruitmentDirectChatRoomUseCase
 import `in`.koreatech.koin.domain.util.suspendRunCatching
 import `in`.koreatech.koin.feature.chat.ui.SharedChatConnection
+import `in`.koreatech.koin.feature.chat.ui.chat.ChatState.LoadState
 import `in`.koreatech.koin.feature.chat.ui.mapper.toChatDomainType
 import `in`.koreatech.koin.feature.chat.ui.model.ChatImageUploadException
 import `in`.koreatech.koin.feature.chat.ui.model.ChatMessageSession
@@ -97,19 +98,20 @@ class ChatViewModel @Inject internal constructor(
             messageSession.bind(room)
             reduce {
                 state.copy(
-                    roomId = room.roomId,
-                    legacyRoomId = room.chatRoomId,
-                    title = if (domainType == ChatDomainType.LOST_ITEM) room.roomName.replace("\n", " ") else room.counterpartNickname.orEmpty(),
-                    profileImage = room.counterpartProfileImage,
-                    canSend = room.canSend,
-                    canBlockUser = domainType == ChatDomainType.LOST_ITEM,
-                    supportsReadReceipts = room.supportsReadReceipts,
-                    isLoading = false
+                    loadState = LoadState.Loaded(
+                        roomId = room.roomId,
+                        legacyRoomId = room.chatRoomId,
+                        title = if (domainType == ChatDomainType.LOST_ITEM) room.roomName.replace("\n", " ") else room.counterpartNickname.orEmpty(),
+                        profileImage = room.counterpartProfileImage,
+                        canSend = room.canSend,
+                        canBlockUser = domainType == ChatDomainType.LOST_ITEM,
+                        supportsReadReceipts = room.supportsReadReceipts
+                    )
                 )
             }
             loadedRoomId.complete(room.roomId)
         }.onFailure { error ->
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = LoadState.Failed) }
             when (error) {
                 is KoinChatException.BlockedException -> postSideEffect(ChatSideEffect.BlockedByUser)
                 is KoinRecruitmentChatException.DirectChatConflictException -> postSideEffect(ChatSideEffect.DirectChatUnavailable)
@@ -140,11 +142,13 @@ class ChatViewModel @Inject internal constructor(
             messageSession.bind(room)
             reduce {
                 state.copy(
-                    legacyRoomId = room.chatRoomId,
-                    title = if (domainType == ChatDomainType.LOST_ITEM) room.roomName.replace("\n", " ") else room.counterpartNickname.orEmpty(),
-                    profileImage = room.counterpartProfileImage,
-                    canSend = room.canSend,
-                    supportsReadReceipts = room.supportsReadReceipts
+                    loadState = (state.loadState as LoadState.Loaded).copy(
+                        legacyRoomId = room.chatRoomId,
+                        title = if (domainType == ChatDomainType.LOST_ITEM) room.roomName.replace("\n", " ") else room.counterpartNickname.orEmpty(),
+                        profileImage = room.counterpartProfileImage,
+                        canSend = room.canSend,
+                        supportsReadReceipts = room.supportsReadReceipts
+                    )
                 )
             }
         }.onFailure { Timber.e(it) }
@@ -219,7 +223,8 @@ class ChatViewModel @Inject internal constructor(
     }
 
     fun sendMessage() = intent {
-        if (state.roomId == null || state.chatInputValue.isBlank() || !state.canSend) return@intent
+        val room = state.room ?: return@intent
+        if (state.chatInputValue.isBlank() || !room.canSend) return@intent
         messageSession.send(state.chatInputValue.trim()).onSuccess {
             reduce { state.copy(chatInputValue = "") }
         }.onFailure {
@@ -228,15 +233,17 @@ class ChatViewModel @Inject internal constructor(
     }
 
     fun uploadImage(fileSize: Long, fileType: String, fileName: String, imageUri: Uri) = intent {
-        if (state.roomId == null || !state.canSend) return@intent
+        val room = state.room ?: return@intent
+        if (!room.canSend) return@intent
         messageSession.upload(fileSize, fileType, fileName, imageUri).onFailure { error ->
             postSideEffect(if (error is ChatImageUploadException) ChatSideEffect.FailedToUploadImage else ChatSideEffect.FailedToSendMessage)
         }
     }
 
     fun blockUser() = intent {
-        if (!state.canBlockUser) return@intent
-        val roomId = state.legacyRoomId ?: return@intent
+        val room = state.room ?: return@intent
+        if (!room.canBlockUser) return@intent
+        val roomId = room.legacyRoomId ?: return@intent
         blockUserUseCase(contextId, roomId).onSuccess { postSideEffect(ChatSideEffect.BlockUserSuccess) }
             .onFailure { postSideEffect(ChatSideEffect.BlockUserFailed) }
     }

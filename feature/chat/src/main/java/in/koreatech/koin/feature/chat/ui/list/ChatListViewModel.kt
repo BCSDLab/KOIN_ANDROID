@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.koreatech.koin.domain.model.user.User
 import `in`.koreatech.koin.domain.usecase.chat.SubscribeChatRoomsUseCase
 import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
+import `in`.koreatech.koin.feature.chat.ui.list.ChatListState.LoadState
 import `in`.koreatech.koin.feature.chat.ui.mapper.toChatListItems
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -85,7 +86,7 @@ class ChatListViewModel @Inject constructor(
             }.collect { data ->
                 intent {
                     reduce {
-                        state.copy(chatList = data, isLoading = false)
+                        state.copy(loadState = LoadState.Loaded(data))
                     }
                 }
             }
