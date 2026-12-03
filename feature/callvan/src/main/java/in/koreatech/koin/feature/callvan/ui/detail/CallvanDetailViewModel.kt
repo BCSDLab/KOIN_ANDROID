@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.koreatech.koin.domain.usecase.callvan.GetCallvanPostDetailUseCase
 import `in`.koreatech.koin.domain.usecase.callvan.GetNotificationsUseCase
+import `in`.koreatech.koin.feature.callvan.ui.detail.CallvanDetailState.LoadState
 import `in`.koreatech.koin.feature.callvan.ui.detail.model.toUiItem
 import `in`.koreatech.koin.feature.callvan.util.formatDateTime
 import javax.inject.Inject
@@ -37,23 +38,24 @@ class CallvanDetailViewModel @Inject constructor(
     }
 
     internal fun fetchPostDetail() = intent {
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.detail?.copy(isRefreshing = true) ?: LoadState.Loading) }
         getCallvanPostDetailUseCase(postId)
             .onSuccess { detail ->
                 reduce {
                     state.copy(
-                        departure = detail.departure,
-                        destination = detail.arrival,
-                        dateTime = formatDateTime(detail.departureDate, detail.departureTime),
-                        currentParticipants = detail.currentParticipants,
-                        maxParticipants = detail.maxParticipants,
-                        participants = detail.participants.sortedByDescending { it.isMe }.map { it.toUiItem() }.toPersistentList(),
-                        isLoading = false
+                        loadState = LoadState.Loaded(
+                            departure = detail.departure,
+                            destination = detail.arrival,
+                            dateTime = formatDateTime(detail.departureDate, detail.departureTime),
+                            currentParticipants = detail.currentParticipants,
+                            maxParticipants = detail.maxParticipants,
+                            participants = detail.participants.sortedByDescending { it.isMe }.map { it.toUiItem() }.toPersistentList()
+                        )
                     )
                 }
             }
             .onFailure {
-                reduce { state.copy(isLoading = false) }
+                reduce { state.copy(loadState = state.detail?.copy(isRefreshing = false) ?: LoadState.Failed) }
             }
     }
 

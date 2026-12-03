@@ -81,13 +81,14 @@ fun CallvanDetailScreen(
         viewModel.fetchHasNewNotification()
     }
 
+    val detail = state.detail
     CallvanDetailScreenImpl(
-        departure = state.departure,
-        destination = state.destination,
-        dateTime = state.dateTime,
-        currentParticipants = state.currentParticipants,
-        maxParticipants = state.maxParticipants,
-        participants = state.participants,
+        departure = detail?.departure.orEmpty(),
+        destination = detail?.destination.orEmpty(),
+        dateTime = detail?.dateTime.orEmpty(),
+        currentParticipants = detail?.currentParticipants ?: 0,
+        maxParticipants = detail?.maxParticipants ?: 0,
+        participants = detail?.participants ?: persistentListOf(),
         isLoading = state.isLoading,
         snackbarHostState = snackbarHostState,
         onTopbarBackClick = onTopbarBackClick,
