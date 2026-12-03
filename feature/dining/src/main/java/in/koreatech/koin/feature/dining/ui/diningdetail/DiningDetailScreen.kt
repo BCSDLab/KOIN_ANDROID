@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -109,13 +108,6 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import com.kakao.sdk.share.ShareClient
-import com.kakao.sdk.template.model.Button
-import com.kakao.sdk.template.model.Content
-import com.kakao.sdk.template.model.FeedTemplate
-import com.kakao.sdk.template.model.ItemContent
-import com.kakao.sdk.template.model.ItemInfo
-import com.kakao.sdk.template.model.Link
 import `in`.koreatech.koin.core.abtest.ExperimentGroup
 import `in`.koreatech.koin.core.analytics.DiningAnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventAction
@@ -150,9 +142,6 @@ import `in`.koreatech.koin.feature.dining.component.bottomsheet.DiningBottomShee
 import `in`.koreatech.koin.feature.dining.component.dialog.DiningImageDialog
 import `in`.koreatech.koin.feature.dining.component.dialog.DiningLoginDialog
 import `in`.koreatech.koin.feature.dining.constants.DEEPLINK_DINING
-import `in`.koreatech.koin.feature.dining.constants.PARAMS_DATE
-import `in`.koreatech.koin.feature.dining.constants.PARAMS_PLACE
-import `in`.koreatech.koin.feature.dining.constants.PARAMS_TYPE
 import `in`.koreatech.koin.feature.dining.mapper.toDining
 import `in`.koreatech.koin.feature.dining.preview.previewDining
 import `in`.koreatech.koin.feature.dining.ui.diningdetail.scroll.DiningNestedScrollConnection
@@ -593,7 +582,7 @@ private fun DiningDetailScreenImpl(
                                             DiningAnalyticsConstant.Label.SHARE_KAKAO,
                                             DiningAnalyticsConstant.Value.SHARE
                                         )
-                                        shareDining(context, createFeedMessageTemplate(dining, shareProfileText, shareViewAllText))
+                                        shareDining(context, dining, shareProfileText, shareViewAllText)
                                     },
                                     reportIcon = {
                                         if (reportAbTest == ExperimentGroup.DINING_SOLDOUT_B) {
@@ -713,17 +702,6 @@ private fun DiningLoadNotice(loadState: DiningLoadState, empty: Boolean, date: D
                 .padding(horizontal = 24.dp),
             text = stringResource(R.string.dining_no_menu)
         )
-    }
-}
-
-private fun shareDining(context: Context, template: FeedTemplate) {
-    if (!ShareClient.instance.isKakaoTalkSharingAvailable(context)) {
-        Toast.makeText(context, context.getString(R.string.kakao_share_unable), Toast.LENGTH_SHORT).show()
-        return
-    }
-    ShareClient.instance.shareDefault(context, template) { result, error ->
-        error?.printStackTrace()
-        result?.let { context.startActivity(it.intent) }
     }
 }
 
@@ -1106,41 +1084,6 @@ private fun Dining.toShareProfileText(): String {
         }
     )
     return stringResource(R.string.kakao_share_profile_text, dateText, typeText)
-}
-
-private fun createFeedMessageTemplate(
-    dining: Dining,
-    profileText: String,
-    viewAllText: String
-): FeedTemplate {
-    val executionParams = mapOf(
-        PARAMS_DATE to dining.date,
-        PARAMS_TYPE to dining.type,
-        PARAMS_PLACE to dining.place
-    )
-    val link = Link(
-        androidExecutionParams = executionParams,
-        iosExecutionParams = executionParams
-    )
-    return FeedTemplate(
-        content = Content(
-            title = "ㅤ",
-            imageUrl = dining.imageUrl,
-            link = link
-        ),
-        itemContent = ItemContent(
-            profileText = profileText,
-            items = listOf(
-                ItemInfo(
-                    item = dining.place,
-                    itemOp = dining.menu.joinToString(", ")
-                )
-            )
-        ),
-        buttons = listOf(
-            Button(viewAllText, link)
-        )
-    )
 }
 
 private fun handleSideEffect(
