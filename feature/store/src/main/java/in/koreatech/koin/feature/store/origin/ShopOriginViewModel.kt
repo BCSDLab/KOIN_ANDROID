@@ -16,6 +16,7 @@ import `in`.koreatech.koin.feature.store.model.OwnerInfoModel
 import `in`.koreatech.koin.feature.store.model.StoreDescriptionModel
 import `in`.koreatech.koin.feature.store.navigation.IS_ORDERABLE_SHOP
 import `in`.koreatech.koin.feature.store.navigation.STORE_ID
+import `in`.koreatech.koin.feature.store.origin.ShopOriginState.LoadState
 import javax.inject.Inject
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.annotation.OrbitExperimental
@@ -77,15 +78,18 @@ class ShopOriginViewModel @Inject constructor(
 
     fun getCartItemsCount() = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemsCountUseCase().onSuccess { count ->
             reduce {
-                state.copy(cartItemCount = count.totalQuantity, isLoading = false)
+                state.copy(
+                    cartItemCount = count.totalQuantity,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
@@ -94,43 +98,44 @@ class ShopOriginViewModel @Inject constructor(
         getOrderShopOriginInfoUseCase(id).onSuccess { result ->
             reduce {
                 state.copy(
-                    isLoading = false,
-                    shopDescription = StoreDescriptionModel(
-                        id = id,
-                        storeName = result.name,
-                        address = result.address,
-                        description = result.introduction,
-                        notice = result.notice,
-                        phone = result.phone ?: "",
-                        openTime = result.openTime,
-                        closeTime = result.closeTime,
-                        closedDayResIds = result.closedDays.mapNotNull { it.toDayOfWeekOrNull()?.fullNameRes() },
-                        deliveryTips = result.deliveryTips.map { tips ->
-                            DeliveryTipModel(
-                                fromAmount = tips.fromAmount,
-                                toAmount = tips.toAmount,
-                                fee = tips.feel
-                            )
-                        },
-                        origins = result.origins.map { origin ->
-                            listOf(
-                                OriginModel(
-                                    ingredients = origin.ingredient,
-                                    origin = origin.origin
+                    loadState = LoadState.Loaded(
+                        StoreDescriptionModel(
+                            id = id,
+                            storeName = result.name,
+                            address = result.address,
+                            description = result.introduction,
+                            notice = result.notice,
+                            phone = result.phone ?: "",
+                            openTime = result.openTime,
+                            closeTime = result.closeTime,
+                            closedDayResIds = result.closedDays.mapNotNull { it.toDayOfWeekOrNull()?.fullNameRes() },
+                            deliveryTips = result.deliveryTips.map { tips ->
+                                DeliveryTipModel(
+                                    fromAmount = tips.fromAmount,
+                                    toAmount = tips.toAmount,
+                                    fee = tips.feel
                                 )
+                            },
+                            origins = result.origins.map { origin ->
+                                listOf(
+                                    OriginModel(
+                                        ingredients = origin.ingredient,
+                                        origin = origin.origin
+                                    )
+                                )
+                            }.firstOrNull() ?: listOf(OriginModel.empty()),
+                            ownerInfo = OwnerInfoModel(
+                                result.ownerInfo.name ?: "",
+                                result.ownerInfo.shopName ?: "",
+                                result.address,
+                                result.ownerInfo.companyRegistrationNumber ?: ""
                             )
-                        }.firstOrNull() ?: listOf(OriginModel.empty()),
-                        ownerInfo = OwnerInfoModel(
-                            result.ownerInfo.name ?: "",
-                            result.ownerInfo.shopName ?: "",
-                            result.address,
-                            result.ownerInfo.companyRegistrationNumber ?: ""
                         )
                     )
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
@@ -138,29 +143,30 @@ class ShopOriginViewModel @Inject constructor(
         getStoreWithMenuV2UseCase(id).onSuccess { result ->
             reduce {
                 state.copy(
-                    isLoading = false,
-                    shopDescription = StoreDescriptionModel(
-                        id = id,
-                        storeName = result.name,
-                        address = result.address ?: "",
-                        description = result.description,
-                        notice = null,
-                        phone = result.phone,
-                        openTime = result.openTime,
-                        closeTime = result.closeTime,
-                        closedDayResIds = emptyList(),
-                        deliveryTips = DeliveryTipModel(
-                            fromAmount = 0,
-                            toAmount = null,
-                            fee = result.deliveryPrice
-                        ).let { listOf(it) },
-                        origins = null,
-                        ownerInfo = null
+                    loadState = LoadState.Loaded(
+                        StoreDescriptionModel(
+                            id = id,
+                            storeName = result.name,
+                            address = result.address ?: "",
+                            description = result.description,
+                            notice = null,
+                            phone = result.phone,
+                            openTime = result.openTime,
+                            closeTime = result.closeTime,
+                            closedDayResIds = emptyList(),
+                            deliveryTips = DeliveryTipModel(
+                                fromAmount = 0,
+                                toAmount = null,
+                                fee = result.deliveryPrice
+                            ).let { listOf(it) },
+                            origins = null,
+                            ownerInfo = null
+                        )
                     )
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 }

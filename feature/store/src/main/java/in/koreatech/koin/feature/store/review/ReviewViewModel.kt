@@ -11,6 +11,7 @@ import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
 import `in`.koreatech.koin.feature.store.model.StoreNavigationData
 import `in`.koreatech.koin.feature.store.model.StoreNavigationDataType
 import `in`.koreatech.koin.feature.store.navigation.StoreReviewNavType
+import `in`.koreatech.koin.feature.store.review.ReviewState.LoadState
 import `in`.koreatech.koin.feature.store.review.model.ReviewOrderOption
 import `in`.koreatech.koin.feature.store.review.model.toLocalReviewContent
 import `in`.koreatech.koin.feature.store.review.model.toLocalReviewRatings
@@ -123,14 +124,16 @@ class ReviewViewModel @Inject constructor(
 
     fun orderReviews(reviewOrderOption: ReviewOrderOption) = intent {
         reduce {
-            state.copy(
+            val loaded = state.loadState as? LoadState.Loaded ?: return@reduce state
+            val sorted = loaded.copy(
                 reviews = when (reviewOrderOption) {
-                    ReviewOrderOption.RECENT -> state.reviews.sortedByDescending { it.createdAt }
-                    ReviewOrderOption.LEAST_RECENT -> state.reviews.sortedBy { it.createdAt }
-                    ReviewOrderOption.HIGHER_RATING -> state.reviews.sortedByDescending { it.rating }
-                    ReviewOrderOption.LOWER_RATING -> state.reviews.sortedBy { it.rating }
+                    ReviewOrderOption.RECENT -> loaded.reviews.sortedByDescending { it.createdAt }
+                    ReviewOrderOption.LEAST_RECENT -> loaded.reviews.sortedBy { it.createdAt }
+                    ReviewOrderOption.HIGHER_RATING -> loaded.reviews.sortedByDescending { it.rating }
+                    ReviewOrderOption.LOWER_RATING -> loaded.reviews.sortedBy { it.rating }
                 }.toImmutableList()
             )
+            state.copy(loadState = sorted)
         }
     }
 
@@ -140,19 +143,20 @@ class ReviewViewModel @Inject constructor(
 
     private suspend fun fetchReviewsInternal() = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getStoreReviewUseCase(shopId = state.storeNavigationData.shopId).onSuccess { data ->
             reduce {
                 state.copy(
-                    isLoading = false,
-                    reviewRatings = data.toLocalReviewRatings(),
-                    reviews = data.reviews.map { it.toLocalReviewContent() }.toImmutableList()
+                    loadState = LoadState.Loaded(
+                        reviewRatings = data.toLocalReviewRatings(),
+                        reviews = data.reviews.map { it.toLocalReviewContent() }.toImmutableList()
+                    )
                 )
             }
         }.onFailure {
             Timber.e(it)
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
@@ -165,15 +169,15 @@ class ReviewViewModel @Inject constructor(
     }
 
     fun deleteReview(reviewId: Int) = intent {
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.startLoading()) }
         reduce { state.copy(showDeleteDialog = ReviewState.DeleteDialogState.Hide) }
         deleteReviewUseCase(reviewId, state.storeNavigationData.shopId).onSuccess {
             fetchReviewsInternal()
             postSideEffect(ReviewSideEffect.ReviewDeleted)
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Init)) }
         }.onFailure {
             Timber.e(it)
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Init)) }
         }
     }
 }

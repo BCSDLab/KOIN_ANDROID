@@ -15,6 +15,7 @@ import `in`.koreatech.koin.feature.store.enums.StoreFilter
 import `in`.koreatech.koin.feature.store.enums.toStoreSorter
 import `in`.koreatech.koin.feature.store.model.toLocalShop
 import `in`.koreatech.koin.feature.store.model.toLocalStoreCategories
+import `in`.koreatech.koin.feature.store.nearby.StoreNearbyState.LoadState
 import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
 import org.orbitmvi.orbit.ContainerHost
@@ -73,15 +74,18 @@ class StoreNearbyViewModel @Inject constructor(
     private suspend fun fetchCartItemsCount() = subIntent {
         if (!DeveloperOptionUtil.getDeveloperOption(DeveloperOption.DeliverySprint)) return@subIntent
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemsCountUseCase().onSuccess { count ->
             reduce {
-                state.copy(cartItemCount = count.totalQuantity, isLoading = false)
+                state.copy(
+                    cartItemCount = count.totalQuantity,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
@@ -103,7 +107,7 @@ class StoreNearbyViewModel @Inject constructor(
     fun fetchData() = intent {
         reduce {
             state.copy(
-                isLoading = true
+                loadState = state.startLoading()
             )
         }
         getNearbyShopUseCase(
@@ -113,15 +117,14 @@ class StoreNearbyViewModel @Inject constructor(
         ).onSuccess {
             reduce {
                 state.copy(
-                    orderableShops = it.map { it.toLocalShop() }.toImmutableList(),
-                    isLoading = false
+                    loadState = LoadState.Loaded(it.map { it.toLocalShop() }.toImmutableList())
                 )
             }
             postSideEffect(StoreNearbySideEffect.ScrollToTop)
         }.onFailure {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Failed)
                 )
             }
         }

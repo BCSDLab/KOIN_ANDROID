@@ -12,6 +12,7 @@ import `in`.koreatech.koin.feature.store.enums.MinimumPriceOption
 import `in`.koreatech.koin.feature.store.enums.OrderOption
 import `in`.koreatech.koin.feature.store.enums.StoreFilter
 import `in`.koreatech.koin.feature.store.enums.toStoreSorter
+import `in`.koreatech.koin.feature.store.home.StoreHomeState.LoadState
 import `in`.koreatech.koin.feature.store.model.toLocalOrderInProgress
 import `in`.koreatech.koin.feature.store.model.toLocalShop
 import `in`.koreatech.koin.feature.store.model.toLocalStoreCategories
@@ -71,31 +72,34 @@ class StoreHomeViewModel @Inject constructor(
     }
 
     fun getOrderInProgress() = intent {
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.startLoading()) }
         getOrderInProgressUseCase().onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false,
+                    loadState = state.finishLoading(LoadState.Init),
                     orderInProgress = it.firstOrNull()?.toLocalOrderInProgress()
                 )
             }
         }.onFailure {
             Timber.e(it)
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
     private suspend fun fetchCartItemsCount() = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemsCountUseCase().onSuccess { count ->
             reduce {
-                state.copy(cartItemCount = count.totalQuantity, isLoading = false)
+                state.copy(
+                    cartItemCount = count.totalQuantity,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
@@ -117,7 +121,7 @@ class StoreHomeViewModel @Inject constructor(
     fun fetchData() = intent {
         reduce {
             state.copy(
-                isLoading = true
+                loadState = state.startLoading()
             )
         }
         getOrderableShopsUseCase(
@@ -128,16 +132,13 @@ class StoreHomeViewModel @Inject constructor(
         ).onSuccess {
             reduce {
                 state.copy(
-                    orderableShops = it.map {
-                        it.toLocalShop()
-                    }.toImmutableList(),
-                    isLoading = false
+                    loadState = LoadState.Loaded(it.map { it.toLocalShop() }.toImmutableList())
                 )
             }
         }.onFailure {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Failed)
                 )
             }
         }

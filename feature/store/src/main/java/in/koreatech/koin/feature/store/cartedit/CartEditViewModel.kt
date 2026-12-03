@@ -9,6 +9,7 @@ import `in`.koreatech.koin.domain.model.store.CartItem
 import `in`.koreatech.koin.domain.usecase.store.GetCartItemEditUseCase
 import `in`.koreatech.koin.domain.usecase.store.GetCartItemsCountUseCase
 import `in`.koreatech.koin.domain.usecase.store.UpdateCartItemUseCase
+import `in`.koreatech.koin.feature.store.cartedit.CartEditState.LoadState
 import `in`.koreatech.koin.feature.store.enums.CartError
 import `in`.koreatech.koin.feature.store.model.toLocalShopMenuOptionGroup
 import `in`.koreatech.koin.feature.store.model.toLocalShopPrice
@@ -48,33 +49,37 @@ class CartEditViewModel @Inject constructor(
 
     private suspend fun fetchCartItemsCount() = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemsCountUseCase().onSuccess { count ->
             reduce {
-                state.copy(cartItemCount = count.totalQuantity, isLoading = false)
+                state.copy(
+                    cartItemCount = count.totalQuantity,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
 
     private suspend fun fetchCart() = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemEditUseCase(
             cartMenuItemId = state.cartMenuItemId
         ).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false,
-                    menuName = it.name,
-                    menuDescription = it.description,
-                    menuImageUrls = it.images,
-                    prices = it.prices.map { it.toLocalShopPrice() },
+                    loadState = LoadState.Loaded(
+                        menuName = it.name,
+                        menuDescription = it.description,
+                        menuImageUrls = it.images,
+                        prices = it.prices.map { it.toLocalShopPrice() }
+                    ),
                     options = it.optionGroups.map { it.toLocalShopMenuOptionGroup() },
                     orderableShopMenuPriceId = it.prices.filter { it.isSelected }.getOrNull(0)?.id ?: -1,
                     quantity = it.quantity
@@ -82,7 +87,7 @@ class CartEditViewModel @Inject constructor(
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
             postSideEffect(CartEditSideEffect.UnknownError)
         }
@@ -90,7 +95,7 @@ class CartEditViewModel @Inject constructor(
 
     fun updateCartItem() = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         updateCartItemUseCase(
             cartMenuItemId = state.cartMenuItemId,
@@ -108,12 +113,12 @@ class CartEditViewModel @Inject constructor(
             )
         ).onSuccess {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Init))
             }
             postSideEffect(CartEditSideEffect.CartItemUpdated)
         }.onFailure { exception ->
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Init))
             }
             when (exception) {
                 is KoinStoreException.RequiredOptionGroupMissingException -> {

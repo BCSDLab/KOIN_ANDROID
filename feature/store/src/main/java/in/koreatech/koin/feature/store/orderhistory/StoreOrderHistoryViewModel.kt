@@ -8,6 +8,7 @@ import `in`.koreatech.koin.domain.usecase.store.GetHistoryRelatedUseCase
 import `in`.koreatech.koin.domain.usecase.store.GetOrderInProgressUseCase
 import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
 import `in`.koreatech.koin.feature.store.model.toLocalOrderInProgress
+import `in`.koreatech.koin.feature.store.orderhistory.StoreOrderHistoryState.LoadState
 import `in`.koreatech.koin.feature.store.orderhistory.model.StoreOrderHistoryFilters
 import `in`.koreatech.koin.feature.store.orderhistory.model.toOrderHistoryData
 import javax.inject.Inject
@@ -53,7 +54,7 @@ class StoreOrderHistoryViewModel @Inject constructor(
     fun getOrderHistories() = intent {
         if (state.isLoadingNextPage || state.isLoading) return@intent
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getHistoryRelatedUseCase(
             page = 1,
@@ -64,14 +65,15 @@ class StoreOrderHistoryViewModel @Inject constructor(
         ).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false,
-                    orderHistories = it.orders.map { it.toOrderHistoryData() },
-                    totalPage = Int.MAX_VALUE // Reset total page to Int.MAX_VALUE if filters or query change
+                    loadState = LoadState.Loaded(
+                        orderHistories = it.orders.map { it.toOrderHistoryData() },
+                        totalPage = Int.MAX_VALUE // Reset total page to Int.MAX_VALUE if filters or query change
+                    )
                 )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
@@ -90,8 +92,11 @@ class StoreOrderHistoryViewModel @Inject constructor(
         ).onSuccess {
             reduce {
                 state.copy(
-                    orderHistories = state.orderHistories + it.orders.map { it.toOrderHistoryData() },
-                    totalPage = it.totalPage,
+                    loadState = LoadState.Loaded(
+                        orderHistories = state.orderHistories + it.orders.map { it.toOrderHistoryData() },
+                        totalPage = it.totalPage,
+                        isRefreshing = state.isLoading
+                    ),
                     currentPage = it.currentPage,
                     isLoadingNextPage = false
                 )
@@ -115,15 +120,18 @@ class StoreOrderHistoryViewModel @Inject constructor(
 
     fun getCartItemsCount() = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemsCountUseCase().onSuccess { count ->
             reduce {
-                state.copy(cartItemCount = count.totalQuantity, isLoading = false)
+                state.copy(
+                    cartItemCount = count.totalQuantity,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }

@@ -21,6 +21,7 @@ import `in`.koreatech.koin.domain.usecase.store.GetStoreReviewUseCase
 import `in`.koreatech.koin.domain.usecase.store.GetStoreWithMenuUseCase
 import `in`.koreatech.koin.domain.usecase.store.ValidateCartItemsUseCase
 import `in`.koreatech.koin.domain.usecase.token.IsTokenSavedInDeviceUseCase
+import `in`.koreatech.koin.feature.store.detail.StoreDetailState.LoadState
 import `in`.koreatech.koin.feature.store.enums.CartValidation
 import `in`.koreatech.koin.feature.store.model.DeliveryTipModel
 import `in`.koreatech.koin.feature.store.model.MenuCategoryModel
@@ -91,43 +92,44 @@ class StoreDetailViewModel @Inject constructor(
         getOrderShopOriginInfoUseCase(id).onSuccess { result ->
             reduce {
                 state.copy(
-                    isLoading = false,
-                    shopDescription = StoreDescriptionModel(
-                        id = id,
-                        storeName = result.name,
-                        address = result.address,
-                        description = result.introduction,
-                        notice = result.notice,
-                        phone = result.phone ?: "",
-                        openTime = result.openTime,
-                        closeTime = result.closeTime,
-                        closedDayResIds = result.closedDays.mapNotNull { it.toDayOfWeekOrNull()?.fullNameRes() },
-                        deliveryTips = result.deliveryTips.map { tips ->
-                            DeliveryTipModel(
-                                fromAmount = tips.fromAmount,
-                                toAmount = tips.toAmount,
-                                fee = tips.feel
-                            )
-                        },
-                        origins = result.origins.map { origin ->
-                            listOf(
-                                OriginModel(
-                                    ingredients = origin.ingredient,
-                                    origin = origin.origin
+                    loadState = LoadState.Loaded(
+                        StoreDescriptionModel(
+                            id = id,
+                            storeName = result.name,
+                            address = result.address,
+                            description = result.introduction,
+                            notice = result.notice,
+                            phone = result.phone ?: "",
+                            openTime = result.openTime,
+                            closeTime = result.closeTime,
+                            closedDayResIds = result.closedDays.mapNotNull { it.toDayOfWeekOrNull()?.fullNameRes() },
+                            deliveryTips = result.deliveryTips.map { tips ->
+                                DeliveryTipModel(
+                                    fromAmount = tips.fromAmount,
+                                    toAmount = tips.toAmount,
+                                    fee = tips.feel
                                 )
+                            },
+                            origins = result.origins.map { origin ->
+                                listOf(
+                                    OriginModel(
+                                        ingredients = origin.ingredient,
+                                        origin = origin.origin
+                                    )
+                                )
+                            }.firstOrNull() ?: listOf(OriginModel.empty()),
+                            ownerInfo = OwnerInfoModel(
+                                result.ownerInfo.name ?: "",
+                                result.ownerInfo.shopName ?: "",
+                                result.address,
+                                result.ownerInfo.companyRegistrationNumber ?: ""
                             )
-                        }.firstOrNull() ?: listOf(OriginModel.empty()),
-                        ownerInfo = OwnerInfoModel(
-                            result.ownerInfo.name ?: "",
-                            result.ownerInfo.shopName ?: "",
-                            result.address,
-                            result.ownerInfo.companyRegistrationNumber ?: ""
                         )
                     )
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
@@ -141,7 +143,7 @@ class StoreDetailViewModel @Inject constructor(
             fetchReview(result.shopId)
             fetchOrderableStoreMenu(id)
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
@@ -158,7 +160,7 @@ class StoreDetailViewModel @Inject constructor(
             }
             fetchOrderStoreNotice(id)
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
@@ -167,31 +169,32 @@ class StoreDetailViewModel @Inject constructor(
             reduce {
                 state.copy(
                     store = result.toStoreInfoModel(),
-                    isLoading = false,
-                    shopDescription = StoreDescriptionModel(
-                        id = id,
-                        storeName = result.name,
-                        address = result.address ?: "",
-                        description = result.description,
-                        notice = result.description,
-                        phone = result.phone,
-                        openTime = result.open.openTime,
-                        closeTime = result.open.closeTime,
-                        closedDayResIds = emptyList(),
-                        deliveryTips = DeliveryTipModel(
-                            fromAmount = 0,
-                            toAmount = null,
-                            fee = result.deliveryPrice
-                        ).let { listOf(it) },
-                        origins = null,
-                        ownerInfo = null
+                    loadState = LoadState.Loaded(
+                        StoreDescriptionModel(
+                            id = id,
+                            storeName = result.name,
+                            address = result.address ?: "",
+                            description = result.description,
+                            notice = result.description,
+                            phone = result.phone,
+                            openTime = result.open.openTime,
+                            closeTime = result.open.closeTime,
+                            closedDayResIds = emptyList(),
+                            deliveryTips = DeliveryTipModel(
+                                fromAmount = 0,
+                                toAmount = null,
+                                fee = result.deliveryPrice
+                            ).let { listOf(it) },
+                            origins = null,
+                            ownerInfo = null
+                        )
                     )
                 )
             }
             fetchReview(id)
             fetchMenus(id)
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
@@ -244,7 +247,7 @@ class StoreDetailViewModel @Inject constructor(
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
         }
     }
 
@@ -267,15 +270,18 @@ class StoreDetailViewModel @Inject constructor(
     fun getCartItemsCount() = intent {
         if (!DeveloperOptionUtil.getDeveloperOption(DeveloperOption.DeliverySprint)) return@intent
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemsCountUseCase().onSuccess { count ->
             reduce {
-                state.copy(cartItemCount = count.totalQuantity, isLoading = false)
+                state.copy(
+                    cartItemCount = count.totalQuantity,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
@@ -323,12 +329,18 @@ class StoreDetailViewModel @Inject constructor(
 
     private suspend fun fetchCart(type: CartType): Unit = subIntent {
         if (!DeveloperOptionUtil.getDeveloperOption(DeveloperOption.DeliverySprint)) return@subIntent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.startLoading()) }
         getCartItemUseCase(type.name).onSuccess {
-            reduce { state.copy(cart = it, cartType = type, isLoading = false) }
+            reduce {
+                state.copy(
+                    cart = it,
+                    cartType = type,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
+            }
             validateCart()
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
             when (it) {
                 is KoinStoreException.ShopNotDeliverableException -> fetchCart(CartType.TAKE_OUT)
                 is KoinStoreException.ShopNotTakeoutAvailableException -> fetchCart(CartType.TAKE_OUT)
@@ -338,11 +350,11 @@ class StoreDetailViewModel @Inject constructor(
 
     private suspend fun validateCart() = subIntent {
         if (!DeveloperOptionUtil.getDeveloperOption(DeveloperOption.DeliverySprint)) return@subIntent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.startLoading()) }
         validateCartItemsUseCase(state.cartType.name).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false,
+                    loadState = state.finishLoading(LoadState.Init),
                     cartValidation = CartValidation.VALID
                 )
             }
@@ -356,7 +368,7 @@ class StoreDetailViewModel @Inject constructor(
                         is KoinStoreException.ShopClosedException -> CartValidation.NOT_OPERATING
                         else -> CartValidation.NONE
                     },
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Init)
                 )
             }
         }
@@ -369,13 +381,13 @@ class StoreDetailViewModel @Inject constructor(
             reduce {
                 state.copy(
                     minimumOrderAmount = it.shopMinimumOrderAmount,
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Init)
                 )
             }
         }.onFailure {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Failed)
                 )
             }
         }
