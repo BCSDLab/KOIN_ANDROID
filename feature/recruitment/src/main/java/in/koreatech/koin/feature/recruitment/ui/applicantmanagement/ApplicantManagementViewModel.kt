@@ -33,19 +33,16 @@ class ApplicantManagementViewModel @Inject constructor(
     }
 
     fun loadApplicants() = intent {
-        reduce { state.copy(isLoading = true) }
         getApplicantsUseCase(recruitmentId = postId, page = 1, limit = APPLICANTS_PAGE_SIZE)
             .onSuccess { applicantList ->
                 reduce {
                     state.copy(
                         post = applicantList.recruitment.toMyRecruitmentPost(),
-                        applicants = applicantList.applications.map { it.toApplicant() }.toImmutableList(),
-                        isLoading = false
+                        applicants = applicantList.applications.map { it.toApplicant() }.toImmutableList()
                     )
                 }
             }
             .onFailure {
-                reduce { state.copy(isLoading = false) }
                 postSideEffect(ApplicantManagementSideEffect.Error)
             }
     }

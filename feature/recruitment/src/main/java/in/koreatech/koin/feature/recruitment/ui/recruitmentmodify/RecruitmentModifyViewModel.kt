@@ -43,7 +43,6 @@ class RecruitmentModifyViewModel @Inject constructor(
     }
 
     fun fetchRecruitmentDetail() = intent {
-        reduce { state.copy(isLoading = true) }
         getRecruitmentDetailUseCase(recruitmentId = postId)
             .onSuccess { detail ->
                 val isRoleBased = RecruitmentType.from(detail.recruitmentType) == RecruitmentType.ROLE_BASED
@@ -70,13 +69,11 @@ class RecruitmentModifyViewModel @Inject constructor(
                         participantCount = if (isRoleBased) state.participantCount else detail.maxParticipants,
                         description = detail.description,
                         relatedUrl = detail.relatedUrl.orEmpty(),
-                        qualification = detail.qualification.orEmpty(),
-                        isLoading = false
+                        qualification = detail.qualification.orEmpty()
                     )
                 }
             }
             .onFailure { exception ->
-                reduce { state.copy(isLoading = false) }
                 postSideEffect(RecruitmentModifySideEffect.ShowLoadError(exception.message))
             }
     }

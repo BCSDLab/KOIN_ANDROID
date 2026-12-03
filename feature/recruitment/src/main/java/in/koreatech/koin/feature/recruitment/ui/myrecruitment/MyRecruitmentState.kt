@@ -8,13 +8,28 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class MyRecruitmentState(
-    val posts: ImmutableList<MyRecruitmentPost> = persistentListOf(),
     val filter: RecruitmentFilterState = RecruitmentFilterState(),
-    val currentPage: Int = 1,
-    val totalPage: Int = 1,
-    val isLoading: Boolean = true,
+    val loadState: LoadState = LoadState.Loading,
     val isLoadingMore: Boolean = false,
     val showCloseDialog: Boolean = false,
     val closeTargetPostId: Int? = null,
     val showFilterSheet: Boolean = false
-)
+) {
+    val isLoading: Boolean get() = loadState == LoadState.Loading || content?.isRefreshing == true
+    val posts: ImmutableList<MyRecruitmentPost> get() = content?.posts ?: persistentListOf()
+    val currentPage: Int get() = content?.currentPage ?: 1
+    val totalPage: Int get() = content?.totalPage ?: 1
+
+    internal val content: LoadState.Loaded? get() = loadState as? LoadState.Loaded
+
+    sealed interface LoadState {
+        data object Loading : LoadState
+        data class Loaded(
+            val posts: ImmutableList<MyRecruitmentPost>,
+            val currentPage: Int,
+            val totalPage: Int,
+            val isRefreshing: Boolean = false
+        ) : LoadState
+        data object Failed : LoadState
+    }
+}

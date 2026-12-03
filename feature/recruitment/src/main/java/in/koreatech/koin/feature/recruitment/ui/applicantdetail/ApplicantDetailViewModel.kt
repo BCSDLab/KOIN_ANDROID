@@ -37,13 +37,11 @@ class ApplicantDetailViewModel @Inject constructor(
 
     @OptIn(OrbitExperimental::class)
     suspend fun loadApplicantDetail() = subIntent {
-        reduce { state.copy(isLoading = true) }
         getApplicantDetailUseCase(recruitmentId = route.postId, applicationId = route.applicantId)
             .onSuccess { applicantDetail ->
-                reduce { state.copy(applicant = applicantDetail.toUiModel(), isLoading = false) }
+                reduce { state.copy(applicant = applicantDetail.toUiModel()) }
             }
             .onFailure {
-                reduce { state.copy(isLoading = false) }
                 postSideEffect(ApplicantDetailSideEffect.Error)
             }
     }

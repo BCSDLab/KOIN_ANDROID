@@ -6,6 +6,7 @@ import `in`.koreatech.koin.domain.usecase.recruitment.DeleteAllNotificationsUseC
 import `in`.koreatech.koin.domain.usecase.recruitment.GetRecruitmentNotificationsUseCase
 import `in`.koreatech.koin.domain.usecase.recruitment.ReadAllNotificationsUseCase
 import `in`.koreatech.koin.domain.usecase.recruitment.ReadNotificationUseCase
+import `in`.koreatech.koin.feature.recruitment.ui.notification.RecruitmentNotificationState.LoadState
 import `in`.koreatech.koin.feature.recruitment.ui.notification.model.RecruitmentNotification
 import `in`.koreatech.koin.feature.recruitment.ui.notification.model.toUiModel
 import javax.inject.Inject
@@ -33,21 +34,22 @@ internal class RecruitmentNotificationViewModel @Inject constructor(
     }
 
     private fun loadNotifications() = intent {
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = LoadState.Loading) }
         getRecruitmentNotificationsUseCase(page = 1, limit = NOTIFICATIONS_PAGE_SIZE)
             .onSuccess { notifications ->
                 reduce {
                     state.copy(
-                        notifications = notifications.notifications.map { it.toUiModel() }.toImmutableList(),
-                        unreadCount = notifications.unreadCount,
-                        currentPage = notifications.currentPage,
-                        totalPage = notifications.totalPage,
-                        isLoading = false
+                        loadState = LoadState.Loaded(
+                            notifications = notifications.notifications.map { it.toUiModel() }.toImmutableList(),
+                            unreadCount = notifications.unreadCount,
+                            currentPage = notifications.currentPage,
+                            totalPage = notifications.totalPage
+                        )
                     )
                 }
             }
             .onFailure {
-                reduce { state.copy(isLoading = false) }
+                reduce { state.copy(loadState = LoadState.Failed) }
                 postSideEffect(RecruitmentNotificationSideEffect.Error)
             }
     }
@@ -59,12 +61,12 @@ internal class RecruitmentNotificationViewModel @Inject constructor(
             .onSuccess { notifications ->
                 reduce {
                     state.copy(
-                        notifications = (
-                            state.notifications + notifications.notifications.map { it.toUiModel() }
-                            ).toImmutableList(),
-                        unreadCount = notifications.unreadCount,
-                        currentPage = notifications.currentPage,
-                        totalPage = notifications.totalPage,
+                        loadState = LoadState.Loaded(
+                            notifications = (state.notifications + notifications.notifications.map { it.toUiModel() }).toImmutableList(),
+                            unreadCount = notifications.unreadCount,
+                            currentPage = notifications.currentPage,
+                            totalPage = notifications.totalPage
+                        ),
                         isLoadingMore = false
                     )
                 }
@@ -79,10 +81,13 @@ internal class RecruitmentNotificationViewModel @Inject constructor(
         readNotificationUseCase(notification.id)
             .onSuccess {
                 reduce {
+                    val content = state.content ?: return@reduce state
                     state.copy(
-                        notifications = state.notifications
-                            .map { if (it.id == notification.id) it.copy(isRead = true) else it }
-                            .toImmutableList()
+                        loadState = content.copy(
+                            notifications = content.notifications
+                                .map { if (it.id == notification.id) it.copy(isRead = true) else it }
+                                .toImmutableList()
+                        )
                     )
                 }
                 postSideEffect(RecruitmentNotificationSideEffect.UnreadNotificationStateChanged)
@@ -117,9 +122,12 @@ internal class RecruitmentNotificationViewModel @Inject constructor(
         readAllNotificationsUseCase()
             .onSuccess {
                 reduce {
+                    val content = state.content ?: return@reduce state
                     state.copy(
-                        notifications = state.notifications.map { it.copy(isRead = true) }.toImmutableList(),
-                        unreadCount = 0
+                        loadState = content.copy(
+                            notifications = content.notifications.map { it.copy(isRead = true) }.toImmutableList(),
+                            unreadCount = 0
+                        )
                     )
                 }
                 postSideEffect(RecruitmentNotificationSideEffect.UnreadNotificationStateChanged)
@@ -130,7 +138,10 @@ internal class RecruitmentNotificationViewModel @Inject constructor(
     fun deleteAllNotifications() = intent {
         deleteAllNotificationsUseCase()
             .onSuccess {
-                reduce { state.copy(notifications = persistentListOf(), unreadCount = 0) }
+                reduce {
+                    val content = state.content ?: return@reduce state
+                    state.copy(loadState = content.copy(notifications = persistentListOf(), unreadCount = 0))
+                }
                 postSideEffect(RecruitmentNotificationSideEffect.Deleted)
                 postSideEffect(RecruitmentNotificationSideEffect.UnreadNotificationStateChanged)
             }

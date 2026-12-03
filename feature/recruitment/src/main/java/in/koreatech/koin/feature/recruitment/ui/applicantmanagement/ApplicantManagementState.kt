@@ -9,6 +9,5 @@ import kotlinx.collections.immutable.persistentListOf
 @Immutable
 data class ApplicantManagementState(
     val post: MyRecruitmentPost? = null,
-    val applicants: ImmutableList<Applicant> = persistentListOf(),
-    val isLoading: Boolean = false
+    val applicants: ImmutableList<Applicant> = persistentListOf()
 )

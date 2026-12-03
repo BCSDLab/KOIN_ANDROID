@@ -6,6 +6,7 @@ import `in`.koreatech.koin.domain.model.user.User
 import `in`.koreatech.koin.domain.usecase.recruitment.CloseRecruitmentPostUseCase
 import `in`.koreatech.koin.domain.usecase.recruitment.GetMyRecruitmentPostsUseCase
 import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
+import `in`.koreatech.koin.feature.recruitment.ui.myrecruitment.MyRecruitmentState.LoadState
 import `in`.koreatech.koin.feature.recruitment.ui.myrecruitment.model.RecruitmentFilterState
 import `in`.koreatech.koin.feature.recruitment.ui.myrecruitment.model.RecruitmentStatus
 import `in`.koreatech.koin.feature.recruitment.ui.myrecruitment.model.toApiValue
@@ -47,7 +48,9 @@ class MyRecruitmentViewModel @Inject constructor(
 
     @OptIn(OrbitExperimental::class)
     private suspend fun loadMyRecruitmentPosts(filter: RecruitmentFilterState) = subIntent {
-        reduce { state.copy(isLoading = true) }
+        reduce {
+            state.copy(loadState = state.content?.copy(isRefreshing = true) ?: LoadState.Loading)
+        }
         getMyRecruitmentPostsUseCase(
             status = filter.status.toApiValue(),
             sort = filter.sort.toApiValue(),
@@ -56,14 +59,17 @@ class MyRecruitmentViewModel @Inject constructor(
         ).onSuccess { result ->
             reduce {
                 state.copy(
-                    isLoading = false,
-                    posts = result.posts.map { it.toMyRecruitmentPost() }.toPersistentList(),
-                    currentPage = result.currentPage,
-                    totalPage = result.totalPage
+                    loadState = LoadState.Loaded(
+                        posts = result.posts.map { it.toMyRecruitmentPost() }.toPersistentList(),
+                        currentPage = result.currentPage,
+                        totalPage = result.totalPage
+                    )
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce {
+                state.copy(loadState = state.content?.copy(isRefreshing = false) ?: LoadState.Failed)
+            }
         }
     }
 
@@ -79,9 +85,12 @@ class MyRecruitmentViewModel @Inject constructor(
             reduce {
                 state.copy(
                     isLoadingMore = false,
-                    posts = (state.posts + result.posts.map { it.toMyRecruitmentPost() }).toPersistentList(),
-                    currentPage = result.currentPage,
-                    totalPage = result.totalPage
+                    loadState = LoadState.Loaded(
+                        posts = (state.posts + result.posts.map { it.toMyRecruitmentPost() }).toPersistentList(),
+                        currentPage = result.currentPage,
+                        totalPage = result.totalPage,
+                        isRefreshing = state.isLoading
+                    )
                 )
             }
         }.onFailure {
@@ -114,12 +123,17 @@ class MyRecruitmentViewModel @Inject constructor(
         val postId = state.closeTargetPostId ?: return@intent
         closeRecruitmentPostUseCase(postId).onSuccess {
             reduce {
+                val content = state.content?.let { loaded ->
+                    loaded.copy(
+                        posts = loaded.posts.map { post ->
+                            if (post.id == postId) post.copy(status = RecruitmentStatus.Complete) else post
+                        }.toPersistentList()
+                    )
+                }
                 state.copy(
                     showCloseDialog = false,
                     closeTargetPostId = null,
-                    posts = state.posts.map { post ->
-                        if (post.id == postId) post.copy(status = RecruitmentStatus.Complete) else post
-                    }.toPersistentList()
+                    loadState = content ?: state.loadState
                 )
             }
         }.onFailure {
