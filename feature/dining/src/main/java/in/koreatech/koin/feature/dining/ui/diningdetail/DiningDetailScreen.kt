@@ -1069,23 +1069,6 @@ private fun handleImage(
     }
 }
 
-@Composable
-private fun Dining.toShareProfileText(): String {
-    val dateText = when {
-        TimeUtil.isToday(date) -> stringResource(R.string.kakao_share_today)
-        TimeUtil.isTomorrow(date) -> stringResource(R.string.kakao_share_tomorrow)
-        else -> TimeUtil.formatDateToKorean(date)
-    }
-    val typeText = stringResource(
-        when (type) {
-            DiningType.Lunch.typeEnglish -> R.string.kakao_share_type_lunch
-            DiningType.Dinner.typeEnglish -> R.string.kakao_share_type_dinner
-            else -> R.string.kakao_share_type_breakfast
-        }
-    )
-    return stringResource(R.string.kakao_share_profile_text, dateText, typeText)
-}
-
 private fun handleSideEffect(
     sideEffect: DiningSideEffect,
     context: Context,
