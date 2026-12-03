@@ -31,11 +31,11 @@ import `in`.koreatech.koin.feature.club.model.toParcelizeClubQnasInfo
 import `in`.koreatech.koin.feature.club.model.toParcelizeClubRecruitment
 import `in`.koreatech.koin.feature.club.navigation.CLUB_ID
 import `in`.koreatech.koin.feature.club.type.EventSearchType
+import `in`.koreatech.koin.feature.club.ui.clubdetail.ClubDetailState.LoadState
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import okhttp3.internal.immutableListOf
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.annotation.OrbitExperimental
 import org.orbitmvi.orbit.syntax.simple.blockingIntent
@@ -112,18 +112,23 @@ class ClubDetailViewModel @Inject constructor(
     @OptIn(OrbitExperimental::class)
     private suspend fun loadClubDetails() = subIntent {
         reduce {
-            state.copy(isLoading = true, showDetailProgressBar = true)
+            state.copy(loadState = state.loadState.loading(), showDetailProgressBar = true)
         }
         getClubDetailsUseCase(state.clubId).onSuccess {
             reduce {
+                val details = it.toParcelizeClubDetails()
                 state.copy(
-                    clubDetails = it.toParcelizeClubDetails(),
-                    isLoading = false,
+                    loadState = state.loaded?.copy(clubDetails = details, isBusy = false) ?: LoadState.Loaded(clubDetails = details),
                     showDetailProgressBar = false
                 )
             }
         }.onFailure { e ->
-            reduce { state.copy(isLoading = false, showDetailProgressBar = false) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Failed,
+                    showDetailProgressBar = false
+                )
+            }
             when (e) {
                 is KoinClubException.ClubNotFoundException -> {
                     postSideEffect(ClubDetailSideEffect.ClubNotFoundError)
@@ -136,40 +141,51 @@ class ClubDetailViewModel @Inject constructor(
     @OptIn(OrbitExperimental::class)
     private suspend fun loadClubQnas() = subIntent {
         reduce {
-            state.copy(isLoading = true, showQnasProgressBar = true)
+            state.copy(loadState = state.loadState.loading(), showQnasProgressBar = true)
         }
         getClubQnasUseCase(state.clubId).onSuccess {
             reduce {
+                val qnas = it.toParcelizeClubQnasInfo()
                 state.copy(
-                    clubQnasInfo = it.toParcelizeClubQnasInfo(),
-                    isLoading = false,
+                    loadState = state.loaded?.copy(clubQnasInfo = qnas, isBusy = false) ?: LoadState.Loaded(clubQnasInfo = qnas),
                     showQnasProgressBar = false
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false, showQnasProgressBar = false) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Failed,
+                    showQnasProgressBar = false
+                )
+            }
         }
     }
 
     @OptIn(OrbitExperimental::class)
     private suspend fun loadClubRecruitment() = subIntent {
-        reduce { state.copy(isLoading = true, showRecruitProgressBar = true) }
+        reduce { state.copy(loadState = state.loadState.loading(), showRecruitProgressBar = true) }
         getClubRecruitmentUseCase(state.clubId).onSuccess {
             reduce {
+                val recruitment = it.toParcelizeClubRecruitment()
                 state.copy(
-                    clubRecruitment = it.toParcelizeClubRecruitment(),
-                    isLoading = false,
+                    loadState = state.loaded?.copy(clubRecruitment = recruitment, isBusy = false)
+                        ?: LoadState.Loaded(clubRecruitment = recruitment),
                     showRecruitProgressBar = false
                 )
             }
         }.onFailure { e ->
-            reduce { state.copy(isLoading = false, showRecruitProgressBar = false) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Failed,
+                    showRecruitProgressBar = false
+                )
+            }
             when (e) {
                 is KoinClubException.WrongInputDataException -> {
                     postSideEffect(ClubDetailSideEffect.LoadClubRecruitmentError)
                 }
                 is KoinClubException.ClubRecruitNotFoundException -> {
-                    reduce { state.copy(clubRecruitment = null) }
+                    reduce { state.copy(loadState = state.loaded?.copy(clubRecruitment = null) ?: state.loadState) }
                 }
                 else -> throw e
             }
@@ -178,24 +194,29 @@ class ClubDetailViewModel @Inject constructor(
 
     @OptIn(OrbitExperimental::class)
     private suspend fun loadClubEvents() = subIntent {
-        reduce { state.copy(isLoading = true, showEventsProgressBar = true) }
+        reduce { state.copy(loadState = state.loadState.loading(), showEventsProgressBar = true) }
         getClubEventsUseCase(state.clubId, state.clubEventSearchType.value).onSuccess {
             reduce {
+                val events = it.map { it.toParcelizeClubEvent() }
                 state.copy(
-                    clubEvents = it.map { it.toParcelizeClubEvent() },
-                    isLoading = false,
+                    loadState = state.loaded?.copy(clubEvents = events, isBusy = false) ?: LoadState.Loaded(clubEvents = events),
                     showEventsProgressBar = false,
                     clubEventLoaded = true
                 )
             }
         }.onFailure { e ->
-            reduce { state.copy(isLoading = false, showEventsProgressBar = false) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Failed,
+                    showEventsProgressBar = false
+                )
+            }
             when (e) {
                 is KoinClubException.WrongInputDataException -> {
                     postSideEffect(ClubDetailSideEffect.LoadClubRecruitmentError)
                 }
                 is KoinClubException.ClubEventNotFoundException -> {
-                    reduce { state.copy(clubEvents = immutableListOf()) }
+                    reduce { state.copy(loadState = state.loaded?.copy(clubEvents = emptyList()) ?: state.loadState) }
                 }
                 else -> throw e
             }
@@ -203,11 +224,11 @@ class ClubDetailViewModel @Inject constructor(
     }
 
     fun deleteClubEvent(eventId: Int) = intent {
-        reduce { state.copy(isLoading = true, showEventsProgressBar = true) }
+        reduce { state.copy(loadState = state.loadState.loading(), showEventsProgressBar = true) }
         deleteClubEventUseCase(state.clubId, eventId).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false,
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init,
                     showEventsProgressBar = false,
                     selectedEventIndex = -1,
                     clubEventSelected = false
@@ -215,7 +236,12 @@ class ClubDetailViewModel @Inject constructor(
             }
             loadClubEvents()
         }.onFailure {
-            reduce { state.copy(isLoading = false, showEventsProgressBar = false) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init,
+                    showEventsProgressBar = false
+                )
+            }
             postSideEffect(ClubDetailSideEffect.DeleteClubEventError)
         }
     }
@@ -230,21 +256,31 @@ class ClubDetailViewModel @Inject constructor(
 
     fun deleteRecruitment() = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true, showRecruitProgressBar = true) }
+        reduce { state.copy(loadState = state.loadState.loading(), showRecruitProgressBar = true) }
         deleteClubRecruitmentUseCase(state.clubId).onSuccess {
-            reduce { state.copy(isLoading = false, showRecruitProgressBar = false) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init,
+                    showRecruitProgressBar = false
+                )
+            }
             loadClubRecruitment()
         }.onFailure { e ->
-            reduce { state.copy(isLoading = false, showRecruitProgressBar = false) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init,
+                    showRecruitProgressBar = false
+                )
+            }
             when (e) {
                 is KoinClubException.WrongInputDataException,
                 is KoinClubException.ClubRecruitNotFoundException -> {
                     postSideEffect(ClubDetailSideEffect.DeleteClubRecruitmentError)
-                    reduce { state.copy(clubRecruitment = null) }
+                    reduce { state.copy(loadState = state.loaded?.copy(clubRecruitment = null) ?: state.loadState) }
                 }
                 else -> {
                     postSideEffect(ClubDetailSideEffect.UnknownError)
-                    reduce { state.copy(clubRecruitment = null) }
+                    reduce { state.copy(loadState = state.loaded?.copy(clubRecruitment = null) ?: state.loadState) }
                 }
             }
         }
@@ -271,11 +307,11 @@ class ClubDetailViewModel @Inject constructor(
         content: String
     ) = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.loadState.loading()) }
         if (content.isBlank()) {
             reduce {
                 state.copy(
-                    isLoading = false,
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init,
                     textFieldErrorMessageResId = R.string.detail_error_empty_text_field
                 )
             }
@@ -312,7 +348,7 @@ class ClubDetailViewModel @Inject constructor(
         content: String
     ) = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.loadState.loading()) }
         state.clubDetails?.let {
             postClubQnaUseCase(
                 clubId = state.clubId,
@@ -342,7 +378,7 @@ class ClubDetailViewModel @Inject constructor(
         qnaId: Int
     ) = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.loadState.loading()) }
         state.clubDetails?.let {
             deleteClubQnaUseCase(
                 clubId = state.clubId,
@@ -374,7 +410,7 @@ class ClubDetailViewModel @Inject constructor(
 
     fun changeClubLike() = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.loadState.loading()) }
         state.clubDetails?.let {
             if (it.isLiked) {
                 cancelClubLikeUseCase(clubId = state.clubId).onSuccess { _ ->
@@ -422,7 +458,7 @@ class ClubDetailViewModel @Inject constructor(
 
     fun changeClubRecruitmentSubscribe() = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.loadState.loading()) }
         state.clubDetails?.let {
             if (it.isRecruitSubscribed) {
                 unsubscribeClubRecruitmentUseCase(clubId = state.clubId).onSuccess {
@@ -442,7 +478,7 @@ class ClubDetailViewModel @Inject constructor(
 
     fun changeClubEventSubscribe() = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.loadState.loading()) }
         state.clubEvents[state.selectedEventIndex].let {
             if (it.isSubscribed) {
                 unsubscribeClubEventUseCase(clubId = state.clubId, eventId = it.id).onSuccess {
@@ -486,9 +522,14 @@ class ClubDetailViewModel @Inject constructor(
 
     fun setManagerEmpowerment(newUserId: String) = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.loadState.loading()) }
         if (newUserId.isEmpty()) {
-            reduce { state.copy(isLoading = false, textFieldErrorMessageResId = R.string.detail_error_empty_text_field) }
+            reduce {
+                state.copy(
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init,
+                    textFieldErrorMessageResId = R.string.detail_error_empty_text_field
+                )
+            }
             return@intent
         }
         setClubEmpowermentUseCase(
@@ -500,7 +541,7 @@ class ClubDetailViewModel @Inject constructor(
                 "권한위임"
             )
         }.onFailure { e ->
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init) }
             when (e) {
                 is KoinClubException.AlreadyManagerException -> {
                     reduce { state.copy(textFieldErrorMessageResId = R.string.detail_error_already_manager) }
@@ -524,6 +565,11 @@ class ClubDetailViewModel @Inject constructor(
         loadClubQnas()
         dismissEmpowermentDialog()
         postSideEffect(ClubDetailSideEffect.ShowEmpowermentSnackBar)
+    }
+
+    private fun LoadState.loading(): LoadState = when (this) {
+        is LoadState.Loaded -> if (isBusy) this else copy(isBusy = true)
+        else -> LoadState.Loading
     }
 
     fun openUrl(url: String) = intent {

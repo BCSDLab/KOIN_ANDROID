@@ -6,7 +6,7 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class ClubModifyState(
-    val isLoading: Boolean = false,
+    val loadState: LoadState = LoadState.Init,
     val clubId: Int = -1,
     val clubName: String = "",
     val clubDescription: String = "",
@@ -22,9 +22,32 @@ data class ClubModifyState(
     val shouldCheckRequiredField: Boolean = false,
     val shouldShowModifyDialog: Boolean = false,
     val userRole: String = "",
-    val isLikeHidden: Boolean = false,
-    val likes: Int = 0
+    val isLikeHidden: Boolean = false
 ) : Parcelable {
+    val isLoading: Boolean
+        get() = loadState is LoadState.Loading || loaded?.isBusy == true
+
+    internal val loaded: LoadState.Loaded? get() = loadState as? LoadState.Loaded
+
+    val likes: Int get() = loaded?.likes ?: 0
+
+    sealed interface LoadState : Parcelable {
+        @Parcelize
+        object Init : LoadState
+
+        @Parcelize
+        object Loading : LoadState
+
+        @Parcelize
+        data class Loaded(
+            val likes: Int,
+            val isBusy: Boolean = false
+        ) : LoadState
+
+        @Parcelize
+        object Failed : LoadState
+    }
+
     val clubNameRequired: Boolean
         get() = clubName.isBlank() && shouldCheckRequiredField
 

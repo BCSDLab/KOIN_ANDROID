@@ -14,6 +14,7 @@ import `in`.koreatech.koin.feature.club.model.ClubSort
 import `in`.koreatech.koin.feature.club.model.ParcelizeClubItem
 import `in`.koreatech.koin.feature.club.model.toParcelizeClubItems
 import `in`.koreatech.koin.feature.club.navigation.CATEGORY_ID
+import `in`.koreatech.koin.feature.club.ui.clublist.ClubListState.LoadState
 import javax.inject.Inject
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.annotation.OrbitExperimental
@@ -102,7 +103,7 @@ class ClubListViewModel @Inject constructor(
     @OptIn(OrbitExperimental::class)
     private suspend fun fetchClubs() = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.loaded?.copy(isBusy = true) ?: LoadState.Loading)
         }
         getClubsUseCase(
             categoryId = state.categoryId,
@@ -111,11 +112,11 @@ class ClubListViewModel @Inject constructor(
             query = state.searchKeyword
         ).onSuccess { clubs ->
             reduce {
-                state.copy(clubs = clubs.toParcelizeClubItems(), isLoading = false)
+                state.copy(loadState = LoadState.Loaded(clubs.toParcelizeClubItems()))
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Failed)
             }
             postSideEffect(ClubListSideEffect.ClubsFetchFailed)
         }
@@ -153,7 +154,7 @@ class ClubListViewModel @Inject constructor(
 
     fun changeClubLike(clubId: Int) = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.loaded?.copy(isBusy = true) ?: LoadState.Loading)
         }
         val club = state.clubs.find { it.id == clubId } ?: return@intent
         if (club.isLiked) {
@@ -167,10 +168,13 @@ class ClubListViewModel @Inject constructor(
     private suspend fun unlikeClub(club: ParcelizeClubItem) = subIntent {
         cancelClubLikeUseCase(club.id).onSuccess {
             reduce {
-                state.copy(
-                    isLoading = false,
-                    clubs = updateClubLike(state.clubs, club.id, isLiked = false, likesDelta = -1)
-                )
+                val loadState = state.loaded?.let {
+                    it.copy(
+                        clubs = updateClubLike(it.clubs, club.id, isLiked = false, likesDelta = -1),
+                        isBusy = false
+                    )
+                } ?: LoadState.Init
+                state.copy(loadState = loadState)
             }
             EventLogger.logCampusClickEvent(
                 AnalyticsConstant.Label.Club.MAIN_CLUB_LIKE_CANCEL,
@@ -178,7 +182,7 @@ class ClubListViewModel @Inject constructor(
             )
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init)
             }
             postSideEffect(ClubListSideEffect.ClubDislikeFailed)
         }
@@ -188,10 +192,13 @@ class ClubListViewModel @Inject constructor(
     private suspend fun likeClub(club: ParcelizeClubItem) = subIntent {
         setClubLikeUseCase(club.id).onSuccess {
             reduce {
-                state.copy(
-                    isLoading = false,
-                    clubs = updateClubLike(state.clubs, club.id, isLiked = true, likesDelta = 1)
-                )
+                val loadState = state.loaded?.let {
+                    it.copy(
+                        clubs = updateClubLike(it.clubs, club.id, isLiked = true, likesDelta = 1),
+                        isBusy = false
+                    )
+                } ?: LoadState.Init
+                state.copy(loadState = loadState)
             }
             EventLogger.logCampusClickEvent(
                 AnalyticsConstant.Label.Club.MAIN_CLUB_LIKE,
@@ -199,7 +206,7 @@ class ClubListViewModel @Inject constructor(
             )
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init)
             }
             postSideEffect(ClubListSideEffect.ClubLikeFailed)
         }
