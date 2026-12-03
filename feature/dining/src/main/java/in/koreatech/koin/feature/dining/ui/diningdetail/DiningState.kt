@@ -16,10 +16,12 @@ data class DiningState(
     val isSoldOutSubscribed: Boolean = false,
     val isDiningImageSubscribed: Boolean = false,
     val isDiningRefreshing: Boolean = false,
-    val isLoading: Boolean = false,
+    val loadState: DiningLoadState = DiningLoadState.Loading,
     val isLoginDialogVisible: Boolean = false,
     val diningReportState: DiningReportState = DiningReportState()
 )
+
+enum class DiningLoadState { Loading, Loaded, Failed }
 
 @Immutable
 data class DiningReportState(

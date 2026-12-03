@@ -166,7 +166,7 @@ class DiningViewModel @Inject constructor(
     fun setSelectedDate(date: Date) {
         val formattedDate = TimeUtil.dateFormatToYYMMDD(date)
         intent {
-            reduce { state.copy(selectedDate = formattedDate) }
+            reduce { state.copy(selectedDate = formattedDate, dining = persistentListOf(), loadState = DiningLoadState.Loading) }
             postSideEffect(DiningSideEffect.FetchDining)
         }
     }
@@ -334,14 +334,18 @@ class DiningViewModel @Inject constructor(
     fun fetchDining() {
         fetchDiningJob?.cancel()
         fetchDiningJob = intent {
-            reduce { state.copy(isLoading = true) }
-            getNotOperationFilteredDiningUseCase(state.selectedDate).catch {
-                reduce { state.copy(dining = persistentListOf(), isLoading = false, isDiningRefreshing = false) }
+            val date = state.selectedDate
+            getNotOperationFilteredDiningUseCase(date).catch {
+                reduce {
+                    if (state.selectedDate != date) return@reduce state
+                    state.copy(dining = persistentListOf(), loadState = DiningLoadState.Failed, isDiningRefreshing = false)
+                }
             }.collectLatest { result ->
                 reduce {
+                    if (state.selectedDate != date) return@reduce state
                     state.copy(
                         dining = result.toImmutableList(),
-                        isLoading = false,
+                        loadState = DiningLoadState.Loaded,
                         isDiningRefreshing = false
                     )
                 }

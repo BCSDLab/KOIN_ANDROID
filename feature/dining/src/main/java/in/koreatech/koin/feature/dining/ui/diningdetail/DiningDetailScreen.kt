@@ -79,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -87,9 +88,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -361,6 +365,7 @@ fun DiningDetailScreen(
             contentPadding = contentPadding,
             selectedDate = TimeUtil.stringToDateYYMMDD(diningState.selectedDate),
             reportAbTest = reportAbTest,
+            loadState = diningState.loadState,
             isDiningRefreshing = diningState.isDiningRefreshing,
             initialPage = if (initialPage != -1) initialPage else viewModel.getInitialPage(),
             refreshDining = viewModel::refreshDining,
@@ -370,7 +375,7 @@ fun DiningDetailScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun DiningDetailScreenImpl(
     diningList: ImmutableList<Dining>,
@@ -378,6 +383,7 @@ private fun DiningDetailScreenImpl(
     selectedDate: Date,
     reportAbTest: String?,
     modifier: Modifier = Modifier,
+    loadState: DiningLoadState = DiningLoadState.Loaded,
     isDiningRefreshing: Boolean = false,
     initialPage: Int = 0,
     refreshDining: () -> Unit = {},
@@ -468,6 +474,7 @@ private fun DiningDetailScreenImpl(
 
     Box(
         modifier = modifier
+            .semantics { testTagsAsResourceId = true }
             .padding(contentPadding)
             .fillMaxSize()
             .nestedScroll(nestedScrollConnection)
@@ -487,6 +494,7 @@ private fun DiningDetailScreenImpl(
                 dates.forEachIndexed { index, date ->
                     DiningDateItem(
                         modifier = Modifier
+                            .testTag("dining-date-${TimeUtil.dateFormatToYYYYMMDD(date)}")
                             .requiredHeight(maxToolbarHeight)
                             .padding(top = 24.dp, bottom = 16.dp),
                         date = date,
@@ -597,13 +605,25 @@ private fun DiningDetailScreenImpl(
                             .navigationBarsPadding(),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                        if (loadState == DiningLoadState.Failed) {
+                            Text(modifier = Modifier.padding(horizontal = 24.dp), text = stringResource(R.string.dining_load_failed))
+                        } else if (loadState == DiningLoadState.Loaded && diningFilterList.isEmpty()) {
+                            Text(
+                                modifier = Modifier
+                                    .testTag("dining-empty-${TimeUtil.dateFormatToYYYYMMDD(selectedDate)}-${DiningType.entries[page].typeEnglish}")
+                                    .padding(horizontal = 24.dp),
+                                text = stringResource(R.string.dining_no_menu)
+                            )
+                        }
                         diningFilterList.forEachIndexed { index, dining ->
                             val shareProfileText = dining.toShareProfileText()
                             Box(
                                 contentAlignment = Alignment.BottomCenter
                             ) {
                                 DiningItem(
-                                    modifier = Modifier.padding(horizontal = 24.dp),
+                                    modifier = Modifier
+                                        .testTag("dining-card-${dining.date}-${dining.type}-${dining.id}")
+                                        .padding(horizontal = 24.dp),
                                     dining = dining,
                                     isWeekend = isWeekend,
                                     onImageClick = {

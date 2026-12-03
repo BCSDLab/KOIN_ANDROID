@@ -9,7 +9,35 @@ name: 비로그인 식단 화면
 - assertVisible: "아침"
 - assertVisible: "점심"
 - assertVisible: "저녁"
+# Pick two adjacent UTC dates. Both are in the device's seven-day picker,
+# even when the runner and device are on different sides of midnight.
+- evalScript: ${output.firstDate = new Date().toISOString().slice(0, 10)}
+- evalScript: ${output.secondDate = new Date(Date.parse(output.firstDate) + 86400000).toISOString().slice(0, 10)}
+- tapOn:
+    id: dining-date-${output.firstDate}
+- tapOn: "아침"
+- runFlow:
+    file: dining/assert_result.yaml
+    env:
+      DATE: ${output.firstDate}
+      MEAL: BREAKFAST
 - tapOn: "점심"
+- runFlow:
+    file: dining/assert_result.yaml
+    env:
+      DATE: ${output.firstDate}
+      MEAL: LUNCH
+- assertNotVisible:
+    id: dining-(card|empty)-${output.firstDate}-BREAKFAST.*
+- tapOn:
+    id: dining-date-${output.secondDate}
+- runFlow:
+    file: dining/assert_result.yaml
+    env:
+      DATE: ${output.secondDate}
+      MEAL: LUNCH
+- assertNotVisible:
+    id: dining-(card|empty)-${output.firstDate}-LUNCH.*
 - tapOn:
     text: "학생식당정보"
 - extendedWaitUntil:

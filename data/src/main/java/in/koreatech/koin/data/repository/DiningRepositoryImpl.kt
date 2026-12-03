@@ -12,19 +12,23 @@ import `in`.koreatech.koin.domain.repository.DiningRepository
 import `in`.koreatech.koin.domain.util.suspendRunCatching
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 
 class DiningRepositoryImpl @Inject constructor(
     private val diningRemoteDataSource: DiningRemoteDataSource,
     private val diningLocalDataSource: DiningLocalDataSource
 ) : DiningRepository {
-    override fun getDining(date: String): Flow<List<Dining>> {
-        return diningLocalDataSource.observeDining(date)
-            .map { dining -> dining.map { it.toDining() } }
-            .onStart {
-                fetchDining(date)
+    override fun getDining(date: String): Flow<List<Dining>> = flow {
+        val refresh = fetchDining(date)
+        emitAll(
+            diningLocalDataSource.observeDining(date).map { cached ->
+                // Preserve offline menus, but a failed request without cache isn't an empty day.
+                if (cached.isEmpty()) refresh.getOrThrow()
+                cached.map { it.toDining() }
             }
+        )
     }
 
     override suspend fun fetchDining(date: String): Result<Unit> = suspendRunCatching {
