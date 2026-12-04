@@ -22,13 +22,16 @@ jobs:
     timeout-minutes: 45
     outputs:
       date: ${{ steps.date.outputs.date }}
+      source_sha: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
-        # Scheduled workflows run on the default branch; test production explicitly.
+        # Resolve production once for schedules; other events use their immutable commit.
         with:
-          ref: ${{ github.event_name == 'schedule' && 'production' || github.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'production' || github.sha }}
 
-
+      - name: Pin APK source revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Get execution date (KST)
         id: date
         run: echo "date=$(TZ=Asia/Seoul date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
@@ -91,9 +94,21 @@ jobs:
           - settings
     steps:
       - uses: actions/checkout@v4
-        # Keep the runner and flows on the workflow revision, not the APK's production ref.
+        # Keep the runner contract on the workflow revision.
         with:
           ref: ${{ github.workflow_sha }}
+
+      - name: Check out APK-matched Maestro flows
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.source_sha }}
+          path: .maestro-source
+          sparse-checkout: .maestro
+
+      - name: Stage APK-matched Maestro flows
+        run: |
+          rm -rf .maestro
+          mv .maestro-source/.maestro .maestro
 
       - name: Download stage QA APK
         uses: actions/download-artifact@v4
@@ -108,11 +123,18 @@ jobs:
           cp "$apk" ./koin-qa.apk
 
       - name: Install Maestro 2.2.0
+        env:
+          MAESTRO_VERSION: "2.2.0"
+          MAESTRO_SHA256: "6de501d2e8adf2d60f4b6b3174dc4b5e393f2f2617245d350a659627dccb0922"
         run: |
-          export MAESTRO_VERSION=2.2.0
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          "$HOME/.maestro/bin/maestro" --version
+          archive="$RUNNER_TEMP/maestro.zip"
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --location --silent --show-error \
+            "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip" \
+            --output "$archive"
+          printf '%s  %s\n' "$MAESTRO_SHA256" "$archive" | sha256sum --check --strict
+          unzip -q "$archive" -d "$RUNNER_TEMP/maestro-cli"
+          echo "$RUNNER_TEMP/maestro-cli/maestro/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/maestro-cli/maestro/bin/maestro" --version
 
       - name: Enable KVM permissions
         run: sudo chmod 666 /dev/kvm
