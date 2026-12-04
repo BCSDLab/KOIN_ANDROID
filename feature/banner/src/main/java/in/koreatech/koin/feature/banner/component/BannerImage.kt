@@ -3,21 +3,24 @@ package `in`.koreatech.koin.feature.banner.component
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,8 +47,8 @@ import `in`.koreatech.koin.feature.banner.R
 import `in`.koreatech.koin.feature.banner.model.LocalBanner
 import `in`.koreatech.koin.feature.banner.util.ImageUtil
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun BannerImage(
@@ -55,62 +58,95 @@ fun BannerImage(
     dismiss: () -> Unit = {},
     onBannerIndexChange: (Int) -> Unit = {}
 ) {
-    val pagerState = rememberPagerState(
-        initialPage = (Int.MAX_VALUE / 2) - (Int.MAX_VALUE / 2) % bannerList.size
-    ) { Int.MAX_VALUE }
-    val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(key1 = pagerState.currentPage, key2 = pagerState.isScrollInProgress) {
-        launch {
-            delay(BANNER_AUTO_SCROLL_MILLISECONDS)
-            coroutineScope.launch {
-                if (!pagerState.isScrollInProgress) {
-                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                }
+    BoxWithConstraints(modifier = modifier) {
+        val bannerCount = bannerList.size
+        if (constraints.maxWidth > 0 && bannerCount > 0) {
+            key(bannerCount) {
+                BannerPager(bannerList, currentKoinVersion, dismiss, onBannerIndexChange)
             }
         }
     }
+}
 
-    LaunchedEffect(pagerState.currentPage, bannerList.size) {
-        onBannerIndexChange(pagerState.currentPage % bannerList.size)
+@Composable
+private fun BannerPager(
+    bannerList: ImmutableList<LocalBanner>,
+    currentKoinVersion: Int,
+    dismiss: () -> Unit,
+    onBannerIndexChange: (Int) -> Unit
+) {
+    val bannerCount = bannerList.size
+    val looping = bannerCount > 1
+    // Duplicate the end pages so the user can swipe past either edge.
+    val firstPage = if (looping) 1 else 0
+    val pagerState = rememberPagerState(initialPage = firstPage) {
+        if (looping) bannerCount + 2 else 1
+    }
+    val bannerIndex = (pagerState.currentPage - firstPage).mod(bannerCount)
+
+    if (looping) {
+        LoopBannerPager(pagerState, bannerCount)
+    }
+    LaunchedEffect(bannerIndex) {
+        onBannerIndexChange(bannerIndex)
     }
 
-    Box(
-        modifier = modifier
-    ) {
-        HorizontalPager(
-            modifier = Modifier,
-            state = pagerState
-        ) { page ->
-            val realPage = page % bannerList.size
-            BannerContent(
-                banner = bannerList[realPage],
-                dismiss = dismiss,
-                currentKoinVersion = currentKoinVersion
-            )
-        }
+    HorizontalPager(state = pagerState) { page ->
+        BannerContent(
+            banner = bannerList[(page - firstPage).mod(bannerCount)],
+            dismiss = dismiss,
+            currentKoinVersion = currentKoinVersion
+        )
+    }
+    BannerPageIndicator(bannerIndex + 1, bannerCount)
+}
 
-        Row(
-            modifier = Modifier.padding(8.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                modifier = Modifier
-                    .clip(KoinTheme.shapes.medium)
-                    .background(Color(0x80000000))
-                    .padding(horizontal = 12.dp),
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = KoinTheme.colors.neutral0)) {
-                        append("${(pagerState.currentPage % bannerList.size) + 1}")
-                    }
-                    withStyle(SpanStyle(color = KoinTheme.colors.neutral400)) {
-                        append("/${bannerList.size}")
-                    }
-                },
-                style = KoinTheme.typography.regular14
-            )
+@Composable
+private fun LoopBannerPager(pagerState: PagerState, bannerCount: Int) {
+    LaunchedEffect(pagerState) {
+        val scrolling = snapshotFlow { pagerState.isScrollInProgress }
+        while (true) {
+            scrolling.first { !it }
+            when (val page = pagerState.settledPage) {
+                0 -> pagerState.scrollToPage(bannerCount)
+                bannerCount + 1 -> pagerState.scrollToPage(1)
+                else -> pagerState.advanceAfterIdle(page)
+            }
         }
+    }
+}
+
+private suspend fun PagerState.advanceAfterIdle(page: Int) {
+    val interrupted = withTimeoutOrNull(BANNER_AUTO_SCROLL_MILLISECONDS) {
+        snapshotFlow { isScrollInProgress || settledPage != page }.first { it }
+    }
+    if (interrupted == null && !isScrollInProgress && settledPage == page) {
+        animateScrollToPage(page + 1)
+    }
+}
+
+@Composable
+private fun BannerPageIndicator(page: Int, bannerCount: Int) {
+    Row(
+        modifier = Modifier.padding(8.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            modifier = Modifier
+                .clip(KoinTheme.shapes.medium)
+                .background(Color(0x80000000))
+                .padding(horizontal = 12.dp),
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(color = KoinTheme.colors.neutral0)) {
+                    append("$page")
+                }
+                withStyle(SpanStyle(color = KoinTheme.colors.neutral400)) {
+                    append("/$bannerCount")
+                }
+            },
+            style = KoinTheme.typography.regular14
+        )
     }
 }
 

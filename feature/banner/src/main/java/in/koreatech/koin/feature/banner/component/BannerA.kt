@@ -44,11 +44,13 @@ fun BannerA(
     dismiss: () -> Unit = {},
     dismissWithRefusal: () -> Unit = {}
 ) {
+    if (bannerList.isEmpty()) return
+
     val configuration = LocalConfiguration.current
     val screenWidth by remember { mutableStateOf(configuration.screenWidthDp.dp) }
     val maxImageHeight by remember { mutableStateOf(screenWidth / 4 * 3) }
 
-    var bannerIndex: Int by remember { mutableIntStateOf(0) }
+    var bannerIndex: Int by remember(bannerList.size) { mutableIntStateOf(0) }
 
     Box(
         modifier = modifier
@@ -124,5 +126,5 @@ fun BannerA(
 @Preview
 @Composable
 private fun BannerPreview() {
-    BannerA(persistentListOf(), 0)
+    BannerA(persistentListOf(LocalBanner()), 0)
 }
