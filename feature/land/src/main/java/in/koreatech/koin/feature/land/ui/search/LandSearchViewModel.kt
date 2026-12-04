@@ -25,15 +25,13 @@ internal class LandSearchViewModel @Inject constructor(
             .onSuccess { lands ->
                 reduce {
                     state.copy(
-                        allLands = lands.toUiModels(),
-                        isLoading = false,
-                        hasLoadError = false
+                        loadState = LandSearchState.LoadState.Loaded(lands.toUiModels())
                     )
                 }
             }
             .onFailure {
                 reduce {
-                    state.copy(isLoading = false, hasLoadError = true)
+                    state.copy(loadState = LandSearchState.LoadState.Failed)
                 }
             }
     }

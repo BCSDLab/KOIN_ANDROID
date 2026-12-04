@@ -39,7 +39,6 @@ import `in`.koreatech.koin.feature.lostandfound.ui.list.component.LostAndFoundCh
 import `in`.koreatech.koin.feature.lostandfound.ui.list.component.LostAndFoundFAB
 import `in`.koreatech.koin.feature.lostandfound.ui.list.component.LostAndFoundFABBottomSheet
 import `in`.koreatech.koin.feature.lostandfound.ui.list.component.LostAndFoundFilterBottomSheet
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.orbitmvi.orbit.compose.collectAsState
@@ -255,7 +254,7 @@ fun LostAndFoundList(
                     }
                 } else {
                     ListColumn(
-                        searchedArticles = uiState.searchedArticles.toPersistentList(),
+                        searchedArticles = uiState.searchedArticles,
                         isLoadingMore = uiState.isLoadingMoreArticles,
                         hasMoreArticles = uiState.hasMoreArticles,
                         onLoadMore = { viewModel.loadMoreLostAndFoundItem() },

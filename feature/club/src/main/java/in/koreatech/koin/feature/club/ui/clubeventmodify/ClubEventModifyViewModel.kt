@@ -11,6 +11,7 @@ import `in`.koreatech.koin.domain.usecase.presignedurl.UploadImageUseCase
 import `in`.koreatech.koin.feature.club.model.toLocalDateTime
 import `in`.koreatech.koin.feature.club.navigation.CLUB_ID
 import `in`.koreatech.koin.feature.club.navigation.EVENT_ID
+import `in`.koreatech.koin.feature.club.ui.clubeventmodify.ClubEventModifyState.LoadState
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -86,7 +87,7 @@ class ClubEventModifyViewModel @Inject constructor(
     }
 
     private fun loadClubEvent() = intent {
-        reduce { state.copy(isLoading = true, isEventLoading = true) }
+        reduce { state.copy(loadState = LoadState.Loading, isEventLoading = true) }
         getClubEventUseCase(state.clubId, state.eventId).onSuccess {
             reduce {
                 state.copy(
@@ -96,7 +97,7 @@ class ClubEventModifyViewModel @Inject constructor(
                     eventImageUrls = it.imageUrls,
                     eventStartDateTime = it.startDate.toLocalDateTime(),
                     eventEndDateTime = it.endDate.toLocalDateTime(),
-                    isLoading = false,
+                    loadState = LoadState.Init,
                     isEventLoading = false
                 )
             }
@@ -109,14 +110,14 @@ class ClubEventModifyViewModel @Inject constructor(
                 state.eventEndDateTime
             )
         }.onFailure {
-            reduce { state.copy(isLoading = false, isEventLoading = true) }
+            reduce { state.copy(loadState = LoadState.Failed, isEventLoading = true) }
             postSideEffect(ClubEventModifySideEffect.LoadClubEventError)
         }
     }
 
     fun modifyClubEvent() = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = LoadState.Working) }
         val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
         modifyClubEventUseCase(
             clubId = state.clubId,
@@ -128,10 +129,10 @@ class ClubEventModifyViewModel @Inject constructor(
             introduce = state.eventIntroduce,
             content = state.eventContent
         ).onSuccess {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = LoadState.Init) }
             postSideEffect(ClubEventModifySideEffect.EventCreateSuccess)
         }.onFailure { e ->
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = LoadState.Init) }
             postSideEffect(ClubEventModifySideEffect.EventCreateFailure)
         }
     }
@@ -250,7 +251,7 @@ class ClubEventModifyViewModel @Inject constructor(
         fileName: String,
         imageUri: Uri
     ) = blockingIntent {
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = LoadState.Working) }
         uploadImageUseCase(
             domain = PreSignedUrlDomain.CLUB,
             contentLength = fileSize,
@@ -265,11 +266,11 @@ class ClubEventModifyViewModel @Inject constructor(
                     } else {
                         state.eventImageUrls
                     },
-                    isLoading = false
+                    loadState = LoadState.Init
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = LoadState.Init) }
             postSideEffect(ClubEventModifySideEffect.ClubImageUploadFailure)
         }
     }

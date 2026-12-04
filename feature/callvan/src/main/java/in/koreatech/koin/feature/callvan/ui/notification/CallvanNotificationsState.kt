@@ -5,6 +5,5 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 data class CallvanNotificationsState(
-    val notifications: ImmutableList<CallvanNotificationUiItem> = persistentListOf(),
-    val isLoading: Boolean = false
+    val notifications: ImmutableList<CallvanNotificationUiItem> = persistentListOf()
 )

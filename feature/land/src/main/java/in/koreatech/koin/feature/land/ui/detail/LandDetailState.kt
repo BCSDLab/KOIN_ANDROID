@@ -5,10 +5,17 @@ import `in`.koreatech.koin.feature.land.model.LandDetailUiModel
 
 @Immutable
 internal data class LandDetailState(
-    val detail: LandDetailUiModel? = null,
-    val isLoading: Boolean = true,
-    val hasLoadError: Boolean = false,
-    val canDialPhone: Boolean = false,
+    val loadState: LoadState = LoadState.Loading,
     val isMonthlyAvailable: Boolean = false,
     val isCharterAvailable: Boolean = false
-)
+) {
+    sealed interface LoadState {
+        data object Loading : LoadState
+        data class Loaded(
+            val detail: LandDetailUiModel,
+            val canDialPhone: Boolean
+        ) : LoadState
+
+        data object Failed : LoadState
+    }
+}

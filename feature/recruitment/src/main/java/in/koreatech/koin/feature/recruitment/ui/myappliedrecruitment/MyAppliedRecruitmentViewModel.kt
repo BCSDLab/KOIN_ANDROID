@@ -44,7 +44,6 @@ class MyAppliedRecruitmentViewModel @Inject constructor(
 
     @OptIn(OrbitExperimental::class)
     private suspend fun loadMyAppliedRecruitments(filter: AppliedFilterState) = subIntent {
-        reduce { state.copy(isLoading = true) }
         getMyAppliedRecruitmentsUseCase(
             statuses = filter.status.toApiValue(),
             sort = filter.sort.toApiValue(),
@@ -53,14 +52,11 @@ class MyAppliedRecruitmentViewModel @Inject constructor(
         ).onSuccess { result ->
             reduce {
                 state.copy(
-                    isLoading = false,
                     posts = result.applications.map { it.toAppliedRecruitmentPost() }.toPersistentList(),
                     currentPage = result.currentPage,
                     totalPage = result.totalPage
                 )
             }
-        }.onFailure {
-            reduce { state.copy(isLoading = false) }
         }
     }
 

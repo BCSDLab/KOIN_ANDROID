@@ -7,7 +7,7 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class ClubEventModifyState(
-    val isLoading: Boolean = false,
+    val loadState: LoadState = LoadState.Init,
     val isEventLoading: Boolean = false,
     val clubId: Int = -1,
     val eventId: Int = -1,
@@ -23,4 +23,21 @@ data class ClubEventModifyState(
     val showModifyRequestDialog: Boolean = false,
     val showDatePickerDialog: Boolean = false,
     val showTimePickerDialog: Boolean = false
-) : Parcelable
+) : Parcelable {
+    val isLoading: Boolean
+        get() = loadState == LoadState.Loading || loadState == LoadState.Working
+
+    sealed interface LoadState : Parcelable {
+        @Parcelize
+        object Init : LoadState
+
+        @Parcelize
+        object Loading : LoadState
+
+        @Parcelize
+        object Failed : LoadState
+
+        @Parcelize
+        object Working : LoadState
+    }
+}

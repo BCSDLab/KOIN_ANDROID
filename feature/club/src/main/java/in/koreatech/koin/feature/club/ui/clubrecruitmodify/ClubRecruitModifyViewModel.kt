@@ -12,6 +12,7 @@ import `in`.koreatech.koin.domain.usecase.presignedurl.UploadImageUseCase
 import `in`.koreatech.koin.feature.club.model.RecruitmentStatus
 import `in`.koreatech.koin.feature.club.model.toParcelizeClubRecruitment
 import `in`.koreatech.koin.feature.club.navigation.CLUB_ID
+import `in`.koreatech.koin.feature.club.ui.clubrecruitmodify.ClubRecruitModifyState.LoadState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -72,14 +73,14 @@ class ClubRecruitModifyViewModel @Inject constructor(
     }
 
     private fun loadClubRecruitment() = intent {
-        reduce { state.copy(isLoading = true, isRecruitLoading = true) }
+        reduce { state.copy(loadState = LoadState.Loading, isRecruitLoading = true) }
         getClubRecruitmentUseCase(state.clubId).onSuccess {
             val clubRecruitment = it.toParcelizeClubRecruitment()
             val dateFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
             clubRecruitment?.let {
                 reduce {
                     state.copy(
-                        isLoading = false,
+                        loadState = LoadState.Init,
                         isRecruitLoading = false,
                         recruitImageUrl = it.imageUrl ?: "",
                         recruitStartDate = if (it.startDate.isNotEmpty()) LocalDate.parse(it.startDate, dateFormatter) else state.recruitStartDate,
@@ -97,7 +98,7 @@ class ClubRecruitModifyViewModel @Inject constructor(
                 )
             }
         }.onFailure { e ->
-            reduce { state.copy(isLoading = false, isRecruitLoading = false) }
+            reduce { state.copy(loadState = LoadState.Failed, isRecruitLoading = false) }
             when (e) {
                 is KoinClubException.WrongInputDataException,
                 is KoinClubException.ClubRecruitNotFoundException -> {
@@ -168,7 +169,7 @@ class ClubRecruitModifyViewModel @Inject constructor(
 
     fun modifyClubRecruitment() = intent {
         if (state.isLoading) return@intent
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = LoadState.Working) }
         val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
         modifyClubRecruitmentUseCase(
             clubId = state.clubId,
@@ -178,10 +179,10 @@ class ClubRecruitModifyViewModel @Inject constructor(
             imageUrl = state.recruitImageUrl,
             content = state.recruitContent
         ).onSuccess {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = LoadState.Init) }
             postSideEffect(ClubRecruitModifySideEffect.RecruitModifySuccess)
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = LoadState.Init) }
             postSideEffect(ClubRecruitModifySideEffect.RecruitModifyFailure)
         }
     }
@@ -194,7 +195,7 @@ class ClubRecruitModifyViewModel @Inject constructor(
     ) = intent {
         if (state.isLoading) return@intent
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = LoadState.Working)
         }
         uploadImageUseCase(
             domain = PreSignedUrlDomain.CLUB,
@@ -206,13 +207,13 @@ class ClubRecruitModifyViewModel @Inject constructor(
             reduce {
                 state.copy(
                     recruitImageUrl = it,
-                    isLoading = false
+                    loadState = LoadState.Init
                 )
             }
         }.onFailure {
             intent {
                 reduce {
-                    state.copy(isLoading = false)
+                    state.copy(loadState = LoadState.Init)
                 }
                 postSideEffect(ClubRecruitModifySideEffect.ClubImageUploadFailure)
             }

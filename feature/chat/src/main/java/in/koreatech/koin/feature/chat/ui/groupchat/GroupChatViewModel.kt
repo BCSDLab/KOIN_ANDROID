@@ -21,6 +21,7 @@ import `in`.koreatech.koin.domain.usecase.chat.GetChatRoomsUseCase
 import `in`.koreatech.koin.domain.usecase.chat.SubscribeChatRoomEventsUseCase
 import `in`.koreatech.koin.domain.util.suspendRunCatching
 import `in`.koreatech.koin.feature.chat.ui.SharedChatConnection
+import `in`.koreatech.koin.feature.chat.ui.groupchat.GroupChatState.LoadState
 import `in`.koreatech.koin.feature.chat.ui.mapper.toChatDomainType
 import `in`.koreatech.koin.feature.chat.ui.model.ChatImageUploadException
 import `in`.koreatech.koin.feature.chat.ui.model.ChatMessageSession
@@ -67,7 +68,7 @@ class GroupChatViewModel @Inject internal constructor(
     private val contextId: Int = checkNotNull(savedStateHandle[EXTRA_CHAT_CONTEXT_ID])
     private val legacyChatRoomId: Int? = savedStateHandle[EXTRA_CHAT_ROOM_ID]
     private val commonRoomId: String? = savedStateHandle[EXTRA_COMMON_CHAT_ROOM_ID]
-    private var roomInfo: ChatRoomInfo? = null
+    private var canSendInBoundRoom = false
     private val loadedRoomId = CompletableDeferred<String>()
     private var receivingMessagesJob: Job? = null
 
@@ -101,22 +102,25 @@ class GroupChatViewModel @Inject internal constructor(
                     departure = postDetail.departure,
                     arrival = postDetail.arrival,
                     departureTime = postDetail.departureTime,
-                    currentMemberCount = postDetail.currentParticipants,
-                    maxMemberCount = postDetail.maxParticipants
+                    loadState = LoadState.Loading(
+                        currentMemberCount = postDetail.currentParticipants,
+                        maxMemberCount = postDetail.maxParticipants
+                    )
                 )
             }
         }
         getRoom().onSuccess { room ->
-            roomInfo = room
+            canSendInBoundRoom = room.canSend
             messageSession.bind(room)
             reduce {
                 state.copy(
-                    isLoading = false,
-                    title = room.roomName,
-                    currentMemberCount = room.memberCount ?: state.currentMemberCount,
-                    maxMemberCount = room.maxMemberCount ?: state.maxMemberCount,
-                    canSend = room.canSend,
-                    readReceiptRoomId = room.roomId.takeIf { room.supportsReadReceipts }
+                    loadState = LoadState.Loaded(
+                        title = room.roomName,
+                        currentMemberCount = room.memberCount ?: state.loadState.currentMemberCount,
+                        maxMemberCount = room.maxMemberCount ?: state.loadState.maxMemberCount,
+                        canSend = room.canSend,
+                        readReceiptRoomId = room.roomId.takeIf { room.supportsReadReceipts }
+                    )
                 )
             }
             loadedRoomId.complete(room.roomId)
@@ -136,15 +140,18 @@ class GroupChatViewModel @Inject internal constructor(
 
     private fun refreshRoomInfo(roomId: String) = intent {
         getChatRoomInfo(roomId).onSuccess { room ->
-            roomInfo = room
+            canSendInBoundRoom = room.canSend
             messageSession.bind(room)
             reduce {
+                val loaded = state.loadState as LoadState.Loaded
                 state.copy(
-                    title = room.roomName,
-                    currentMemberCount = room.memberCount ?: state.currentMemberCount,
-                    maxMemberCount = room.maxMemberCount ?: state.maxMemberCount,
-                    canSend = room.canSend,
-                    readReceiptRoomId = room.roomId.takeIf { room.supportsReadReceipts }
+                    loadState = loaded.copy(
+                        title = room.roomName,
+                        currentMemberCount = room.memberCount ?: loaded.currentMemberCount,
+                        maxMemberCount = room.maxMemberCount ?: loaded.maxMemberCount,
+                        canSend = room.canSend,
+                        readReceiptRoomId = room.roomId.takeIf { room.supportsReadReceipts }
+                    )
                 )
             }
         }.onFailure { Timber.e(it) }
@@ -161,7 +168,11 @@ class GroupChatViewModel @Inject internal constructor(
     }
 
     private fun failLoadingRoom() = intent {
-        reduce { state.copy(isLoading = false) }
+        reduce {
+            state.copy(
+                loadState = LoadState.Failed(state.loadState.currentMemberCount, state.loadState.maxMemberCount)
+            )
+        }
         postSideEffect(GroupChatSideEffect.FailedToLoadChatRoom)
     }
 
@@ -226,13 +237,13 @@ class GroupChatViewModel @Inject internal constructor(
     }
 
     fun sendMessage() = intent {
-        val room = roomInfo ?: return@intent
+        if (!canSendInBoundRoom) return@intent
         val message = if (domainType == ChatDomainType.TEAM_RECRUITMENT) {
             state.chatInputValue.trim()
         } else {
             state.chatInputValue
         }
-        if (message.isBlank() || !room.canSend) return@intent
+        if (message.isBlank()) return@intent
         messageSession.send(message).onSuccess {
             reduce { state.copy(chatInputValue = "") }
         }.onFailure {
@@ -241,8 +252,7 @@ class GroupChatViewModel @Inject internal constructor(
     }
 
     fun uploadImage(fileSize: Long, fileType: String, fileName: String, imageUri: Uri) = intent {
-        val room = roomInfo ?: return@intent
-        if (!room.canSend) return@intent
+        if (!canSendInBoundRoom) return@intent
         messageSession.upload(fileSize, fileType, fileName, imageUri).onFailure { error ->
             if (error is ChatImageUploadException) {
                 postSideEffect(GroupChatSideEffect.FailedToUploadImage)

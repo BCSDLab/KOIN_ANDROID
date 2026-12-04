@@ -131,7 +131,8 @@ private fun ChatScreenImpl(
     val latestMessageId = state.messages.lastOrNull()?.messages?.lastOrNull()?.id
     var expandedImageUrl by rememberSaveable { mutableStateOf<String?>(null) }
     val onImageClick: (Uri) -> Unit = remember { { uri -> expandedImageUrl = uri.toString() } }
-    val partnerProfileImage = remember(state.profileImage) { state.profileImage?.let(Uri::parse) }
+    val room = state.room
+    val partnerProfileImage = remember(room?.profileImage) { room?.profileImage?.let(Uri::parse) }
 
     LaunchedEffect(latestMessageId, state.isUploadingImage) {
         if ((latestMessageId != null || state.isUploadingImage) && scrollState.firstVisibleItemIndex < 3) {
@@ -139,17 +140,17 @@ private fun ChatScreenImpl(
         }
     }
     if (!state.isLoading && expandedImageUrl == null) {
-        ChatReadObserver(scrollState, latestMessageId, state.roomId.takeIf { state.supportsReadReceipts }, onReadMessage)
+        ChatReadObserver(scrollState, latestMessageId, room?.takeIf { it.supportsReadReceipts }?.roomId, onReadMessage)
     }
 
     Scaffold(
         modifier = modifier.imePadding(),
         topBar = {
             ChatTopBar(
-                title = state.title,
+                title = room?.title.orEmpty(),
                 onNavigationIconClick = onNavigationIconClick,
                 actions = {
-                    if (state.canBlockUser) {
+                    if (room?.canBlockUser == true) {
                         IconButton(onClick = onMenuClick) {
                             Icon(Icons.Default.MoreVert, stringResource(R.string.chat_toolbar_more))
                         }

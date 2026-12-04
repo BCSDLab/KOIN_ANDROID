@@ -12,7 +12,7 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class LostAndFoundModifyState(
-    val isLoading: Boolean = false,
+    val loadState: LoadState = LoadState.Init,
     val articleId: Int = -1,
     val lostOrFoundType: LostOrFoundType = LostOrFoundType.FOUND,
     val itemTypeRequired: Boolean = false,
@@ -23,7 +23,20 @@ data class LostAndFoundModifyState(
     val refreshDatePicker: Boolean = false,
     val content: String? = null,
     val images: ImmutableList<String> = persistentListOf()
-) : Parcelable
+) : Parcelable {
+    val isLoading: Boolean get() = loadState == LoadState.Loading || loadState == LoadState.Working
+
+    sealed interface LoadState : Parcelable {
+        @Parcelize
+        object Init : LoadState
+
+        @Parcelize
+        object Loading : LoadState
+
+        @Parcelize
+        object Working : LoadState
+    }
+}
 
 fun ArticleLostAndFound.toLostAndFoundModifyState(): LostAndFoundModifyState {
     return LostAndFoundModifyState(

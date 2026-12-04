@@ -31,18 +31,13 @@ class CallvanNotificationsViewModel @Inject constructor(
     }
 
     private fun fetchNotifications() = intent {
-        reduce { state.copy(isLoading = true) }
         getNotificationsUseCase()
             .onSuccess { notifications ->
                 reduce {
                     state.copy(
-                        notifications = notifications.map { it.toUiItem() }.toPersistentList(),
-                        isLoading = false
+                        notifications = notifications.map { it.toUiItem() }.toPersistentList()
                     )
                 }
-            }
-            .onFailure {
-                reduce { state.copy(isLoading = false) }
             }
     }
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.koreatech.koin.domain.error.store.KoinStoreException
 import `in`.koreatech.koin.domain.model.cart.CartType
+import `in`.koreatech.koin.domain.model.store.Cart
 import `in`.koreatech.koin.domain.model.user.User
 import `in`.koreatech.koin.domain.usecase.cart.CartMenuQuantityUseCase
 import `in`.koreatech.koin.domain.usecase.cart.DeleteCartMenuItemUseCase
@@ -14,6 +15,7 @@ import `in`.koreatech.koin.domain.usecase.store.ValidateCartItemsUseCase
 import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
 import `in`.koreatech.koin.feature.store.enums.CartValidation
 import `in`.koreatech.koin.feature.store.model.CartState
+import `in`.koreatech.koin.feature.store.model.CartState.LoadState
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -68,11 +70,11 @@ class ShoppingCartViewModel @Inject constructor(
     }
 
     private suspend fun fetchCart(type: CartType): Unit = subIntent {
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.startLoading()) }
         getCartItemUseCase(type.name).onSuccess {
-            reduce { state.copy(cart = it, cartType = type, isLoading = false) }
+            reduce { state.copy(loadState = LoadState.Loaded(it, type)) }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Failed)) }
             when (it) {
                 is KoinStoreException.ShopNotDeliverableException -> fetchCart(CartType.TAKE_OUT)
                 is KoinStoreException.ShopNotTakeoutAvailableException -> fetchCart(CartType.TAKE_OUT)
@@ -85,11 +87,11 @@ class ShoppingCartViewModel @Inject constructor(
     }
 
     private suspend fun validateCart() = subIntent {
-        reduce { state.copy(isLoading = true) }
+        reduce { state.copy(loadState = state.startLoading()) }
         validateCartItemsUseCase(state.cartType.name).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false,
+                    loadState = state.finishLoading(LoadState.Init),
                     cartValidation = CartValidation.VALID
                 )
             }
@@ -103,7 +105,7 @@ class ShoppingCartViewModel @Inject constructor(
                         is KoinStoreException.ShopClosedException -> CartValidation.NOT_OPERATING
                         else -> CartValidation.NONE
                     },
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Init)
                 )
             }
         }
@@ -115,13 +117,13 @@ class ShoppingCartViewModel @Inject constructor(
             reduce {
                 state.copy(
                     minimumOrderAmount = it.shopMinimumOrderAmount,
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Init)
                 )
             }
         }.onFailure {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Failed)
                 )
             }
         }
@@ -135,23 +137,27 @@ class ShoppingCartViewModel @Inject constructor(
 
     fun modifyCartMenuQuantity(cartMenuItemId: Int, quantity: Int) = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         cartMenuQuantityUseCase(cartMenuItemId, quantity).catch {
             Timber.e(it)
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.finishLoading(LoadState.Init)) }
         }.collect {
             reduce {
+                val loaded = state.loadState as? LoadState.Loaded
+                    ?: return@reduce state.copy(loadState = LoadState.Init)
                 state.copy(
-                    isLoading = false,
-                    cart = state.cart.copy(
-                        items = state.cart.items.map { menuItem ->
-                            if (menuItem.cartMenuItemId == cartMenuItemId) {
-                                menuItem.copy(quantity = quantity)
-                            } else {
-                                menuItem
+                    loadState = loaded.copy(
+                        isBusy = false,
+                        cart = loaded.cart.copy(
+                            items = loaded.cart.items.map { menuItem ->
+                                if (menuItem.cartMenuItemId == cartMenuItemId) {
+                                    menuItem.copy(quantity = quantity)
+                                } else {
+                                    menuItem
+                                }
                             }
-                        }
+                        )
                     )
                 )
             }
@@ -165,11 +171,9 @@ class ShoppingCartViewModel @Inject constructor(
         }.collect {
             reduce {
                 state.copy(
-                    cart = state.cart.copy(
-                        items = state.cart.items.filter { menuItem ->
-                            menuItem.cartMenuItemId != cartMenuItemId
-                        }
-                    )
+                    loadState = state.loadState.updateCart { cart ->
+                        cart.copy(items = cart.items.filter { it.cartMenuItemId != cartMenuItemId })
+                    }
                 )
             }
             fetchCart(state.cartType)
@@ -182,13 +186,15 @@ class ShoppingCartViewModel @Inject constructor(
         }.collect {
             reduce {
                 state.copy(
-                    cart = state.cart.copy(
-                        items = emptyList(),
-                        itemsAmount = 0,
-                        deliveryFee = 0,
-                        totalAmount = 0,
-                        finalPaymentAmount = 0
-                    )
+                    loadState = state.loadState.updateCart { cart ->
+                        cart.copy(
+                            items = emptyList(),
+                            itemsAmount = 0,
+                            deliveryFee = 0,
+                            totalAmount = 0,
+                            finalPaymentAmount = 0
+                        )
+                    }
                 )
             }
         }
@@ -196,5 +202,10 @@ class ShoppingCartViewModel @Inject constructor(
 
     fun setShowDeleteDialog(isVisible: Boolean) = blockingIntent {
         reduce { state.copy(showDeleteDialog = isVisible) }
+    }
+
+    private inline fun LoadState.updateCart(transform: (Cart) -> Cart): LoadState {
+        val loaded = this as? LoadState.Loaded ?: return this
+        return loaded.copy(cart = transform(loaded.cart))
     }
 }

@@ -129,6 +129,7 @@ private fun GroupChatScreenImpl(
     val isUploadingImage = state.uploadingImages.isNotEmpty()
     var expandedImageUrl by rememberSaveable { mutableStateOf<String?>(null) }
     val onImageClick: (Uri) -> Unit = remember { { uri -> expandedImageUrl = uri.toString() } }
+    val room = state.room
     val screenTitle = when (state.domainType) {
         ChatDomainType.CALLVAN -> stringResource(
             R.string.chat_callvan_title,
@@ -136,7 +137,7 @@ private fun GroupChatScreenImpl(
             state.arrival,
             state.departureTime
         )
-        else -> state.title
+        else -> room?.title.orEmpty()
     }
 
     LaunchedEffect(latestMessageId, isUploadingImage) {
@@ -145,7 +146,7 @@ private fun GroupChatScreenImpl(
         }
     }
     if (!state.isLoading && expandedImageUrl == null) {
-        ChatReadObserver(scrollState, latestMessageId, state.readReceiptRoomId, onReadMessage)
+        ChatReadObserver(scrollState, latestMessageId, room?.readReceiptRoomId, onReadMessage)
     }
 
     Scaffold(
@@ -154,8 +155,8 @@ private fun GroupChatScreenImpl(
             ChatTopBar(
                 title = screenTitle,
                 onNavigationIconClick = onNavigationIconClick,
-                memberCount = state.currentMemberCount,
-                maxMemberCount = state.maxMemberCount
+                memberCount = state.loadState.currentMemberCount,
+                maxMemberCount = state.loadState.maxMemberCount
             )
         },
         bottomBar = {
@@ -263,9 +264,13 @@ private fun GroupChatScreenPreview() {
                 departure = GroupChatPreviewData.DEPARTURE,
                 arrival = GroupChatPreviewData.ARRIVAL,
                 departureTime = GroupChatPreviewData.DEPARTURE_TIME,
-                currentMemberCount = GroupChatPreviewData.CURRENT_MEMBER_COUNT,
-                maxMemberCount = GroupChatPreviewData.MAX_MEMBER_COUNT,
-                isLoading = false,
+                loadState = GroupChatState.LoadState.Loaded(
+                    title = "",
+                    currentMemberCount = GroupChatPreviewData.CURRENT_MEMBER_COUNT,
+                    maxMemberCount = GroupChatPreviewData.MAX_MEMBER_COUNT,
+                    canSend = true,
+                    readReceiptRoomId = null
+                ),
                 messages = GroupChatPreviewData.messages()
             ),
             onNavigationIconClick = {},
@@ -284,10 +289,13 @@ private fun GroupChatScreenEmptyPreview() {
         GroupChatScreenImpl(
             state = GroupChatState(
                 domainType = ChatDomainType.TEAM_RECRUITMENT,
-                title = "모집 채팅방",
-                currentMemberCount = GroupChatPreviewData.CURRENT_MEMBER_COUNT,
-                maxMemberCount = GroupChatPreviewData.MAX_MEMBER_COUNT,
-                isLoading = false,
+                loadState = GroupChatState.LoadState.Loaded(
+                    title = "모집 채팅방",
+                    currentMemberCount = GroupChatPreviewData.CURRENT_MEMBER_COUNT,
+                    maxMemberCount = GroupChatPreviewData.MAX_MEMBER_COUNT,
+                    canSend = true,
+                    readReceiptRoomId = null
+                ),
                 messages = persistentListOf()
             ),
             onNavigationIconClick = {},

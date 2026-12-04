@@ -34,8 +34,7 @@ data class RecruitmentModifyState(
     val dateSelectionTarget: DateSelectionTarget = DateSelectionTarget.RECRUIT_START,
     val showSubmitConfirmDialog: Boolean = false,
     val showCancelConfirmDialog: Boolean = false,
-    val isSubmitting: Boolean = false,
-    val isLoading: Boolean = false
+    val isSubmitting: Boolean = false
 ) {
     val isSubmitEnabled: Boolean
         get() = title.isNotBlank() &&

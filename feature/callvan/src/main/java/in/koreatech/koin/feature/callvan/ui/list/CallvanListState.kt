@@ -10,7 +10,6 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class CallvanListState(
-    val items: ImmutableList<CallvanListUiState> = persistentListOf(),
     val restriction: CallvanRestrictionUiState = CallvanRestrictionUiState(
         isRestricted = false,
         restrictionType = CallvanRestrictionUiState.RestrictionType.NONE,
@@ -20,11 +19,10 @@ data class CallvanListState(
     val filterState: FilterBottomSheetState = FilterBottomSheetState(),
     val pendingFilterState: FilterBottomSheetState = FilterBottomSheetState(),
     val hasNewNotification: Boolean = false,
-    val isLoading: Boolean = false,
-    val isLoadingMore: Boolean = false,
-    val hasMoreItems: Boolean = true,
+    val items: ImmutableList<CallvanListUiState> = persistentListOf(),
     val currentPage: Int = 1,
-    val totalPage: Int = 1,
+    val hasMoreItems: Boolean = true,
+    val isLoadingMore: Boolean = false,
     val isLoggedIn: Boolean = false,
     val isLoginVisible: Boolean = false,
     val isFilterVisible: Boolean = false,

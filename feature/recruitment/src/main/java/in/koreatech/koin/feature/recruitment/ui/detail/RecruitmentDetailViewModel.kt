@@ -43,7 +43,6 @@ class RecruitmentDetailViewModel @Inject constructor(
     }
 
     fun fetchRecruitmentDetail() = intent {
-        reduce { state.copy(isLoading = true) }
         getRecruitmentDetailUseCase(recruitmentId = postId)
             .onSuccess { detail ->
                 reduce {
@@ -74,26 +73,22 @@ class RecruitmentDetailViewModel @Inject constructor(
                         createdAt = detail.createdAt.toRecruitmentDisplayDate(),
                         isAuthor = detail.isAuthor,
                         canApply = detail.canApply,
-                        hasApplied = detail.application != null,
-                        isLoading = false
+                        hasApplied = detail.application != null
                     )
                 }
             }
             .onFailure {
-                reduce { state.copy(isLoading = false) }
                 postSideEffect(RecruitmentDetailSideEffect.ShowLoadError)
             }
     }
 
     fun deleteRecruitment() = intent {
-        reduce { state.copy(isDeleteDialogVisible = false, isLoading = true) }
+        reduce { state.copy(isDeleteDialogVisible = false) }
         deleteRecruitmentUseCase(recruitmentId = postId)
             .onSuccess {
-                reduce { state.copy(isLoading = false) }
                 postSideEffect(RecruitmentDetailSideEffect.DeleteSuccess)
             }
             .onFailure {
-                reduce { state.copy(isLoading = false) }
                 postSideEffect(RecruitmentDetailSideEffect.ShowDeleteError)
             }
     }

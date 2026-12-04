@@ -11,6 +11,7 @@ import `in`.koreatech.koin.domain.usecase.store.GetCartItemsCountUseCase
 import `in`.koreatech.koin.domain.usecase.store.GetOrderableShopMenuUseCase
 import `in`.koreatech.koin.domain.usecase.store.ResetCartUseCase
 import `in`.koreatech.koin.domain.usecase.user.GetUserStatusUseCase
+import `in`.koreatech.koin.feature.store.cartadd.CartAddState.LoadState
 import `in`.koreatech.koin.feature.store.enums.CartError
 import `in`.koreatech.koin.feature.store.model.LocalAddCartItemOption
 import `in`.koreatech.koin.feature.store.model.LocalCartAdd
@@ -101,22 +102,25 @@ class CartAddViewModel @Inject constructor(
 
     private suspend fun fetchCartItemsCount() = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getCartItemsCountUseCase().onSuccess { count ->
             reduce {
-                state.copy(cartItemCount = count.totalQuantity, isLoading = false)
+                state.copy(
+                    cartItemCount = count.totalQuantity,
+                    loadState = state.finishLoading(LoadState.Init)
+                )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
 
     private fun getMenus() = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         getOrderableShopMenuUseCase(
             shopId = state.orderableShopId,
@@ -124,11 +128,12 @@ class CartAddViewModel @Inject constructor(
         ).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false,
-                    menuName = it.name,
-                    menuDescription = it.description,
-                    menuImageUrls = it.images,
-                    prices = it.prices.map { it.toLocalShopPrice() },
+                    loadState = LoadState.Loaded(
+                        menuName = it.name,
+                        menuDescription = it.description,
+                        menuImageUrls = it.images,
+                        prices = it.prices.map { it.toLocalShopPrice() }
+                    ),
                     options = it.optionGroups.map { it.toLocalShopMenuOptionGroup() },
                     orderableShopMenuPriceId = if (it.prices.size == 1) {
                         it.prices.first().id
@@ -139,7 +144,7 @@ class CartAddViewModel @Inject constructor(
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Failed))
             }
         }
     }
@@ -158,7 +163,7 @@ class CartAddViewModel @Inject constructor(
 
     private suspend fun addCartItemInternal() = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         addCartItemUseCase(
             CartAdd(
@@ -171,13 +176,13 @@ class CartAddViewModel @Inject constructor(
         ).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = state.finishLoading(LoadState.Init)
                 )
             }
             postSideEffect(CartAddSideEffect.CartItemAdded)
         }.onFailure { exception ->
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Init))
             }
             when (exception) {
                 is KoinStoreException.DifferentShopItemInCartException -> {
@@ -279,11 +284,11 @@ class CartAddViewModel @Inject constructor(
 
     fun resetCart() = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.startLoading())
         }
         resetCartUseCase().onSuccess {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Init))
             }
             addCartItemInternal()
             reduce {
@@ -295,7 +300,7 @@ class CartAddViewModel @Inject constructor(
         }.onFailure {
             // Should not happen
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.finishLoading(LoadState.Init))
             }
         }
     }

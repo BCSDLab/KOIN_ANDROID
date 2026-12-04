@@ -283,7 +283,6 @@ class CallvanListViewModel @Inject constructor(
     }
 
     fun fetchPosts(limit: Int = PAGE_SIZE) = intent {
-        reduce { state.copy(isLoading = true) }
         getCallvanPostsUseCase(
             author = state.filterState.selectedListType.value,
             departures = state.filterState.selectedDeparturesType.mapNotNull { it.value }.ifEmpty { null },
@@ -301,13 +300,9 @@ class CallvanListViewModel @Inject constructor(
                 state.copy(
                     items = result.posts.map { it.toUiState() }.toPersistentList(),
                     currentPage = result.currentPage,
-                    totalPage = result.totalPage,
-                    hasMoreItems = result.currentPage < result.totalPage,
-                    isLoading = false
+                    hasMoreItems = result.currentPage < result.totalPage
                 )
             }
-        }.onFailure {
-            reduce { state.copy(isLoading = false) }
         }
     }
 
@@ -332,7 +327,6 @@ class CallvanListViewModel @Inject constructor(
                 state.copy(
                     items = (state.items + result.posts.map { it.toUiState() }).distinctBy { it.id }.toPersistentList(),
                     currentPage = result.currentPage,
-                    totalPage = result.totalPage,
                     hasMoreItems = result.currentPage < result.totalPage,
                     isLoadingMore = false
                 )

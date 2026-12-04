@@ -11,6 +11,7 @@ import `in`.koreatech.koin.domain.usecase.presignedurl.UploadImageUseCase
 import `in`.koreatech.koin.feature.club.model.ClubCategories
 import `in`.koreatech.koin.feature.club.model.toClubCategory
 import `in`.koreatech.koin.feature.club.navigation.CLUB_ID
+import `in`.koreatech.koin.feature.club.ui.clubmodify.ClubModifyState.LoadState
 import javax.inject.Inject
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.annotation.OrbitExperimental
@@ -43,13 +44,13 @@ class ClubModifyViewModel @Inject constructor(
     @OptIn(OrbitExperimental::class)
     private suspend fun loadClubDetails(clubId: Int) = subIntent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.loaded?.copy(isBusy = true) ?: LoadState.Loading)
         }
         getClubDetailsUseCase(clubId).onSuccess {
             Timber.d("Club details loaded: $it")
             reduce {
                 state.copy(
-                    isLoading = false,
+                    loadState = LoadState.Loaded(it.likes),
                     clubName = it.name,
                     clubDescription = it.description,
                     clubCategory = it.category.toClubCategory(),
@@ -59,12 +60,11 @@ class ClubModifyViewModel @Inject constructor(
                     openChatUrl = it.openChat ?: "",
                     phoneNumber = it.phoneNumber ?: "",
                     isLikeHidden = it.isLikeHidden,
-                    likes = it.likes,
                     clubImageUrl = it.imageUrl
                 )
             }
         }.onFailure {
-            reduce { state.copy(isLoading = false) }
+            reduce { state.copy(loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Failed) }
         }
     }
 
@@ -163,7 +163,7 @@ class ClubModifyViewModel @Inject constructor(
         imageUri: Uri
     ) = intent {
         reduce {
-            state.copy(isLoading = true)
+            state.copy(loadState = state.loaded?.copy(isBusy = true) ?: LoadState.Loading)
         }
         uploadImageUseCase(
             domain = PreSignedUrlDomain.CLUB,
@@ -175,12 +175,12 @@ class ClubModifyViewModel @Inject constructor(
             reduce {
                 state.copy(
                     clubImageUrl = it,
-                    isLoading = false
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init
                 )
             }
         }.onFailure {
             reduce {
-                state.copy(isLoading = false)
+                state.copy(loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init)
             }
             postSideEffect(ClubModifySideEffect.ClubImageUploadFailure)
         }
@@ -197,7 +197,7 @@ class ClubModifyViewModel @Inject constructor(
 
         reduce {
             state.copy(
-                isLoading = true
+                loadState = state.loaded?.copy(isBusy = true) ?: LoadState.Loading
             )
         }
 
@@ -216,14 +216,14 @@ class ClubModifyViewModel @Inject constructor(
         ).onSuccess {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init
                 )
             }
             postSideEffect(ClubModifySideEffect.ClubModifySuccess)
         }.onFailure {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = state.loaded?.copy(isBusy = false) ?: LoadState.Init
                 )
             }
             postSideEffect(ClubModifySideEffect.ClubModifyFailure)

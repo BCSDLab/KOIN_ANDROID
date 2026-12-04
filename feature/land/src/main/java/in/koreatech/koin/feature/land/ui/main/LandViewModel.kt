@@ -19,20 +19,18 @@ import org.orbitmvi.orbit.viewmodel.container
 internal class LandViewModel @Inject constructor(
     private val getLandListUseCase: GetLandListUseCase
 ) : ViewModel(), ContainerHost<LandState, LandSideEffect> {
-    override val container = container<LandState, LandSideEffect>(LandState(isLoading = true)) {
+    override val container = container<LandState, LandSideEffect>(LandState(loadState = LandState.LoadState.Loading)) {
         getLandListUseCase()
             .onSuccess { lands ->
                 reduce {
                     state.copy(
-                        lands = lands.toUiModels(),
-                        isLoading = false,
-                        hasLoadError = false
+                        loadState = LandState.LoadState.Loaded(lands.toUiModels())
                     )
                 }
             }
             .onFailure {
                 reduce {
-                    state.copy(isLoading = false, hasLoadError = true)
+                    state.copy(loadState = LandState.LoadState.Failed)
                 }
             }
     }

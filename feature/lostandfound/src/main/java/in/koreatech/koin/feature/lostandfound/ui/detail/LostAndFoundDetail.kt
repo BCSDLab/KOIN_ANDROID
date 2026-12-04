@@ -37,6 +37,7 @@ import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.R
 import `in`.koreatech.koin.feature.lostandfound.component.LoadingDialog
 import `in`.koreatech.koin.feature.lostandfound.component.LoginDialog
+import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory
 import `in`.koreatech.koin.feature.lostandfound.enums.LostOrFoundType
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.DetailButtonGroup
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.DetailContent
@@ -44,6 +45,7 @@ import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.DetailDialog
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.DetailFoundSwitch
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.DetailHeader
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.RecentArticleList
+import java.time.LocalDate
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -81,7 +83,11 @@ fun LostAndFoundDetail(
         val context = LocalContext.current
         val isLoading = uiState.isLoading
 
-        val loggingLostOrFound = remember(uiState.lostOrFound) { if (uiState.lostOrFound == LostOrFoundType.FOUND) "습득물" else "분실물" }
+        val article = uiState.article
+        val lostOrFound = article?.lostOrFound ?: LostOrFoundType.FOUND
+        val isFound = article?.isFound == true
+        val isMine = article?.isMine == true
+        val loggingLostOrFound = remember(lostOrFound) { if (lostOrFound == LostOrFoundType.FOUND) "습득물" else "분실물" }
 
         if (uiState.showFoundDialog) {
             DetailDialog(
@@ -159,27 +165,27 @@ fun LostAndFoundDetail(
                 content = {
                     Column {
                         DetailHeader(
-                            lostOrFound = uiState.lostOrFound,
-                            category = uiState.category,
-                            foundPlace = uiState.foundPlace,
-                            foundDate = uiState.foundDate,
-                            createdDate = uiState.registeredAt,
-                            author = uiState.author,
-                            isFound = uiState.isFound
+                            lostOrFound = lostOrFound,
+                            category = article?.category ?: LostItemCategory.NONE,
+                            foundPlace = article?.foundPlace.orEmpty(),
+                            foundDate = article?.foundDate ?: LocalDate.MIN,
+                            createdDate = article?.registeredAt ?: LocalDate.MIN,
+                            author = article?.author.orEmpty(),
+                            isFound = isFound
                         )
 
                         HorizontalDivider(thickness = 6.dp, color = RebrandKoinTheme.colors.neutral100)
 
                         DetailContent(
-                            imageUris = uiState.images,
-                            content = uiState.content,
-                            organization = uiState.organization
+                            imageUris = article?.images,
+                            content = article?.content.orEmpty(),
+                            organization = article?.organization
                         )
 
-                        if (uiState.isMine && !uiState.isFound) {
+                        if (isMine && !isFound) {
                             DetailFoundSwitch(
-                                lostOrFoundType = uiState.lostOrFound,
-                                isFound = uiState.isFound,
+                                lostOrFoundType = lostOrFound,
+                                isFound = isFound,
                                 onCheckedChange = {
                                     EventLogger.logCustomEvent(
                                         LostAndFoundAnalyticsConstant.EVENT_NAME,
@@ -205,13 +211,13 @@ fun LostAndFoundDetail(
                         }
 
                         DetailButtonGroup(
-                            lostOrFound = uiState.lostOrFound,
-                            showDeleteButton = uiState.isMine,
+                            lostOrFound = lostOrFound,
+                            showDeleteButton = isMine,
                             showDeleteDialog = uiState.showDeleteDialog,
-                            showModifyButton = !uiState.isFound,
+                            showModifyButton = !isFound,
                             isLoggedIn = uiState.isLoggedIn,
-                            isAuthorWithdraw = uiState.isAuthorWithdraw,
-                            isWriterAdmin = uiState.organization != null,
+                            isAuthorWithdraw = article?.isAuthorWithdraw == true,
+                            isWriterAdmin = article?.organization != null,
                             onArticleListClick = {
                                 navigateToArticleList(true)
                             },
@@ -227,7 +233,7 @@ fun LostAndFoundDetail(
                                     LostAndFoundAnalyticsConstant.EVENT_NAME,
                                     EventCategory.CLICK.value,
                                     LostAndFoundAnalyticsConstant.Label.DETAIL_MESSAGE_ENTRY,
-                                    if (uiState.lostOrFound == LostOrFoundType.LOST) {
+                                    if (lostOrFound == LostOrFoundType.LOST) {
                                         LostAndFoundAnalyticsConstant.Value.LOST_MESSAGE
                                     } else {
                                         LostAndFoundAnalyticsConstant.Value.FOUND_MESSAGE

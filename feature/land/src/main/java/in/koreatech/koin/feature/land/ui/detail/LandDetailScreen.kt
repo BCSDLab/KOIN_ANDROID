@@ -85,6 +85,8 @@ internal fun LandDetailScreen(
     viewModel: LandDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.collectAsState()
+    val loadState = state.loadState
+    val loaded = loadState as? LandDetailState.LoadState.Loaded
     val context = LocalContext.current
     val snackbarHostState = rememberKoinSnackbarHostState()
     val callUnavailable = stringResource(R.string.land_detail_call_unavailable)
@@ -135,8 +137,8 @@ internal fun LandDetailScreen(
         },
         bottomBar = {
             LandDetailContactBar(
-                phone = state.detail?.phone.orEmpty(),
-                enabled = state.canDialPhone,
+                phone = loaded?.detail?.phone.orEmpty(),
+                enabled = loaded?.canDialPhone == true,
                 onPhoneClick = {
                     EventLogger.logClickEvent(
                         EventAction.DA1,
@@ -149,25 +151,22 @@ internal fun LandDetailScreen(
         },
         snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) }
     ) { padding ->
-        val detail = state.detail
-        when {
-            state.isLoading -> LandStatus(
+        when (loadState) {
+            LandDetailState.LoadState.Loading -> LandStatus(
                 messageRes = R.string.land_detail_loading,
                 modifier = Modifier.fillMaxSize().padding(padding),
                 isLoading = true
             )
-            state.hasLoadError || detail == null -> LandStatus(
+            LandDetailState.LoadState.Failed -> LandStatus(
                 messageRes = R.string.land_detail_load_failed,
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
-            else -> {
-                LandDetailContent(
-                    detail = detail,
-                    isMonthlyAvailable = state.isMonthlyAvailable,
-                    isCharterAvailable = state.isCharterAvailable,
-                    modifier = Modifier.padding(padding)
-                )
-            }
+            is LandDetailState.LoadState.Loaded -> LandDetailContent(
+                detail = loadState.detail,
+                isMonthlyAvailable = state.isMonthlyAvailable,
+                isCharterAvailable = state.isCharterAvailable,
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 }

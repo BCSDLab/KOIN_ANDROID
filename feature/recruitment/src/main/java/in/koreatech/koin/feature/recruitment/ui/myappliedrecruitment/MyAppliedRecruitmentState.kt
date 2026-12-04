@@ -8,11 +8,10 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class MyAppliedRecruitmentState(
-    val posts: ImmutableList<AppliedRecruitmentPost> = persistentListOf(),
     val filter: AppliedFilterState = AppliedFilterState(),
+    val posts: ImmutableList<AppliedRecruitmentPost> = persistentListOf(),
     val currentPage: Int = 1,
     val totalPage: Int = 1,
-    val isLoading: Boolean = true,
     val isLoadingMore: Boolean = false,
     val showFilterSheet: Boolean = false
 )

@@ -15,6 +15,7 @@ import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory
 import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory.Companion.getCategoryKoreanWord
 import `in`.koreatech.koin.feature.lostandfound.enums.LostOrFoundType
 import `in`.koreatech.koin.feature.lostandfound.navigation.ARTICLE_ID
+import `in`.koreatech.koin.feature.lostandfound.ui.modify.LostAndFoundModifyState.LoadState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -49,7 +50,7 @@ class LostAndFoundModifyViewModel @Inject constructor(
     private fun fetchLostAndFoundDetail(articleId: Int) = intent {
         reduce {
             state.copy(
-                isLoading = true
+                loadState = LoadState.Loading
             )
         }
         fetchLostAndFoundArticleV2UseCase(articleId).catch {
@@ -69,7 +70,7 @@ class LostAndFoundModifyViewModel @Inject constructor(
                     content = articleState.content,
                     images = articleState.images,
                     refreshDatePicker = !state.refreshDatePicker,
-                    isLoading = false
+                    loadState = LoadState.Init
                 )
             }
         }
@@ -96,7 +97,7 @@ class LostAndFoundModifyViewModel @Inject constructor(
     ) = intent {
         reduce {
             state.copy(
-                isLoading = true
+                loadState = LoadState.Working
             )
         }
         if (IMAGE_MAX_COUNT < state.images.size + 1) {
@@ -113,13 +114,13 @@ class LostAndFoundModifyViewModel @Inject constructor(
             reduce {
                 state.copy(
                     images = state.images.toPersistentList().add(it),
-                    isLoading = false
+                    loadState = LoadState.Init
                 )
             }
         }.onFailure {
             reduce {
                 state.copy(
-                    isLoading = false
+                    loadState = LoadState.Init
                 )
             }
             postSideEffect(LostAndFoundModifySideEffect.FailedToUploadImage)
