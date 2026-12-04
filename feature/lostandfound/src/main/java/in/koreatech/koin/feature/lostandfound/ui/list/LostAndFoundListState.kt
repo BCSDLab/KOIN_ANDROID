@@ -34,7 +34,7 @@ data class LostAndFoundListState(
 
     val isLoading: Boolean get() = loadState is LoadState.Loading || loaded?.isRefreshing == true
     val isFirstPageLoading: Boolean get() = loadState is LoadState.Init || isLoading
-    val searchedArticles: List<LostAndFoundItemState> get() = loaded?.articles.orEmpty()
+    val searchedArticles: ImmutableList<LostAndFoundItemState> get() = loaded?.articles ?: persistentListOf()
 
     sealed interface LoadState : Parcelable {
         @Parcelize
@@ -45,7 +45,7 @@ data class LostAndFoundListState(
 
         @Parcelize
         data class Loaded(
-            val articles: List<LostAndFoundItemState>,
+            val articles: ImmutableList<LostAndFoundItemState>,
             val isRefreshing: Boolean = false
         ) : LoadState
 
