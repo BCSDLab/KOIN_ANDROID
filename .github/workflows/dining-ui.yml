@@ -11,6 +11,8 @@ on:
       - '.maestro/common/launch_home.yaml'
       - 'feature/dining/**'
       - 'data/src/main/java/in/koreatech/koin/data/repository/DiningRepositoryImpl.kt'
+      - 'domain/src/main/java/in/koreatech/koin/domain/model/dining/DiningPlace.kt'
+      - 'domain/src/main/java/in/koreatech/koin/domain/usecase/dining/GetNotOperationFilteredDiningUseCase.kt'
 
 permissions:
   contents: read

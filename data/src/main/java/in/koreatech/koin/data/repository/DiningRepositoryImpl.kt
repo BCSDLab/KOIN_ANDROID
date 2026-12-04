@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.withIndex
 
 class DiningRepositoryImpl @Inject constructor(
     private val diningRemoteDataSource: DiningRemoteDataSource,
@@ -23,9 +24,10 @@ class DiningRepositoryImpl @Inject constructor(
     override fun getDining(date: String): Flow<List<Dining>> = flow {
         val refresh = fetchDining(date)
         emitAll(
-            diningLocalDataSource.observeDining(date).map { cached ->
-                // Preserve offline menus, but a failed request without cache isn't an empty day.
-                if (cached.isEmpty()) refresh.getOrThrow()
+            diningLocalDataSource.observeDining(date).withIndex().map { (index, cached) ->
+                // Only the first emission reflects this refresh. Later emissions follow a successful save,
+                // so an empty list then is a real empty day, not the earlier failure.
+                if (index == 0 && cached.isEmpty()) refresh.getOrThrow()
                 cached.map { it.toDining() }
             }
         )
