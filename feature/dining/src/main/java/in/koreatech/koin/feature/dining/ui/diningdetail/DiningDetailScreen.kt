@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +17,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -87,9 +88,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -104,13 +108,6 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import com.kakao.sdk.share.ShareClient
-import com.kakao.sdk.template.model.Button
-import com.kakao.sdk.template.model.Content
-import com.kakao.sdk.template.model.FeedTemplate
-import com.kakao.sdk.template.model.ItemContent
-import com.kakao.sdk.template.model.ItemInfo
-import com.kakao.sdk.template.model.Link
 import `in`.koreatech.koin.core.abtest.ExperimentGroup
 import `in`.koreatech.koin.core.analytics.DiningAnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventAction
@@ -145,9 +142,6 @@ import `in`.koreatech.koin.feature.dining.component.bottomsheet.DiningBottomShee
 import `in`.koreatech.koin.feature.dining.component.dialog.DiningImageDialog
 import `in`.koreatech.koin.feature.dining.component.dialog.DiningLoginDialog
 import `in`.koreatech.koin.feature.dining.constants.DEEPLINK_DINING
-import `in`.koreatech.koin.feature.dining.constants.PARAMS_DATE
-import `in`.koreatech.koin.feature.dining.constants.PARAMS_PLACE
-import `in`.koreatech.koin.feature.dining.constants.PARAMS_TYPE
 import `in`.koreatech.koin.feature.dining.mapper.toDining
 import `in`.koreatech.koin.feature.dining.preview.previewDining
 import `in`.koreatech.koin.feature.dining.ui.diningdetail.scroll.DiningNestedScrollConnection
@@ -361,6 +355,7 @@ fun DiningDetailScreen(
             contentPadding = contentPadding,
             selectedDate = TimeUtil.stringToDateYYMMDD(diningState.selectedDate),
             reportAbTest = reportAbTest,
+            loadState = diningState.loadState,
             isDiningRefreshing = diningState.isDiningRefreshing,
             initialPage = if (initialPage != -1) initialPage else viewModel.getInitialPage(),
             refreshDining = viewModel::refreshDining,
@@ -370,7 +365,7 @@ fun DiningDetailScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun DiningDetailScreenImpl(
     diningList: ImmutableList<Dining>,
@@ -378,6 +373,7 @@ private fun DiningDetailScreenImpl(
     selectedDate: Date,
     reportAbTest: String?,
     modifier: Modifier = Modifier,
+    loadState: DiningLoadState = DiningLoadState.Loaded,
     isDiningRefreshing: Boolean = false,
     initialPage: Int = 0,
     refreshDining: () -> Unit = {},
@@ -393,14 +389,17 @@ private fun DiningDetailScreenImpl(
         showToolTip = onboardingManager.getShouldOnboard(OnboardingType.DINING_SHARE)
     }
 
-    val tabSize = 3
-    val tabList = DiningType.entries.take(tabSize).map { it.typeKorean }
+    val meals = remember { DiningType.entries.take(3) }
+    val tabList = remember { meals.map { it.typeKorean } }
 
     val pagerState = rememberPagerState(initialPage = initialPage) { tabList.size }
 
     val breakfastScrollState = rememberScrollState()
     val lunchScrollState = rememberScrollState()
     val dinnerScrollState = rememberScrollState()
+    val scrollStates = remember(breakfastScrollState, lunchScrollState, dinnerScrollState) {
+        listOf(breakfastScrollState, lunchScrollState, dinnerScrollState)
+    }
 
     val isWeekend = remember(selectedDate) {
         TimeUtil.let { it.isWeekend(it.dateFormatToYYYYMMDD(selectedDate)) }
@@ -449,12 +448,7 @@ private fun DiningDetailScreenImpl(
 
     val currentScrollState = remember {
         derivedStateOf {
-            when (tabList[pagerState.currentPage]) {
-                DiningType.Breakfast.typeKorean -> breakfastScrollState
-                DiningType.Lunch.typeKorean -> lunchScrollState
-                DiningType.Dinner.typeKorean -> dinnerScrollState
-                else -> breakfastScrollState
-            }
+            scrollStates[pagerState.currentPage]
         }
     }
 
@@ -468,6 +462,7 @@ private fun DiningDetailScreenImpl(
 
     Box(
         modifier = modifier
+            .semantics { testTagsAsResourceId = true }
             .padding(contentPadding)
             .fillMaxSize()
             .nestedScroll(nestedScrollConnection)
@@ -487,6 +482,7 @@ private fun DiningDetailScreenImpl(
                 dates.forEachIndexed { index, date ->
                     DiningDateItem(
                         modifier = Modifier
+                            .testTag("dining-date-${TimeUtil.dateFormatToYYYYMMDD(date)}")
                             .requiredHeight(maxToolbarHeight)
                             .padding(top = 24.dp, bottom = 16.dp),
                         date = date,
@@ -543,53 +539,15 @@ private fun DiningDetailScreenImpl(
                             CircularProgressIndicator()
                         }
                     }
-                    val diningFilterList by remember(diningList, page) {
-                        derivedStateOf {
-                            when (tabList[page]) {
-                                DiningType.Breakfast.typeKorean -> diningList.filter { it.type == DiningType.Breakfast.typeEnglish }
-                                DiningType.Lunch.typeKorean -> diningList.filter { it.type == DiningType.Lunch.typeEnglish }
-                                DiningType.Dinner.typeKorean -> diningList.filter { it.type == DiningType.Dinner.typeEnglish }
-                                else -> listOf()
-                            }
-                        }
+                    val meal = meals[page]
+                    val diningFilterList = remember(diningList, meal) {
+                        diningList.filter { it.type == meal.typeEnglish }
                     }
                     val shareViewAllText = stringResource(R.string.kakao_share_view_all)
                     val soldOutReportIcon = ImageVector.vectorResource(R.drawable.ic_dining_soldout_report)
                     val soldOutReportDescription = stringResource(R.string.dining_sold_out_report_title)
-                    val scrollState = when (tabList[page]) {
-                        DiningType.Breakfast.typeKorean -> breakfastScrollState
-                        DiningType.Lunch.typeKorean -> lunchScrollState
-                        else -> dinnerScrollState
-                    }
-                    LaunchedEffect(scrollState, page) {
-                        var isDragging = false
-                        var hasLoggedScroll = false
-                        launch {
-                            scrollState.interactionSource.interactions.collect { interaction ->
-                                when (interaction) {
-                                    is DragInteraction.Start -> {
-                                        isDragging = true
-                                        hasLoggedScroll = false
-                                    }
-
-                                    is DragInteraction.Stop, is DragInteraction.Cancel -> isDragging = false
-                                }
-                            }
-                        }
-                        var previousOffset = scrollState.value
-                        snapshotFlow { scrollState.value }.collect { offset ->
-                            if (isDragging && !hasLoggedScroll && offset != previousOffset) {
-                                EventLogger.logCustomEvent(
-                                    action = EventAction.DA1.value,
-                                    category = DiningAnalyticsConstant.Category.SCROLL,
-                                    label = DiningAnalyticsConstant.Label.MEAL_TIME_SCROLL,
-                                    value = tabList[page]
-                                )
-                                hasLoggedScroll = true
-                            }
-                            previousOffset = offset
-                        }
-                    }
+                    val scrollState = scrollStates[page]
+                    LogMealScroll(scrollState, meal)
                     Column(
                         modifier = Modifier
                             .verticalScroll(scrollState)
@@ -597,13 +555,16 @@ private fun DiningDetailScreenImpl(
                             .navigationBarsPadding(),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                        DiningLoadNotice(loadState, diningFilterList.isEmpty(), selectedDate, meal)
                         diningFilterList.forEachIndexed { index, dining ->
                             val shareProfileText = dining.toShareProfileText()
                             Box(
                                 contentAlignment = Alignment.BottomCenter
                             ) {
                                 DiningItem(
-                                    modifier = Modifier.padding(horizontal = 24.dp),
+                                    modifier = Modifier
+                                        .testTag("dining-card-${dining.date}-${dining.type}-${dining.id}")
+                                        .padding(horizontal = 24.dp),
                                     dining = dining,
                                     isWeekend = isWeekend,
                                     onImageClick = {
@@ -621,21 +582,7 @@ private fun DiningDetailScreenImpl(
                                             DiningAnalyticsConstant.Label.SHARE_KAKAO,
                                             DiningAnalyticsConstant.Value.SHARE
                                         )
-                                        val messageTemplate = createFeedMessageTemplate(dining, shareProfileText, shareViewAllText)
-
-                                        if (ShareClient.instance.isKakaoTalkSharingAvailable(context)) {
-                                            ShareClient.instance.shareDefault(
-                                                context,
-                                                messageTemplate
-                                            ) { sharingResult, error ->
-                                                error?.printStackTrace()
-                                                sharingResult?.let {
-                                                    context.startActivity(it.intent)
-                                                }
-                                            }
-                                        } else {
-                                            Toast.makeText(context, context.getString(R.string.kakao_share_unable), Toast.LENGTH_SHORT).show()
-                                        }
+                                        shareDining(context, dining, shareProfileText, shareViewAllText)
                                     },
                                     reportIcon = {
                                         if (reportAbTest == ExperimentGroup.DINING_SOLDOUT_B) {
@@ -708,6 +655,53 @@ private fun DiningDetailScreenImpl(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LogMealScroll(scrollState: ScrollState, meal: DiningType) {
+    LaunchedEffect(scrollState, meal) {
+        var isDragging = false
+        var hasLoggedScroll = false
+        launch {
+            scrollState.interactionSource.interactions.collect { interaction ->
+                when (interaction) {
+                    is DragInteraction.Start -> {
+                        isDragging = true
+                        hasLoggedScroll = false
+                    }
+
+                    is DragInteraction.Stop, is DragInteraction.Cancel -> isDragging = false
+                }
+            }
+        }
+        var previousOffset = scrollState.value
+        snapshotFlow { scrollState.value }.collect { offset ->
+            if (isDragging && !hasLoggedScroll && offset != previousOffset) {
+                EventLogger.logCustomEvent(
+                    action = EventAction.DA1.value,
+                    category = DiningAnalyticsConstant.Category.SCROLL,
+                    label = DiningAnalyticsConstant.Label.MEAL_TIME_SCROLL,
+                    value = meal.typeKorean
+                )
+                hasLoggedScroll = true
+            }
+            previousOffset = offset
+        }
+    }
+}
+
+@Composable
+private fun DiningLoadNotice(loadState: DiningLoadState, empty: Boolean, date: Date, meal: DiningType) {
+    if (loadState == DiningLoadState.Failed) {
+        Text(modifier = Modifier.padding(horizontal = 24.dp), text = stringResource(R.string.dining_load_failed))
+    } else if (loadState == DiningLoadState.Loaded && empty) {
+        Text(
+            modifier = Modifier
+                .testTag("dining-empty-${TimeUtil.dateFormatToYYYYMMDD(date)}-${meal.typeEnglish}")
+                .padding(horizontal = 24.dp),
+            text = stringResource(R.string.dining_no_menu)
+        )
     }
 }
 
@@ -1073,58 +1067,6 @@ private fun handleImage(
 
         uploadImage(fileSize, fileType, fileName, uri)
     }
-}
-
-@Composable
-private fun Dining.toShareProfileText(): String {
-    val dateText = when {
-        TimeUtil.isToday(date) -> stringResource(R.string.kakao_share_today)
-        TimeUtil.isTomorrow(date) -> stringResource(R.string.kakao_share_tomorrow)
-        else -> TimeUtil.formatDateToKorean(date)
-    }
-    val typeText = stringResource(
-        when (type) {
-            DiningType.Lunch.typeEnglish -> R.string.kakao_share_type_lunch
-            DiningType.Dinner.typeEnglish -> R.string.kakao_share_type_dinner
-            else -> R.string.kakao_share_type_breakfast
-        }
-    )
-    return stringResource(R.string.kakao_share_profile_text, dateText, typeText)
-}
-
-private fun createFeedMessageTemplate(
-    dining: Dining,
-    profileText: String,
-    viewAllText: String
-): FeedTemplate {
-    val executionParams = mapOf(
-        PARAMS_DATE to dining.date,
-        PARAMS_TYPE to dining.type,
-        PARAMS_PLACE to dining.place
-    )
-    val link = Link(
-        androidExecutionParams = executionParams,
-        iosExecutionParams = executionParams
-    )
-    return FeedTemplate(
-        content = Content(
-            title = "ㅤ",
-            imageUrl = dining.imageUrl,
-            link = link
-        ),
-        itemContent = ItemContent(
-            profileText = profileText,
-            items = listOf(
-                ItemInfo(
-                    item = dining.place,
-                    itemOp = dining.menu.joinToString(", ")
-                )
-            )
-        ),
-        buttons = listOf(
-            Button(viewAllText, link)
-        )
-    )
 }
 
 private fun handleSideEffect(

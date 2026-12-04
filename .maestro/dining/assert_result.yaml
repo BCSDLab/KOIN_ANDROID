@@ -1,0 +1,42 @@
+appId: in.koreatech.koin.dev
+---
+- assertVisible:
+    id: dining-date-${DATE}
+    selected: true
+- runScript: expected.js
+- runFlow:
+    when:
+      true: ${output.empty}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: dining-empty-${DATE}-${MEAL}
+            text: '등록된 식단이 없습니다\.'
+          timeout: 30000
+      - assertNotVisible:
+          id: dining-card-.*
+- runFlow:
+    when:
+      true: ${!output.empty}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: ${output.card}
+          timeout: 30000
+      - scrollUntilVisible:
+          element:
+            text: ${output.menu}
+          direction: DOWN
+          timeout: 15000
+      - assertVisible:
+          id: ${output.card}
+          containsDescendants:
+            - text: ${output.menu}
+      - assertNotVisible:
+          id: dining-empty-.*
+      # Scrolling the card can collapse the date header. Restore it before the next action.
+      - scrollUntilVisible:
+          element:
+            id: dining-date-${DATE}
+          direction: UP
+          timeout: 15000

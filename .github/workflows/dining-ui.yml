@@ -7,8 +7,12 @@ on:
       - '.github/workflows/dining-ui.yml'
       - '.github/koin-qa-artifact-recipient.asc'
       - '.maestro/dining.yaml'
+      - '.maestro/dining/**'
       - '.maestro/common/launch_home.yaml'
       - 'feature/dining/**'
+      - 'data/src/main/java/in/koreatech/koin/data/repository/DiningRepositoryImpl.kt'
+      - 'domain/src/main/java/in/koreatech/koin/domain/model/dining/DiningPlace.kt'
+      - 'domain/src/main/java/in/koreatech/koin/domain/usecase/dining/GetNotOperationFilteredDiningUseCase.kt'
 
 permissions:
   contents: read
@@ -26,6 +30,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Test dining result expectations
+        run: node --test .maestro/dining/tests/expected.test.mjs
       - uses: ./.github/actions/gradle-setup
         with:
           properties: ${{ secrets.PROPERTIES }}
@@ -50,7 +56,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/koin-dining"
           cp "$apk" "$RUNNER_TEMP/koin-dining/app.apk"
           # Keep the flow at the exact source revision used for the APK.
-          (cd .maestro && zip "$RUNNER_TEMP/koin-dining/flows.zip" dining.yaml common/launch_home.yaml)
+          (cd .maestro && zip "$RUNNER_TEMP/koin-dining/flows.zip" dining.yaml common/launch_home.yaml dining/*.yaml dining/*.js)
           printf '%s\n' "$(git rev-parse HEAD)" > "$RUNNER_TEMP/koin-dining/build-sha.txt"
       - name: Seal APK for the owned Maestro runner
         run: |
