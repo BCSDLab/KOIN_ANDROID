@@ -47,8 +47,10 @@ import `in`.koreatech.koin.feature.banner.R
 import `in`.koreatech.koin.feature.banner.model.LocalBanner
 import `in`.koreatech.koin.feature.banner.util.ImageUtil
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 
 @Composable
 fun BannerImage(
@@ -107,10 +109,15 @@ private fun LoopBannerPager(pagerState: PagerState, bannerCount: Int) {
         val scrolling = snapshotFlow { pagerState.isScrollInProgress }
         while (true) {
             scrolling.first { !it }
-            when (val page = pagerState.settledPage) {
-                0 -> pagerState.scrollToPage(bannerCount)
-                bannerCount + 1 -> pagerState.scrollToPage(1)
-                else -> pagerState.advanceAfterIdle(page)
+            try {
+                when (val page = pagerState.settledPage) {
+                    0 -> pagerState.scrollToPage(bannerCount)
+                    bannerCount + 1 -> pagerState.scrollToPage(1)
+                    else -> pagerState.advanceAfterIdle(page)
+                }
+            } catch (_: CancellationException) {
+                // Let the drag take over; yield still propagates cancellation of the effect itself.
+                yield()
             }
         }
     }
