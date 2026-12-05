@@ -16,6 +16,9 @@ import javax.inject.Inject
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.syntax.simple.blockingIntent
 import org.orbitmvi.orbit.syntax.simple.intent
@@ -46,18 +49,37 @@ class LostAndFoundKeywordViewModel @Inject constructor(
         observeUserStatus()
         observeKeywords()
         fetchSuggestedKeywords()
-        loadNotificationState()
     }
 
     private fun observeUserStatus() = intent {
         repeatOnSubscription {
             getUserStatusUseCase()
+                .map { !it.isAnonymous }
                 .catch { e ->
                     Timber.e(e, "로그인 상태 관찰 실패")
-                    reduce { state.copy(isLoggedIn = false, isLoginStatusLoaded = true) }
+                    emit(false)
                 }
-                .collect { user ->
-                    reduce { state.copy(isLoggedIn = !user.isAnonymous, isLoginStatusLoaded = true) }
+                .distinctUntilChanged()
+                .collectLatest { isLoggedIn ->
+                    reduce {
+                        state.copy(
+                            isLoggedIn = isLoggedIn,
+                            isLoginStatusLoaded = true,
+                            isNotificationEnabled = isLoggedIn && state.isNotificationEnabled
+                        )
+                    }
+                    if (!isLoggedIn) return@collectLatest
+
+                    getNotificationPermissionInfoUseCase()
+                        .onSuccess { info ->
+                            val isEnabled = info.subscribes
+                                .firstOrNull { it.type == SubscribesType.LOST_ITEM_KEYWORD }
+                                ?.isPermit ?: false
+                            reduce { state.copy(isNotificationEnabled = isEnabled) }
+                        }
+                        .onFailure { e ->
+                            Timber.e(e, "키워드 알림 설정 로드 실패")
+                        }
                 }
         }
     }
@@ -77,19 +99,6 @@ class LostAndFoundKeywordViewModel @Inject constructor(
             .catch { Timber.e(it, "추천 키워드 로드 실패") }
             .collect { suggestions ->
                 reduce { state.copy(suggestedKeywords = suggestions.toPersistentList()) }
-            }
-    }
-
-    private fun loadNotificationState() = intent {
-        getNotificationPermissionInfoUseCase()
-            .onSuccess { info ->
-                val isEnabled = info.subscribes
-                    .firstOrNull { it.type == SubscribesType.LOST_ITEM_KEYWORD }
-                    ?.isPermit ?: false
-                reduce { state.copy(isNotificationEnabled = isEnabled) }
-            }
-            .onFailure { e ->
-                Timber.e(e, "키워드 알림 설정 로드 실패")
             }
     }
 
