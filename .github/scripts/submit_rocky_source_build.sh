@@ -35,12 +35,19 @@ job=$(jq -er '.job.id | strings | select(test("^[0-9a-f]{32}$"))' <<< "$reply")
 printf 'Rocky job %s for %s registered. Approve this build at https://maestro.ethansup.net/.\n' "$job" "$SOURCE_SHA"
 
 deadline=$((SECONDS + 20700)) # Leave time before the six-hour Actions job limit.
+last_phase=
 while (( SECONDS < deadline )); do
   job_matches_sha "$reply"
-  status=$(jq -er '.job.status' <<< "$reply")
+  status=$(jq -er '.job.status | strings | select(test("^[a-z_]{1,32}$"))' <<< "$reply")
+  stage=$(jq -r '.job.stage | strings | select(test("^[a-z_]{1,32}$"))' <<< "$reply")
+  phase=$status
+  if [[ -n $stage && $stage != "$status" ]]; then phase+="/$stage"; fi
+  if [[ $phase != "$last_phase" ]]; then
+    printf 'Rocky job %s: %s\n' "$job" "$phase"
+    last_phase=$phase
+  fi
   case "$status" in
     passed|failed|error|cancelled)
-      printf 'Rocky job %s: %s\n' "$job" "$status"
       jq -r '
         def bounded($max): numbers | select(. >= 0 and . <= $max and . == floor);
         .job.summary // {} |
@@ -60,9 +67,14 @@ while (( SECONDS < deadline )); do
       fi
       exit 0
       ;;
-    pending_approval|queued|preparing|building|booting|running|collecting) sleep 15 ;;
+    pending_approval) interval=60 ;;
+    queued|preparing|building|booting|running|collecting) interval=30 ;;
     *) echo '::error::Unexpected Rocky job status.' >&2; exit 1 ;;
   esac
+  remaining=$((deadline - SECONDS))
+  (( remaining > 0 )) || break
+  sleep "$((remaining < interval ? remaining : interval))"
+  (( SECONDS < deadline )) || break
   reply=$(api GET "/api/jobs/$job")
 done
 printf '::error::Timed out waiting for Rocky job %s. Check the dashboard before resubmitting.\n' "$job" >&2
