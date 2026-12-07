@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
       build_on_rocky:
-        description: Build QA on Rocky and run all 23 Maestro flows instead of publishing the encrypted bundle
+        description: Try the 23 flows from source on Rocky, with GitHub-hosted Maestro as fallback
         type: boolean
         default: false
   pull_request:
@@ -85,20 +85,19 @@ jobs:
     if: >-
       github.repository == 'BCSDLab/KOIN_ANDROID' &&
       ((github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED == 'true') ||
+        github.event.pull_request.head.repo.full_name == github.repository) ||
        (github.event_name == 'workflow_dispatch' &&
         github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
         inputs.build_on_rocky))
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 20
+    outputs:
+      route: ${{ steps.source.outputs.route }}
     steps:
-      - name: Reject source dispatch when rollout is disabled
-        if: vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED != 'true'
-        run: |
-          echo '::error::Rocky source builds are disabled. Clear build_on_rocky to use the encrypted APK workflow.'
-          exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        id: source_script
+        if: vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED == 'true'
+        continue-on-error: true
         with:
           # Use the immutable workflow revision, as the hosted Maestro matrix does.
           ref: ${{ github.workflow_sha }}
@@ -106,7 +105,37 @@ jobs:
           sparse-checkout: .github/scripts/submit_rocky_source_build.sh
           sparse-checkout-cone-mode: false
       - name: Request QA build and wait for approval and all 23 Maestro flows
+        id: source
         env:
           MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: bash .github/scripts/submit_rocky_source_build.sh
+          ROCKY_SOURCE_ENABLED: ${{ vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED }}
+          SOURCE_SCRIPT_OUTCOME: ${{ steps.source_script.outcome }}
+        run: |
+          if [[ $ROCKY_SOURCE_ENABLED != true ]]; then
+            echo '::notice::Rocky source builds are disabled; using GitHub-hosted Maestro.'
+            echo 'route=github' >> "$GITHUB_OUTPUT"
+          elif [[ $SOURCE_SCRIPT_OUTCOME != success ]]; then
+            echo '::warning::Rocky source client checkout failed; using GitHub-hosted Maestro.'
+            echo 'route=github' >> "$GITHUB_OUTPUT"
+          else
+            bash .github/scripts/submit_rocky_source_build.sh
+          fi
+
+  github-maestro-fallback:
+    name: Run GitHub-hosted Maestro fallback (23 flows)
+    needs: rocky-maestro-source
+    if: >-
+      !cancelled() &&
+      needs.rocky-maestro-source.result == 'success' &&
+      needs.rocky-maestro-source.outputs.route == 'github'
+    uses: ./.github/workflows/maestro.yml
+    with:
+      source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
+      suppress_slack: true
+    secrets:
+      PROPERTIES: ${{ secrets.PROPERTIES }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      FIREBASE: ${{ secrets.FIREBASE }}
+      FIREBASE_STAGE: ${{ secrets.FIREBASE_STAGE }}
+      MAESTRO_USER_PASSWORD: ${{ secrets.MAESTRO_USER_PASSWORD }}

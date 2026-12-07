@@ -7,6 +7,29 @@ on:
   schedule:
     - cron: '0 15 * * 0' # Monday 00:00 KST
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_sha:
+        description: Exact source commit for the QA APK and all 23 Maestro flows
+        required: true
+        type: string
+      suppress_slack:
+        description: Do not send a separate Slack notification for a fallback run
+        type: boolean
+        default: false
+    secrets:
+      PROPERTIES:
+        required: true
+      GRADLE_ENCRYPTION_KEY:
+        required: false
+      FIREBASE:
+        required: true
+      FIREBASE_STAGE:
+        required: true
+      MAESTRO_USER_PASSWORD:
+        required: false
+      SLACK_WEBHOOK_URL:
+        required: false
 
 permissions:
   contents: read
@@ -24,10 +47,20 @@ jobs:
       date: ${{ steps.date.outputs.date }}
       source_sha: ${{ steps.source.outputs.sha }}
     steps:
+      - name: Validate reusable workflow source SHA
+        if: inputs.source_sha || inputs.suppress_slack
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          if [[ ! $SOURCE_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Maestro requires the exact 40-character lowercase Git SHA.'
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
-        # Resolve production once for schedules; other events use their immutable commit.
+        # Calls pin the caller's source; standalone schedules resolve production once.
         with:
-          ref: ${{ github.event_name == 'schedule' && 'production' || github.sha }}
+          ref: ${{ inputs.source_sha || (github.event_name == 'schedule' && 'production') || github.sha }}
 
       - name: Pin APK source revision
         id: source
@@ -168,7 +201,7 @@ jobs:
   notify:
     name: Notify Maestro results
     needs: [build, test]
-    if: always()
+    if: always() && !inputs.suppress_slack
     runs-on: ubuntu-latest
     steps:
       - name: Send results to Slack
