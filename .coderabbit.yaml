@@ -18,15 +18,7 @@ reviews:
     - "!**/gradlew"
     - "!**/gradlew.bat"
   auto_review:
-    enabled: true
-    labels:
-      - "ci:passed"
-    drafts: false
-    ignore_title_keywords:
-      - "release" # Do not review release PR
-    base_branches:
-      - develop
-      - production
+    enabled: false
   tools:
     shellcheck:
       enabled: false

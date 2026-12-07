@@ -58,7 +58,7 @@ Reuse a matching existing PR instead of duplicating it, preserving relevant exis
 gh pr view <N> --repo BCSDLab/KOIN_ANDROID --json url,title,body,baseRefName,headRefName,assignees,labels,reviewRequests,statusCheckRollup
 ```
 
-Verify the issue reference, base/head, body, and assignee. Type labels come from `.github/pr-labeler.yml`. `pick_reviewer.yml` requests reviewers on `claude:complete`, not immediately on PR creation. Inspect those workflows when automation needs investigation; do not manually spoof status labels or report pending reviews as completed.
+Verify the issue reference, base/head, body, and assignee. Type labels come from `.github/pr-labeler.yml`. `pick_reviewer.yml` requests reviewers when CI adds `ci:passed`, not immediately on PR creation. Inspect those workflows when automation needs investigation; do not manually spoof status labels or report pending reviews as completed.
 
 Report issue URL, PR URL, branch/base, commits, actual validation, and any pending checks or reviewer automation. Do not merge, deploy, or delete branches.
 
