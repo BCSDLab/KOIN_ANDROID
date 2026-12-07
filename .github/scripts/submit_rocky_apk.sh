@@ -10,7 +10,7 @@ if [[ ! ${MAESTRO_API_KEY:-} =~ ^[^[:space:]]+$ ]]; then
   exit 1
 fi
 
-bundle="${RUNNER_TEMP:?}/koin-dining"
+bundle="${RUNNER_TEMP:?}/koin-maestro"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
@@ -67,15 +67,21 @@ reply=$(api_json POST /api/jobs "$body")
 job=$(jq -er '.job.id | strings | select(test("^[0-9a-f]{32}$"))' <<< "$reply")
 printf 'Rocky job submitted: %s\n' "$job"
 
-deadline=$((SECONDS + 1800))
+deadline=$((SECONDS + 6900)) # Allow queue time as well as Rocky's 90-minute execution cap.
 while (( SECONDS < deadline )); do
   reply=$(api GET "/api/jobs/$job")
   status=$(jq -er '.job.status' <<< "$reply")
   case "$status" in
     passed|failed|error|cancelled)
       jq -c '.job | {status, summary}' <<< "$reply"
-      [[ $status == passed ]]
-      exit
+      if [[ $status != passed ]]; then
+        exit 1
+      fi
+      if ! jq -e '.job.summary | .tests == 23 and .skipped == 0' <<< "$reply" >/dev/null; then
+        echo '::error::Rocky did not report all 23 Maestro tests completed without skips.' >&2
+        exit 1
+      fi
+      exit 0
       ;;
     queued|preparing|booting|running|collecting) sleep 5 ;;
     *) echo 'Unexpected Rocky job status.' >&2; exit 1 ;;

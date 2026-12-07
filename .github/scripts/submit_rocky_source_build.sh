@@ -51,8 +51,14 @@ while (( SECONDS < deadline )); do
         (.errors | bounded(23) | "Maestro errors: \(.)"),
         (.skipped | bounded(23) | "Maestro skipped: \(.)")
       ' <<< "$reply"
-      [[ $status == passed ]]
-      exit
+      if [[ $status != passed ]]; then
+        exit 1
+      fi
+      if ! jq -e '.job.summary | .tests == 23 and .skipped == 0' <<< "$reply" >/dev/null; then
+        echo '::error::Rocky did not report all 23 Maestro tests completed without skips.' >&2
+        exit 1
+      fi
+      exit 0
       ;;
     pending_approval|queued|preparing|building|booting|running|collecting) sleep 15 ;;
     *) echo '::error::Unexpected Rocky job status.' >&2; exit 1 ;;

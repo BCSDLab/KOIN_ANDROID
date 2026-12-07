@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       run_on_rocky:
-        description: Submit the dining smoke to Rocky after publishing the encrypted bundle
+        description: Run all 23 Maestro flows on Rocky after publishing the encrypted APK bundle
         type: boolean
         default: false
       build_on_rocky:
@@ -21,7 +21,8 @@ concurrency:
   group: rocky-maestro-${{ github.event.pull_request.number || github.ref }}
 
 jobs:
-  dining:
+  rocky-apk:
+    name: Test uploaded APK on Rocky (23 flows)
     if: >-
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
@@ -30,7 +31,7 @@ jobs:
        github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
        !inputs.build_on_rocky)
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (github.event_name == 'pull_request' || inputs.run_on_rocky) && 80 || 45 }}
+    timeout-minutes: ${{ (github.event_name == 'pull_request' || inputs.run_on_rocky) && 185 || 45 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -53,19 +54,9 @@ jobs:
           jq -e 'type == "object" and (.client | type == "array")' koin/google-services.json >/dev/null
           jq -e 'type == "object" and (.client | type == "array")' koin/src/qa/google-services.json >/dev/null
       - name: Build stage QA APK
-        run: |
-          ./gradlew :koin:assembleQa
-          apk=$(find koin/build/outputs/apk/qa -type f -name '*.apk' -print -quit)
-          test -n "$apk"
-          bundle="$RUNNER_TEMP/koin-dining"
-          mkdir -p "$bundle/common"
-          cp "$apk" "$bundle/app.apk"
-          # The runner scans a directory rather than taking a single flow argument.
-          cp .maestro/dining.yaml "$bundle/"
-          cp .maestro/common/launch_home.yaml "$bundle/common/"
-          printf 'flows:\n  - dining.yaml\n' > "$bundle/config.yaml"
-          (cd "$bundle" && zip flows.zip config.yaml dining.yaml common/launch_home.yaml)
-          git rev-parse HEAD > "$bundle/build-sha.txt"
+        run: ./gradlew :koin:assembleQa
+      - name: Package the QA APK and all 23 Maestro flows
+        run: bash .github/scripts/package_rocky_apk.sh
       - name: Seal APK for the owned Maestro runner
         env:
           KOIN_ROCKY_GPG_PUBLIC_KEY: ${{ secrets.KOIN_ROCKY_GPG_PUBLIC_KEY }}
@@ -74,25 +65,26 @@ jobs:
           trap 'rm -rf "$keyring"' EXIT
           test -n "$KOIN_ROCKY_GPG_PUBLIC_KEY"
           printf '%s\n' "$KOIN_ROCKY_GPG_PUBLIC_KEY" | gpg --batch --homedir "$keyring" --import
-          tar -C "$RUNNER_TEMP/koin-dining" -cf - app.apk flows.zip build-sha.txt |
+          tar -C "$RUNNER_TEMP/koin-maestro" -cf - app.apk flows.zip build-sha.txt |
             gpg --batch --homedir "$keyring" --trust-model always \
               --recipient 'F3F60A7DED1151D2308A6D2EE8458EB68C01CDBA!' \
-              --output "$RUNNER_TEMP/koin-dining.tar.gpg" --encrypt
+              --output "$RUNNER_TEMP/koin-maestro.tar.gpg" --encrypt
       - name: Upload encrypted QA bundle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: koin-dining-qa-encrypted
-          path: ${{ runner.temp }}/koin-dining.tar.gpg
+          name: koin-maestro-qa-encrypted
+          path: ${{ runner.temp }}/koin-maestro.tar.gpg
           if-no-files-found: error
           retention-days: 1
-      - name: Submit dining smoke to Rocky and wait for the result
+      - name: Run all 23 Maestro flows on Rocky and wait for the result
         if: github.event_name == 'pull_request' || inputs.run_on_rocky
-        timeout-minutes: 35
+        timeout-minutes: 135
         env:
           MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
-        run: bash .github/scripts/submit_rocky_dining.sh
+        run: bash .github/scripts/submit_rocky_apk.sh
 
   rocky-maestro-source:
+    name: Build & test on Rocky (23 flows)
     if: >-
       github.repository == 'BCSDLab/KOIN_ANDROID' &&
       ((github.event_name == 'pull_request' &&
