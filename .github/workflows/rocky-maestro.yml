@@ -100,8 +100,8 @@ jobs:
           exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          # Enable source builds only after develop contains the helper: PRs run the base SHA's client.
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          # Use the immutable workflow revision, as the hosted Maestro matrix does.
+          ref: ${{ github.workflow_sha }}
           persist-credentials: false
           sparse-checkout: .github/scripts/submit_rocky_source_build.sh
           sparse-checkout-cone-mode: false
