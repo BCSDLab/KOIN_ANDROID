@@ -24,14 +24,11 @@ jobs:
   rocky-apk:
     name: Test uploaded APK on Rocky (23 flows)
     if: >-
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
-       vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED != 'true') ||
-      (github.event_name == 'workflow_dispatch' &&
-       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-       !inputs.build_on_rocky)
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      !inputs.build_on_rocky
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (github.event_name == 'pull_request' || inputs.run_on_rocky) && 185 || 45 }}
+    timeout-minutes: ${{ inputs.run_on_rocky && 185 || 45 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -77,7 +74,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Run all 23 Maestro flows on Rocky and wait for the result
-        if: github.event_name == 'pull_request' || inputs.run_on_rocky
+        if: inputs.run_on_rocky
         timeout-minutes: 135
         env:
           MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
