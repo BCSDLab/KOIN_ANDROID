@@ -41,10 +41,20 @@ while (( SECONDS < deadline )); do
   case "$status" in
     passed|failed|error|cancelled)
       printf 'Rocky job %s: %s\n' "$job" "$status"
+      jq -r '
+        def bounded($max): numbers | select(. >= 0 and . <= $max and . == floor);
+        .job.summary // {} |
+        (.gradle_seconds | bounded(5400) | "Gradle build: \(.) s"),
+        (.suite_seconds | bounded(21600) | "Maestro suite: \(.) s"),
+        (.tests | bounded(23) | "Maestro tests: \(.)"),
+        (.failures | bounded(23) | "Maestro failures: \(.)"),
+        (.errors | bounded(23) | "Maestro errors: \(.)"),
+        (.skipped | bounded(23) | "Maestro skipped: \(.)")
+      ' <<< "$reply"
       [[ $status == passed ]]
       exit
       ;;
-    pending_approval|queued|preparing|booting|running|collecting) sleep 15 ;;
+    pending_approval|queued|preparing|building|booting|running|collecting) sleep 15 ;;
     *) echo '::error::Unexpected Rocky job status.' >&2; exit 1 ;;
   esac
   reply=$(api GET "/api/jobs/$job")

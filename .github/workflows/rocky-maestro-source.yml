@@ -1,4 +1,4 @@
-name: Rocky Dining QA (Source Build)
+name: Rocky Maestro Source Build
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  rocky-dining-source:
+  rocky-maestro-source:
     if: >-
       vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED == 'true' &&
       github.repository == 'BCSDLab/KOIN_ANDROID' &&
@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github/scripts/submit_rocky_source_build.sh
           sparse-checkout-cone-mode: false
-      - name: Request build and wait for dashboard approval and dining result
+      - name: Request QA build and wait for approval and all 23 Maestro flows
         env:
           MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
