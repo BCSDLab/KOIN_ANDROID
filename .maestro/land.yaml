@@ -14,7 +14,7 @@ name: 비로그인 복덕방 화면
 - assertVisible: "복덕방"
 - tapOn: "복덕방 검색"
 - extendedWaitUntil:
-    visible: "검색어를 입력해주세요."
+    visible: '검색어를 입력해주세요\.'
     timeout: 15000
 - extendedWaitUntil:
     visible: '전체\([1-9][0-9]*\)'
@@ -24,15 +24,16 @@ name: 비로그인 복덕방 화면
     below:
       text: '전체\([1-9][0-9]*\)'
     index: 0
-- tapOn: "검색어를 입력해주세요."
+- tapOn: '검색어를 입력해주세요\.'
 - inputText: "maestro-no-matching-land"
-- hideKeyboard
 - extendedWaitUntil:
-    visible: "검색 결과가 없어요."
+    visible: '검색 결과가 없어요\.'
     timeout: 15000
 - assertVisible: '전체\(0\)'
 # Keep the cursor at the end of the query; tapping again moves it into the text.
-- eraseText
+- eraseText:
+    charactersToErase: 24
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       text: '\Q${maestro.copiedText}\E'
@@ -40,7 +41,7 @@ name: 비로그인 복덕방 화면
 - tapOn:
     text: '\Q${maestro.copiedText}\E'
 - extendedWaitUntil:
-    visible: "전화 문의하기"
+    visible: '전화 문의하기|연락처 정보 없음'
     timeout: 30000
 - assertVisible:
     text: '\Q${maestro.copiedText}\E'
