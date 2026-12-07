@@ -172,13 +172,22 @@ jobs:
           settings = {key: base64.b64decode(value, validate=True).decode()
                       for key, _, value in (line.partition('=') for line in properties.stdout.splitlines())}
           settings.setdefault('order_stage_base_url', None)
+
+          def is_qa_android(client):
+              info = client.get('client_info') if isinstance(client, dict) else None
+              android = info.get('android_client_info') if isinstance(info, dict) else None
+              return isinstance(android, dict) and android.get('package_name') == 'in.koreatech.koin.dev'
+
+          decoded = subprocess.run(['base64', '--decode', '--ignore-garbage'],
+                                   input=os.environ.get('FIREBASE_STAGE', '').encode(),
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False)
+          if decoded.returncode:
+              sys.exit('Stage Firebase did not decode with the existing QA build command')
           try:
-              payload = base64.b64decode(''.join(os.environ['FIREBASE_STAGE'].split()), validate=True)
-              firebase = json.loads(payload)
-              firebase['client'] = [
-                  client for client in firebase['client']
-                  if client['client_info']['android_client_info']['package_name'] == 'in.koreatech.koin.dev'
-              ]
+              firebase = json.loads(decoded.stdout)
+              if not isinstance(firebase, dict) or not isinstance(firebase.get('client'), list):
+                  sys.exit('Stage Firebase does not contain a client list')
+              firebase['client'] = [client for client in firebase['client'] if is_qa_android(client)]
               if not firebase['client']:
                   sys.exit('Stage Firebase has no client for the KOIN QA Android package')
               settings['firebase_stage'] = firebase
