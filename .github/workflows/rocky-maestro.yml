@@ -110,3 +110,67 @@ jobs:
           MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash .github/scripts/submit_rocky_source_build.sh
+
+  seed-koin-qa-profile:
+    name: Seal Stage QA profile for Rocky
+    if: >-
+      github.repository == 'BCSDLab/KOIN_ANDROID' &&
+      github.event_name == 'pull_request' &&
+      github.event.action == 'synchronize' &&
+      github.event.pull_request.number == 1820 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'ci/rocky-dining-pr-trigger' &&
+      vars.KOIN_ROCKY_PROFILE_BOOTSTRAP == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Encrypt only the allowed Stage QA settings
+        env:
+          PROPERTIES: ${{ secrets.PROPERTIES }}
+          FIREBASE_STAGE: ${{ secrets.FIREBASE_STAGE }}
+          KOIN_ROCKY_GPG_PUBLIC_KEY: ${{ secrets.KOIN_ROCKY_GPG_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keyring=$(mktemp -d)
+          trap 'rm -rf "$keyring"' EXIT
+          printf '%s\n' "$KOIN_ROCKY_GPG_PUBLIC_KEY" | gpg --quiet --batch --homedir "$keyring" --import
+          python3 - <<'PY' | gpg --quiet --batch --homedir "$keyring" --trust-model always --recipient 'F3F60A7DED1151D2308A6D2EE8458EB68C01CDBA!' --output "$RUNNER_TEMP/koin-stage-profile.gpg" --encrypt
+          import base64, json, os, re, sys
+
+          def payload(name):
+              return base64.b64decode(''.join(os.environ[name].split()), validate=True)
+
+          allowed = {'navermap_key', 'kakao_native_app_key', 'order_stage_base_url'}
+          try:
+              settings = {}
+              for line in payload('PROPERTIES').decode('latin-1').splitlines():
+                  match = re.fullmatch(r'[ \t]*([A-Za-z0-9_]+)[ \t]*[=:][ \t]*(.*)', line)
+                  if not match or match[1] not in allowed:
+                      continue
+                  key, value = match.groups()
+                  if key in settings or not value or '\\' in value or any(ord(c) > 127 for c in value):
+                      raise ValueError()
+                  settings[key] = value.strip()
+              if settings.keys() != allowed:
+                  raise ValueError()
+              firebase = json.loads(payload('FIREBASE_STAGE'))
+              firebase['client'] = [
+                  client for client in firebase['client']
+                  if client['client_info']['android_client_info']['package_name'] == 'in.koreatech.koin.dev'
+              ]
+              if not firebase['client']:
+                  raise ValueError()
+              settings['firebase_stage'] = firebase
+              sealed = json.dumps(settings, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
+          except (KeyError, TypeError, ValueError):
+              sys.exit('Could not derive the approved Stage QA profile')
+          sys.stdout.write(sealed)
+          PY
+      - name: Publish the encrypted Stage QA profile
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: koin-stage-profile-encrypted
+          path: ${{ runner.temp }}/koin-stage-profile.gpg
+          if-no-files-found: error
+          retention-days: 1
