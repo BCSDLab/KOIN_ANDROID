@@ -34,8 +34,10 @@ job_matches_sha "$reply"
 job=$(jq -er '.job.id | strings | select(test("^[0-9a-f]{32}$"))' <<< "$reply")
 printf 'Rocky job %s for %s registered. Approve this build at https://maestro.ethansup.net/.\n' "$job" "$SOURCE_SHA"
 
-deadline=$((SECONDS + 20700)) # Leave time before the six-hour Actions job limit.
+registered_at=$SECONDS
+deadline=$((registered_at + 20700)) # Leave time before the six-hour Actions job limit.
 last_phase=
+last_phase_at=$registered_at
 while (( SECONDS < deadline )); do
   job_matches_sha "$reply"
   status=$(jq -er '.job.status | strings | select(test("^[a-z_]{1,32}$"))' <<< "$reply")
@@ -43,8 +45,14 @@ while (( SECONDS < deadline )); do
   phase=$status
   if [[ -n $stage && $stage != "$status" ]]; then phase+="/$stage"; fi
   if [[ $phase != "$last_phase" ]]; then
-    printf 'Rocky job %s: %s\n' "$job" "$phase"
+    now=$SECONDS
+    printf 'Rocky job %s: %s (+%ss)' "$job" "$phase" "$((now - registered_at))"
+    if [[ -n $last_phase ]]; then
+      printf ' [previous phase: %ss]' "$((now - last_phase_at))"
+    fi
+    printf '\n'
     last_phase=$phase
+    last_phase_at=$now
   fi
   case "$status" in
     passed|failed|error|cancelled)
