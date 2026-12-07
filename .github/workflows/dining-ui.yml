@@ -2,11 +2,17 @@ name: Android Dining QA Bundle
 
 on:
   workflow_dispatch:
+    inputs:
+      run_on_rocky:
+        description: Submit the dining smoke to Rocky after publishing the encrypted bundle
+        type: boolean
+        default: false
   pull_request:
     branches: [develop]
     paths:
       - '.github/workflows/dining-ui.yml'
       - '.github/scripts/run_rocky_dining_smoke.sh'
+      - '.github/scripts/submit_rocky_dining.sh'
       - '.github/koin-qa-artifact-recipient.asc'
       - '.maestro/dining.yaml'
       - '.maestro/common/launch_home.yaml'
@@ -17,7 +23,7 @@ permissions:
 
 concurrency:
   group: android-dining-ui-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dining:
@@ -25,7 +31,7 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: ${{ inputs.run_on_rocky && 80 || 45 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -77,3 +83,12 @@ jobs:
           path: ${{ runner.temp }}/koin-dining.tar.gpg
           if-no-files-found: error
           retention-days: 1
+      - name: Submit dining smoke to Rocky and wait for the result
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          inputs.run_on_rocky
+        timeout-minutes: 35
+        env:
+          MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
+        run: bash .github/scripts/submit_rocky_dining.sh
