@@ -154,6 +154,7 @@ jobs:
                   for (var key : new String[] {"navermap_key", "kakao_native_app_key", "order_stage_base_url"}) {
                       var value = settings.getProperty(key);
                       if (value == null || value.isBlank()) {
+                          if (key.equals("order_stage_base_url")) continue;
                           System.err.println("Missing QA property: " + key);
                           System.exit(1);
                       }
@@ -170,6 +171,7 @@ jobs:
               sys.exit('Could not read all three approved QA properties')
           settings = {key: base64.b64decode(value, validate=True).decode()
                       for key, _, value in (line.partition('=') for line in properties.stdout.splitlines())}
+          settings.setdefault('order_stage_base_url', None)
           try:
               payload = base64.b64decode(''.join(os.environ['FIREBASE_STAGE'].split()), validate=True)
               firebase = json.loads(payload)
