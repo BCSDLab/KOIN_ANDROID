@@ -13,7 +13,6 @@ on:
       - '.github/workflows/dining-ui.yml'
       - '.github/scripts/run_rocky_dining_smoke.sh'
       - '.github/scripts/submit_rocky_dining.sh'
-      - '.github/koin-qa-artifact-recipient.asc'
       - '.maestro/dining.yaml'
       - '.maestro/common/launch_home.yaml'
       - 'feature/dining/**'
@@ -28,7 +27,8 @@ concurrency:
 jobs:
   dining:
     if: >-
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'pull_request' && vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED != 'true' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.run_on_rocky && 80 || 45 }}
@@ -68,10 +68,13 @@ jobs:
           (cd "$bundle" && zip flows.zip config.yaml dining.yaml common/launch_home.yaml)
           git rev-parse HEAD > "$bundle/build-sha.txt"
       - name: Seal APK for the owned Maestro runner
+        env:
+          KOIN_ROCKY_GPG_PUBLIC_KEY: ${{ secrets.KOIN_ROCKY_GPG_PUBLIC_KEY }}
         run: |
           keyring=$(mktemp -d)
           trap 'rm -rf "$keyring"' EXIT
-          gpg --batch --homedir "$keyring" --import .github/koin-qa-artifact-recipient.asc
+          test -n "$KOIN_ROCKY_GPG_PUBLIC_KEY"
+          printf '%s\n' "$KOIN_ROCKY_GPG_PUBLIC_KEY" | gpg --batch --homedir "$keyring" --import
           tar -C "$RUNNER_TEMP/koin-dining" -cf - app.apk flows.zip build-sha.txt |
             gpg --batch --homedir "$keyring" --trust-model always \
               --recipient 'F3F60A7DED1151D2308A6D2EE8458EB68C01CDBA!' \

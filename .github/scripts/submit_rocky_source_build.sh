@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set +x
+set -euo pipefail
+
+if [[ ! ${MAESTRO_API_KEY:-} =~ ^[^[:space:]]+$ ]]; then
+  echo '::error::Set KOIN_ROCKY_MAESTRO_API_KEY before enabling source builds.' >&2
+  exit 1
+fi
+if [[ ! ${SOURCE_SHA:-} =~ ^[0-9a-f]{40}$ ]]; then
+  echo '::error::Rocky requires the exact 40-character lowercase Git SHA.' >&2
+  exit 1
+fi
+
+api() {
+  local method=$1 route=$2
+  shift 2
+  # Read the Bearer header on stdin; do not put it in curl's argument list.
+  curl -q --silent --show-error --fail --proto '=https' --max-time 30 \
+    --request "$method" --header @- "$@" \
+    "https://maestro.ethansup.net$route" <<< "Authorization: Bearer $MAESTRO_API_KEY"
+}
+
+job_matches_sha() {
+  jq -e --arg sha "$SOURCE_SHA" '.job.source_sha == $sha' >/dev/null <<< "$1" || {
+    echo '::error::Rocky did not confirm the requested SHA.' >&2
+    return 1
+  }
+}
+
+body=$(jq -cn --arg sha "$SOURCE_SHA" '{$sha}')
+# Never retry an ambiguous POST: it may have registered a build on Rocky.
+reply=$(api POST /api/projects/koin/builds --header 'Content-Type: application/json' --data-binary "$body")
+job_matches_sha "$reply"
+job=$(jq -er '.job.id | strings | select(test("^[0-9a-f]{32}$"))' <<< "$reply")
+printf 'Rocky job %s for %s registered. Approve this build at https://maestro.ethansup.net/.\n' "$job" "$SOURCE_SHA"
+
+deadline=$((SECONDS + 20700)) # Leave time before the six-hour Actions job limit.
+while (( SECONDS < deadline )); do
+  job_matches_sha "$reply"
+  status=$(jq -er '.job.status' <<< "$reply")
+  case "$status" in
+    passed|failed|error|cancelled)
+      printf 'Rocky job %s: %s\n' "$job" "$status"
+      [[ $status == passed ]]
+      exit
+      ;;
+    pending_approval|queued|preparing|booting|running|collecting) sleep 15 ;;
+    *) echo '::error::Unexpected Rocky job status.' >&2; exit 1 ;;
+  esac
+  reply=$(api GET "/api/jobs/$job")
+done
+printf '::error::Timed out waiting for Rocky job %s. Check the dashboard before resubmitting.\n' "$job" >&2
+exit 1
