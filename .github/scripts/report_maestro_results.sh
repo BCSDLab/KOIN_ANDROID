@@ -110,6 +110,11 @@ report() {
     https://maestro.ethansup.net/api/projects/koin/ci-results <<< "Authorization: Bearer $MAESTRO_API_KEY")
   if [[ $code == 2[0-9][0-9] ]]; then
     printf 'Maestro results reported (HTTP %s): %s\n' "$code" "$(jq -c '{conclusion, build, flows: (.flows | map({name, status, reason}))}' <<< "$payload")"
+    result_url="https://maestro.ethansup.net/result/$(jq -r .sha <<< "$payload")"
+    printf 'Maestro result: %s\n' "$result_url"
+    if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+      printf '### Maestro 결과\n%s\n' "$result_url" >> "$GITHUB_STEP_SUMMARY"
+    fi
   else
     warn "maestro.ethansup.net returned HTTP ${code:-000}."
   fi
