@@ -31,4 +31,4 @@ jobs:
 
       - name: Warm Gradle cache
         continue-on-error: true
-        run: ./gradlew build koverXmlReport
+        run: ./gradlew :koin:assembleQa build koverXmlReport --continue
