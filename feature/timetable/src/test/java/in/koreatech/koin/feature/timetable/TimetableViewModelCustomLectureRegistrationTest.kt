@@ -94,7 +94,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     fun `등록된_시간과_겹치는_개인_일정은_전송하지_않는다`() = runTest(main.dispatcher) {
         val vm = open()
         prepare(vm)
-        setMeeting(vm, 1, DayOfWeek.MONDAY, "09:00", "10:00", "Garden")
+        setMeeting(vm, 1, DayOfWeek.MONDAY, MeetingTime("09:00", "10:00"), "Garden")
         vm.updateCustomContent()
         settle()
         coVerify(exactly = 0) { repository.postTimetableCustomLectures(any(), any()) }
@@ -157,7 +157,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     fun `중간_장소를_삭제하고_저장하면_남은_두_장소의_일정만_전송한다`() = runTest(main.dispatcher) {
         val vm = openDraft()
         vm.addCustomExtraContent()
-        setMeeting(vm, 2, DayOfWeek.WEDNESDAY, "11:30", "12:30", "Loft")
+        setMeeting(vm, 2, DayOfWeek.WEDNESDAY, MeetingTime("11:30", "12:30"), "Loft")
         vm.removeCustomExtraContent(row(vm, 1).id)
         vm.updateCustomContent()
         settle()
@@ -170,12 +170,12 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     @Test
     fun `겹치는_시간을_고친_뒤에는_개인_일정을_등록할_수_있다`() = runTest(main.dispatcher) {
         val vm = openDraft()
-        setMeeting(vm, 1, DayOfWeek.MONDAY, "09:00", "10:00", "Garden")
+        setMeeting(vm, 1, DayOfWeek.MONDAY, MeetingTime("09:00", "10:00"), "Garden")
         vm.updateCustomContent()
         settle()
         assertTrue(vm.dialogState.value.isCustomLectureDuplicationVisible)
         vm.updateIsCustomLectureDuplicationDialogVisible(false)
-        setMeeting(vm, 1, DayOfWeek.FRIDAY, "11:00", "12:00", "Garden")
+        setMeeting(vm, 1, DayOfWeek.FRIDAY, MeetingTime("11:00", "12:00"), "Garden")
         assertRegisteredAfterSave(vm)
     }
 
@@ -213,7 +213,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
         val vm = open()
         vm.updateScheduleTextChange("Observing")
         vm.updateProfessorTextChange("Jin Park")
-        setMeeting(vm, 0, DayOfWeek.FRIDAY, "23:30", "23:59", "Deck")
+        setMeeting(vm, 0, DayOfWeek.FRIDAY, MeetingTime("23:30", "23:59"), "Deck")
         val saved = registeredBotany.copy(id = 811, lectureId = 0, classTitle = "Observing", classInfos = listOf(TimetableLectureClassInfo(listOf(429), "Deck")))
         val payload = slot<List<Lecture>>()
         val accepted = schedule(registeredBotany, saved)
@@ -233,7 +233,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     @Test
     fun `같은_장소인_두_행도_서로_다른_시간으로_빠짐없이_전송한다`() = runTest(main.dispatcher) {
         val vm = openDraft()
-        setMeeting(vm, 1, DayOfWeek.THURSDAY, "13:00", "14:00", "Atrium")
+        setMeeting(vm, 1, DayOfWeek.THURSDAY, MeetingTime("13:00", "14:00"), "Atrium")
         vm.updateCustomContent()
         settle()
         val payload = slot<List<Lecture>>()
@@ -257,7 +257,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     @Test
     fun `충돌하는_행만_삭제한_뒤에는_남은_행의_일정을_등록한다`() = runTest(main.dispatcher) {
         val vm = openDraft()
-        setMeeting(vm, 1, DayOfWeek.MONDAY, "09:00", "10:00", "Garden")
+        setMeeting(vm, 1, DayOfWeek.MONDAY, MeetingTime("09:00", "10:00"), "Garden")
         vm.updateCustomContent()
         settle()
         assertTrue(vm.dialogState.value.isCustomLectureDuplicationVisible)
@@ -406,7 +406,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     private fun TestScope.singleRowWithoutPlace(): TimetableViewModel = open().also { vm ->
         vm.updateScheduleTextChange("Etching")
         vm.updateProfessorTextChange("Jin")
-        setMeeting(vm, 0, DayOfWeek.THURSDAY, "10:00", "11:00", "")
+        setMeeting(vm, 0, DayOfWeek.THURSDAY, MeetingTime("10:00", "11:00"), "")
     }
 
     private fun TestScope.secondRowWithoutPlace(): TimetableViewModel = openDraft().also { vm ->
@@ -424,7 +424,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
         val vm = open()
         vm.updateScheduleTextChange(name)
         vm.updateProfessorTextChange(professor)
-        setMeeting(vm, 0, DayOfWeek.THURSDAY, "10:00", "11:00", place)
+        setMeeting(vm, 0, DayOfWeek.THURSDAY, MeetingTime("10:00", "11:00"), place)
         val payload = slot<List<Lecture>>()
         coEvery { repository.postTimetableCustomLectures(67, capture(payload)) } returns Result.success(schedule(registeredBotany))
         vm.updateCustomContent()
@@ -465,7 +465,7 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     private fun TestScope.submitBesidePottery(day: DayOfWeek, start: String, end: String) {
         val vm = open(initial = schedule(registeredPottery))
         prepare(vm)
-        setMeeting(vm, 1, day, start, end, "Garden")
+        setMeeting(vm, 1, day, MeetingTime(start, end), "Garden")
         vm.updateCustomContent()
         settle()
         coVerify(exactly = 1) { repository.postTimetableCustomLectures(67, any()) }
@@ -478,15 +478,17 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
         vm.updateScheduleTextChange("Sketching")
         vm.updateProfessorTextChange("Jin Park")
         vm.addCustomExtraContent()
-        setMeeting(vm, 0, DayOfWeek.THURSDAY, "10:00", "11:00", "Atrium")
-        setMeeting(vm, 1, DayOfWeek.FRIDAY, "11:00", "12:00", "Garden")
+        setMeeting(vm, 0, DayOfWeek.THURSDAY, MeetingTime("10:00", "11:00"), "Atrium")
+        setMeeting(vm, 1, DayOfWeek.FRIDAY, MeetingTime("11:00", "12:00"), "Garden")
     }
 
-    private fun setMeeting(vm: TimetableViewModel, index: Int, day: DayOfWeek, start: String, end: String, place: String) {
+    private data class MeetingTime(val start: String, val end: String)
+
+    private fun setMeeting(vm: TimetableViewModel, index: Int, day: DayOfWeek, meetingTime: MeetingTime, place: String) {
         vm.updateDayOfWeekChange(row(vm, index).copy(dayOfWeek = day))
-        val time = LocalTime.parse(start)
+        val time = LocalTime.parse(meetingTime.start)
         if (time < row(vm, index).endTime) vm.updateStarTimeContent(row(vm, index).copy(startTime = time))
-        vm.updateEndTimeContent(row(vm, index).copy(endTime = LocalTime.parse(end)))
+        vm.updateEndTimeContent(row(vm, index).copy(endTime = LocalTime.parse(meetingTime.end)))
         vm.updateStarTimeContent(row(vm, index).copy(startTime = time))
         vm.updateExtraPlaceByIdTextChange(row(vm, index).id, place)
         settle()
