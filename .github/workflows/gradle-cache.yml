@@ -13,8 +13,9 @@ jobs:
     name: Seed Gradle Cache
     runs-on: ubuntu-latest
     env:
-      # Save under the Maestro QA build job key so its Gradle home restore finds this state.
+      # Save under the Maestro QA build key so its Gradle home restore finds this state.
       GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: koin-qa
     steps:
       - uses: actions/checkout@v4
 
