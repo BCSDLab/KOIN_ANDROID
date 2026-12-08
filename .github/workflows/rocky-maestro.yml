@@ -1,0 +1,111 @@
+name: Rocky Maestro
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_on_rocky:
+        description: Run all 23 Maestro flows on Rocky after publishing the encrypted APK bundle
+        type: boolean
+        default: false
+      build_on_rocky:
+        description: Build the QA APK and run the 23 flows on Rocky
+        type: boolean
+        default: false
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rocky-maestro-${{ github.event.pull_request.number || github.ref }}
+
+jobs:
+  rocky-apk:
+    name: Test uploaded APK on Rocky (23 flows)
+    # PRs build the QA APK on GitHub and run all 23 flows on Rocky's emulators.
+    if: >-
+      github.repository == 'BCSDLab/KOIN_ANDROID' &&
+      ((github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event_name == 'workflow_dispatch' &&
+        github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+        !inputs.build_on_rocky))
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ (github.event_name == 'pull_request' || inputs.run_on_rocky) && 90 || 45 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/gradle-setup
+        with:
+          properties: ${{ secrets.PROPERTIES }}
+          gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Configure Firebase for QA
+        env:
+          FIREBASE: ${{ secrets.FIREBASE }}
+          FIREBASE_STAGE: ${{ secrets.FIREBASE_STAGE }}
+        run: |
+          test -n "$FIREBASE"
+          test -n "$FIREBASE_STAGE"
+          mkdir -p koin/src/qa
+          printf '%s' "$FIREBASE" | base64 --decode --ignore-garbage > koin/google-services.json
+          printf '%s' "$FIREBASE_STAGE" | base64 --decode --ignore-garbage > koin/src/qa/google-services.json
+          jq -e 'type == "object" and (.client | type == "array")' koin/google-services.json >/dev/null
+          jq -e 'type == "object" and (.client | type == "array")' koin/src/qa/google-services.json >/dev/null
+      - name: Build stage QA APK
+        run: ./gradlew :koin:assembleQa
+      - name: Package the QA APK and all 23 Maestro flows
+        run: bash .github/scripts/package_rocky_apk.sh
+      - name: Seal APK for the owned Maestro runner
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KOIN_ROCKY_GPG_PUBLIC_KEY: ${{ secrets.KOIN_ROCKY_GPG_PUBLIC_KEY }}
+        run: |
+          keyring=$(mktemp -d)
+          trap 'rm -rf "$keyring"' EXIT
+          test -n "$KOIN_ROCKY_GPG_PUBLIC_KEY"
+          printf '%s\n' "$KOIN_ROCKY_GPG_PUBLIC_KEY" | gpg --batch --homedir "$keyring" --import
+          tar -C "$RUNNER_TEMP/koin-maestro" -cf - app.apk flows.zip build-sha.txt |
+            gpg --batch --homedir "$keyring" --trust-model always \
+              --recipient 'F3F60A7DED1151D2308A6D2EE8458EB68C01CDBA!' \
+              --output "$RUNNER_TEMP/koin-maestro.tar.gpg" --encrypt
+      - name: Upload encrypted QA bundle
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: koin-maestro-qa-encrypted
+          path: ${{ runner.temp }}/koin-maestro.tar.gpg
+          if-no-files-found: error
+          retention-days: 1
+      - name: Run all 23 Maestro flows on Rocky and wait for the result
+        if: github.event_name == 'pull_request' || inputs.run_on_rocky
+        timeout-minutes: 60
+        env:
+          MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
+        run: bash .github/scripts/submit_rocky_apk.sh
+
+  rocky-maestro-source:
+    name: Build & test on Rocky (23 flows)
+    if: >-
+      github.repository == 'BCSDLab/KOIN_ANDROID' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      inputs.build_on_rocky
+    runs-on: ubuntu-latest
+    # Rocky builds and tests; this hosted job only submits and waits.
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Use the immutable workflow revision for the client.
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts/submit_rocky_source_build.sh
+          sparse-checkout-cone-mode: false
+      - name: Build QA APK and run all 23 Maestro flows on Rocky
+        env:
+          MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash .github/scripts/submit_rocky_source_build.sh

@@ -7,6 +7,31 @@ on:
   schedule:
     - cron: '0 15 * * 0' # Monday 00:00 KST
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_sha:
+        description: Exact source commit for the QA APK and all 23 Maestro flows
+        required: true
+        type: string
+      suppress_slack:
+        description: Do not send a separate Slack notification for a fallback run
+        type: boolean
+        default: false
+    secrets:
+      PROPERTIES:
+        required: true
+      GRADLE_ENCRYPTION_KEY:
+        required: false
+      FIREBASE:
+        required: true
+      FIREBASE_STAGE:
+        required: true
+      MAESTRO_USER_PASSWORD:
+        required: false
+      SLACK_WEBHOOK_URL:
+        required: false
+      KOIN_ROCKY_MAESTRO_API_KEY:
+        required: false
 
 permissions:
   contents: read
@@ -20,14 +45,34 @@ jobs:
     name: Build stage QA APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # One shared instance for direct, reusable and seed runs; the default hash differs per caller workflow.
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: koin-qa
     outputs:
       date: ${{ steps.date.outputs.date }}
       source_sha: ${{ steps.source.outputs.sha }}
+      seconds: ${{ steps.duration.outputs.seconds }}
+      finished_at: ${{ steps.duration.outputs.finished_at }}
     steps:
+      - name: Record build start
+        id: started
+        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Validate reusable workflow source SHA
+        if: inputs.source_sha || inputs.suppress_slack
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          if [[ ! $SOURCE_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Maestro requires the exact 40-character lowercase Git SHA.'
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
-        # Resolve production once for schedules; other events use their immutable commit.
+        # Calls pin the caller's source; standalone schedules resolve production once.
         with:
-          ref: ${{ github.event_name == 'schedule' && 'production' || github.sha }}
+          ref: ${{ inputs.source_sha || (github.event_name == 'schedule' && 'production') || github.sha }}
 
       - name: Pin APK source revision
         id: source
@@ -59,6 +104,16 @@ jobs:
           path: koin/build/outputs/apk/qa/**/*.apk
           if-no-files-found: error
           retention-days: 1
+
+      - name: Record build duration
+        id: duration
+        if: always()
+        env:
+          STARTED_AT: ${{ steps.started.outputs.at }}
+        run: |
+          now=$(date +%s)
+          echo "finished_at=$now" >> "$GITHUB_OUTPUT"
+          echo "seconds=$((now - STARTED_AT))" >> "$GITHUB_OUTPUT"
 
   test:
     name: Maestro ${{ matrix.feature }}
@@ -140,6 +195,7 @@ jobs:
         run: sudo chmod 666 /dev/kvm
 
       - name: Run ${{ matrix.feature }} on Android emulator
+        id: emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           USER_PASSWORD: ${{ secrets.MAESTRO_USER_PASSWORD }}
@@ -155,6 +211,29 @@ jobs:
           disable-animations: true
           script: bash .github/scripts/run_maestro_suite.sh "${{ matrix.feature }}" emulator-5554 ./koin-qa.apk
 
+      - name: Classify ${{ matrix.feature }} result
+        if: always()
+        continue-on-error: true
+        env:
+          FEATURE: ${{ matrix.feature }}
+          RUN_OUTCOME: ${{ steps.emulator.outcome }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/maestro-reason"
+          python3 .github/scripts/classify_maestro_result.py \
+            --feature "$FEATURE" \
+            --run-outcome "$RUN_OUTCOME" > "$RUNNER_TEMP/maestro-reason/$FEATURE.json"
+
+      - name: Upload ${{ matrix.feature }} result reason
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-reason-${{ matrix.feature }}
+          overwrite: true
+          path: ${{ runner.temp }}/maestro-reason/${{ matrix.feature }}.json
+          if-no-files-found: ignore
+          retention-days: 1
+
       - name: Upload Maestro recordings and artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -165,10 +244,58 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  report:
+    name: Report Maestro results
+    needs: [build, test]
+    if: always() && github.repository == 'BCSDLab/KOIN_ANDROID'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - name: Check result API key
+        id: gate
+        env:
+          MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
+        run: |
+          if [[ -n $MAESTRO_API_KEY ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout: .github/scripts
+
+      - name: Download result reasons
+        if: steps.gate.outputs.enabled == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: maestro-reason-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/maestro-reasons
+
+      - name: Report results to maestro.ethansup.net
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
+          REASONS_DIR: ${{ runner.temp }}/maestro-reasons
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SOURCE_SHA: ${{ needs.build.outputs.source_sha || inputs.source_sha }}
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          BUILD_SECONDS: ${{ needs.build.outputs.seconds }}
+          SUITE_STARTED_AT: ${{ needs.build.outputs.finished_at }}
+        run: bash .github/scripts/report_maestro_results.sh
+
   notify:
     name: Notify Maestro results
     needs: [build, test]
-    if: always()
+    if: always() && !inputs.suppress_slack
     runs-on: ubuntu-latest
     steps:
       - name: Send results to Slack
