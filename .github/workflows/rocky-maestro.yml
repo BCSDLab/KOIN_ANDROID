@@ -139,3 +139,4 @@ jobs:
       FIREBASE: ${{ secrets.FIREBASE }}
       FIREBASE_STAGE: ${{ secrets.FIREBASE_STAGE }}
       MAESTRO_USER_PASSWORD: ${{ secrets.MAESTRO_USER_PASSWORD }}
+      KOIN_ROCKY_MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
