@@ -23,12 +23,16 @@ concurrency:
 jobs:
   rocky-apk:
     name: Test uploaded APK on Rocky (23 flows)
+    # PRs build the QA APK on GitHub and run all 23 flows on Rocky's emulators.
     if: >-
-      github.event_name == 'workflow_dispatch' &&
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      !inputs.build_on_rocky
+      github.repository == 'BCSDLab/KOIN_ANDROID' &&
+      ((github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event_name == 'workflow_dispatch' &&
+        github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+        !inputs.build_on_rocky))
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.run_on_rocky && 185 || 45 }}
+    timeout-minutes: ${{ (github.event_name == 'pull_request' || inputs.run_on_rocky) && 90 || 45 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -55,6 +59,7 @@ jobs:
       - name: Package the QA APK and all 23 Maestro flows
         run: bash .github/scripts/package_rocky_apk.sh
       - name: Seal APK for the owned Maestro runner
+        if: github.event_name == 'workflow_dispatch'
         env:
           KOIN_ROCKY_GPG_PUBLIC_KEY: ${{ secrets.KOIN_ROCKY_GPG_PUBLIC_KEY }}
         run: |
@@ -67,6 +72,7 @@ jobs:
               --recipient 'F3F60A7DED1151D2308A6D2EE8458EB68C01CDBA!' \
               --output "$RUNNER_TEMP/koin-maestro.tar.gpg" --encrypt
       - name: Upload encrypted QA bundle
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: koin-maestro-qa-encrypted
@@ -74,8 +80,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Run all 23 Maestro flows on Rocky and wait for the result
-        if: inputs.run_on_rocky
-        timeout-minutes: 135
+        if: github.event_name == 'pull_request' || inputs.run_on_rocky
+        timeout-minutes: 60
         env:
           MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
         run: bash .github/scripts/submit_rocky_apk.sh
@@ -84,11 +90,9 @@ jobs:
     name: Build & test on Rocky (23 flows)
     if: >-
       github.repository == 'BCSDLab/KOIN_ANDROID' &&
-      ((github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository) ||
-       (github.event_name == 'workflow_dispatch' &&
-        github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-        inputs.build_on_rocky))
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      inputs.build_on_rocky
     runs-on: ubuntu-latest
     # Rocky builds and tests; this hosted job only submits and waits.
     timeout-minutes: 180

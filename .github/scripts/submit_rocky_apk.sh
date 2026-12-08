@@ -71,6 +71,10 @@ deadline=$((SECONDS + 6900)) # Allow queue time as well as Rocky's 90-minute exe
 while (( SECONDS < deadline )); do
   reply=$(api GET "/api/jobs/$job")
   status=$(jq -er '.job.status' <<< "$reply")
+  if [[ $status != "${last_status:-}" ]]; then
+    printf 'Rocky job %s: %s (+%ss)\n' "$job" "$status" "$SECONDS"
+    last_status=$status
+  fi
   case "$status" in
     passed|failed|error|cancelled)
       jq -c '.job | {status, summary}' <<< "$reply"
@@ -83,7 +87,7 @@ while (( SECONDS < deadline )); do
       fi
       exit 0
       ;;
-    queued|preparing|booting|running|collecting) sleep 5 ;;
+    queued|preparing|booting|running|collecting) sleep 15 ;;
     *) echo 'Unexpected Rocky job status.' >&2; exit 1 ;;
   esac
 done
