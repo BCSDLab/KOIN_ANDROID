@@ -6,7 +6,6 @@ The output never contains free text from the run: only the feature name and fixe
 import argparse
 import json
 import math
-import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -18,19 +17,23 @@ FEATURES = frozenset(
     "operating_info profile recruitment settings store timetable".split()
 )
 
+LAUNCHER = "com.google.android.apps.nexuslauncher"
+MESSAGING = "com.google.android.apps.messaging"
+SYSTEM_UI = "com.android.systemui"
+KOIN = "in.koreatech.koin.dev"
 # Labels shown in Android's "<app> isn't responding" dialog, mapped to the contract's packages.
 ANR_LABELS = {
-    "pixel launcher": "com.google.android.apps.nexuslauncher",
-    "com.google.android.apps.nexuslauncher": "com.google.android.apps.nexuslauncher",
-    "messages": "com.google.android.apps.messaging",
-    "com.google.android.apps.messaging": "com.google.android.apps.messaging",
-    "system ui": "com.android.systemui",
-    "com.android.systemui": "com.android.systemui",
-    "koin": "in.koreatech.koin.dev",
-    "koin dev": "in.koreatech.koin.dev",
-    "in.koreatech.koin.dev": "in.koreatech.koin.dev",
+    "pixel launcher": LAUNCHER,
+    LAUNCHER: LAUNCHER,
+    "messages": MESSAGING,
+    MESSAGING: MESSAGING,
+    "system ui": SYSTEM_UI,
+    SYSTEM_UI: SYSTEM_UI,
+    "koin": KOIN,
+    "koin dev": KOIN,
+    KOIN: KOIN,
 }
-ANR_TEXT = re.compile(r"(.*?)\s*isn['\u2019]t responding", re.IGNORECASE)
+ANR_SUFFIXES = ("isn't responding", "isn\u2019t responding")
 ASSERTION_TEXT = re.compile(r"Assertion is false|Element not found", re.IGNORECASE)
 RUN_OUTCOMES = frozenset({"success", "failure", "cancelled", "skipped"})
 
@@ -56,11 +59,12 @@ def find_anr(root):
     """Return (found, package) for an Android "isn't responding" dialog in the UI hierarchy."""
     found = False
     for text in hierarchy_strings(root):
-        match = ANR_TEXT.search(text)
-        if not match:
+        lowered = text.lower()
+        ends = [lowered.find(suffix) for suffix in ANR_SUFFIXES if suffix in lowered]
+        if not ends:
             continue
         found = True
-        package = ANR_LABELS.get(" ".join(match.group(1).split()).lower())
+        package = ANR_LABELS.get(" ".join(lowered[:min(ends)].split()))
         if package:
             return True, package
     return found, None
@@ -123,13 +127,11 @@ def main(argv=None):
     parser.add_argument("--run-outcome", default="failure", help="steps.<emulator step>.outcome")
     args = parser.parse_args(argv)
     outcome = args.run_outcome if args.run_outcome in RUN_OUTCOMES else "failure"
-    # Both paths come only from the fixed feature list: run_maestro_suite.sh's output
-    # directory and the runner-temp file the workflow uploads.
-    summary = classify(args.feature, Path("build/maestro", args.feature, "emulator-5554"), outcome)
-    output = Path(os.environ["RUNNER_TEMP"], "maestro-reason", args.feature + ".json")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(summary, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(json.dumps(summary))
+    # Use the constant from the fixed list, never the argument string, to build the path.
+    feature = next(name for name in sorted(FEATURES) if name == args.feature)
+    summary = classify(feature, Path("build/maestro", feature, "emulator-5554"), outcome)
+    # The workflow redirects stdout to the artifact file; this script writes no files.
+    print(json.dumps(summary, separators=(",", ":")))
     return 0
 
 

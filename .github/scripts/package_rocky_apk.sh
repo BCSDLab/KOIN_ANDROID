@@ -11,7 +11,7 @@ flows=(
 )
 
 apk=$(find koin/build/outputs/apk/qa -type f -name '*.apk' -print -quit)
-test -n "$apk"
+[[ -n $apk ]]
 mkdir -- "${RUNNER_TEMP:?}/koin-maestro"
 bundle=$(cd -- "$RUNNER_TEMP/koin-maestro" && pwd)
 work=$(mktemp -d)

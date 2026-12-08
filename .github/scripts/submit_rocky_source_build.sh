@@ -76,6 +76,7 @@ finish() {
       ;;
     error) fail 'Rocky could not complete the build or suite.' ;;
     cancelled) fail 'Rocky job was cancelled.' ;;
+    *) fail 'Rocky returned an unexpected terminal status.' ;;
   esac
 }
 
@@ -96,6 +97,7 @@ while :; do
   case "$status/$stage" in
     running/cancelling) status=cancelled; finish ;;
     passed/*|failed/*|error/*|cancelled/*) finish ;;
+    *) ;; # still queued or running
   esac
   if (( SECONDS - registered_at >= DEADLINE_SECONDS )); then
     api POST "/api/jobs/$job/cancel" --header 'Content-Type: application/json' --data-binary '{}' >/dev/null || true

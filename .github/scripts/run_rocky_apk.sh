@@ -23,7 +23,7 @@ if ! printf '%s\n' "$expected_sha" | cmp -s - "$work/build-sha.txt"; then
 fi
 for file in app.apk flows.zip; do
   tar -xOf "$work/bundle.tar" -- "$file" > "$work/$file"
-  test -s "$work/$file"
+  [[ -s $work/$file ]]
 done
 
 mkdir -p -- "$(dirname -- "$output")"

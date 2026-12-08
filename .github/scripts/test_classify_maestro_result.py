@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
+import contextlib
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import classify_maestro_result as classifier  # noqa: E402
@@ -65,9 +66,6 @@ class ClassifyTest(unittest.TestCase):
         cwd = os.getcwd()
         os.chdir(self.root)
         self.addCleanup(os.chdir, cwd)
-        env = mock.patch.dict(os.environ, {"RUNNER_TEMP": str(self.root / "runner")})
-        env.start()
-        self.addCleanup(env.stop)
 
     def write_run(self, feature, result, hierarchy=None):
         directory = self.root / "build/maestro" / feature / "emulator-5554"
@@ -81,9 +79,10 @@ class ClassifyTest(unittest.TestCase):
             )
 
     def run_cli(self, feature, outcome):
-        classifier.main(["--feature", feature, "--run-outcome", outcome])
-        output = self.root / "runner" / "maestro-reason" / f"{feature}.json"
-        return json.loads(output.read_text(encoding="utf-8"))
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            classifier.main(["--feature", feature, "--run-outcome", outcome])
+        return json.loads(stdout.getvalue())
 
     def test_banner_assertion_under_launcher_anr_is_emulator_anr(self):
         anr_dialog = node(children=[

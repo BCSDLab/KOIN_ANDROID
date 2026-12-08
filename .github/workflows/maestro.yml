@@ -218,9 +218,10 @@ jobs:
           FEATURE: ${{ matrix.feature }}
           RUN_OUTCOME: ${{ steps.emulator.outcome }}
         run: |
+          mkdir -p "$RUNNER_TEMP/maestro-reason"
           python3 .github/scripts/classify_maestro_result.py \
             --feature "$FEATURE" \
-            --run-outcome "$RUN_OUTCOME"
+            --run-outcome "$RUN_OUTCOME" > "$RUNNER_TEMP/maestro-reason/$FEATURE.json"
 
       - name: Upload ${{ matrix.feature }} result reason
         if: always()

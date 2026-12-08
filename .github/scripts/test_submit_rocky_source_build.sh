@@ -92,6 +92,7 @@ run_case() {
       "POST /api/jobs/$JOB_ID/cancel")
         if [[ $cancel == none ]]; then cancel=$time; else cancel=duplicate; fi
         ;;
+      *) ;;
     esac
   done < "$CALLS"
   if [[ $code != "$expected_code" || $submits != 1 || $cancel != "$expected_cancel" ]] \
