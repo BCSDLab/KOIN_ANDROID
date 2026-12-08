@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
       build_on_rocky:
-        description: Try the 23 flows from source on Rocky, with GitHub-hosted Maestro as fallback
+        description: Build the QA APK and run the 23 flows on Rocky
         type: boolean
         default: false
   pull_request:
@@ -90,53 +90,18 @@ jobs:
         github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
         inputs.build_on_rocky))
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      route: ${{ steps.source.outputs.route }}
+    # Rocky builds and tests; this hosted job only submits and waits.
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        id: source_script
-        if: vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED == 'true'
-        continue-on-error: true
         with:
-          # Use the immutable workflow revision, as the hosted Maestro matrix does.
+          # Use the immutable workflow revision for the client.
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
           sparse-checkout: .github/scripts/submit_rocky_source_build.sh
           sparse-checkout-cone-mode: false
-      - name: Request QA build and wait for approval and all 23 Maestro flows
-        id: source
+      - name: Build QA APK and run all 23 Maestro flows on Rocky
         env:
           MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          ROCKY_SOURCE_ENABLED: ${{ vars.KOIN_ROCKY_SOURCE_BUILD_ENABLED }}
-          SOURCE_SCRIPT_OUTCOME: ${{ steps.source_script.outcome }}
-        run: |
-          if [[ $ROCKY_SOURCE_ENABLED != true ]]; then
-            echo '::notice::Rocky source builds are disabled; using GitHub-hosted Maestro.'
-            echo 'route=github' >> "$GITHUB_OUTPUT"
-          elif [[ $SOURCE_SCRIPT_OUTCOME != success ]]; then
-            echo '::warning::Rocky source client checkout failed; using GitHub-hosted Maestro.'
-            echo 'route=github' >> "$GITHUB_OUTPUT"
-          else
-            bash .github/scripts/submit_rocky_source_build.sh
-          fi
-
-  github-maestro-fallback:
-    name: Run GitHub-hosted Maestro fallback (23 flows)
-    needs: rocky-maestro-source
-    if: >-
-      !cancelled() &&
-      needs.rocky-maestro-source.result == 'success' &&
-      needs.rocky-maestro-source.outputs.route == 'github'
-    uses: ./.github/workflows/maestro.yml
-    with:
-      source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
-      suppress_slack: true
-    secrets:
-      PROPERTIES: ${{ secrets.PROPERTIES }}
-      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      FIREBASE: ${{ secrets.FIREBASE }}
-      FIREBASE_STAGE: ${{ secrets.FIREBASE_STAGE }}
-      MAESTRO_USER_PASSWORD: ${{ secrets.MAESTRO_USER_PASSWORD }}
-      KOIN_ROCKY_MAESTRO_API_KEY: ${{ secrets.KOIN_ROCKY_MAESTRO_API_KEY }}
+        run: bash .github/scripts/submit_rocky_source_build.sh
