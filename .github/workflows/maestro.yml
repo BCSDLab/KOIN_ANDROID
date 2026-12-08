@@ -45,9 +45,6 @@ jobs:
     name: Build stage QA APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      # Restore the develop seed job's Gradle state instead of this job's rare own entries.
-      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: seed-cache
     outputs:
       date: ${{ steps.date.outputs.date }}
       source_sha: ${{ steps.source.outputs.sha }}
