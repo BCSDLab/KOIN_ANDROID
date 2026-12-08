@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import classify_maestro_result as classifier  # noqa: E402
@@ -59,21 +61,28 @@ class ClassifyTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.dir = Path(self.tmp.name) / "build/maestro/banner/emulator-5554"
+        self.root = Path(self.tmp.name)
+        cwd = os.getcwd()
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, cwd)
+        env = mock.patch.dict(os.environ, {"RUNNER_TEMP": str(self.root / "runner")})
+        env.start()
+        self.addCleanup(env.stop)
 
-    def write_run(self, result, hierarchy=None):
-        (self.dir / "debug").mkdir(parents=True)
-        (self.dir / "screenrecord.log").write_text("")
+    def write_run(self, feature, result, hierarchy=None):
+        directory = self.root / "build/maestro" / feature / "emulator-5554"
+        (directory / "debug").mkdir(parents=True)
+        (directory / "screenrecord.log").write_text("")
         if result is not None:
-            (self.dir / "result.xml").write_text(result, encoding="utf-8")
+            (directory / "result.xml").write_text(result, encoding="utf-8")
         if hierarchy is not None:
-            (self.dir / "debug" / "commands-(banner).json").write_text(
+            (directory / "debug" / f"commands-({feature}).json").write_text(
                 json.dumps(commands(hierarchy), ensure_ascii=False), encoding="utf-8"
             )
 
     def run_cli(self, feature, outcome):
-        output = Path(self.tmp.name) / "reason" / f"{feature}.json"
-        classifier.main(["--feature", feature, "--dir", str(self.dir), "--run-outcome", outcome, "--output", str(output)])
+        classifier.main(["--feature", feature, "--run-outcome", outcome])
+        output = self.root / "runner" / "maestro-reason" / f"{feature}.json"
         return json.loads(output.read_text(encoding="utf-8"))
 
     def test_banner_assertion_under_launcher_anr_is_emulator_anr(self):
@@ -82,7 +91,7 @@ class ClassifyTest(unittest.TestCase):
             node("Close app", resource_id="android:id/aerr_close"),
             node("Wait", resource_id="android:id/aerr_wait"),
         ])
-        self.write_run(FAILED_RESULT, node(children=[node(children=[anr_dialog])]))
+        self.write_run("banner", FAILED_RESULT, node(children=[node(children=[anr_dialog])]))
         self.assertEqual(self.run_cli("banner", "failure"), {
             "name": "banner",
             "status": "failed",
@@ -92,18 +101,18 @@ class ClassifyTest(unittest.TestCase):
         })
 
     def test_passed_flow(self):
-        self.write_run(PASSED_RESULT)
+        self.write_run("home", PASSED_RESULT)
         self.assertEqual(self.run_cli("home", "success"), {
             "name": "home", "status": "passed", "reason": "passed", "anr_package": None, "seconds": 38,
         })
 
     def test_plain_assertion_failure(self):
-        self.write_run(FAILED_RESULT, node(children=[node("KOIN"), node("배너")]))
+        self.write_run("banner", FAILED_RESULT, node(children=[node("KOIN"), node("배너")]))
         summary = self.run_cli("banner", "failure")
         self.assertEqual((summary["status"], summary["reason"], summary["anr_package"]), ("failed", "assertion", None))
 
     def test_missing_result_after_boot_is_infra(self):
-        self.write_run(None)
+        self.write_run("banner", None)
         summary = self.run_cli("banner", "failure")
         self.assertEqual((summary["status"], summary["reason"], summary["seconds"]), ("failed", "infra", None))
 

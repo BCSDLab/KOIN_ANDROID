@@ -6,6 +6,7 @@ The output never contains free text from the run: only the feature name and fixe
 import argparse
 import json
 import math
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -119,13 +120,13 @@ def classify(feature, directory, run_outcome):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--feature", required=True, choices=sorted(FEATURES))
-    parser.add_argument("--dir", required=True, help="build/maestro/<feature>/<serial>")
     parser.add_argument("--run-outcome", default="failure", help="steps.<emulator step>.outcome")
-    parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     outcome = args.run_outcome if args.run_outcome in RUN_OUTCOMES else "failure"
-    summary = classify(args.feature, args.dir, outcome)
-    output = Path(args.output)
+    # Both paths come only from the fixed feature list: run_maestro_suite.sh's output
+    # directory and the runner-temp file the workflow uploads.
+    summary = classify(args.feature, Path("build/maestro", args.feature, "emulator-5554"), outcome)
+    output = Path(os.environ["RUNNER_TEMP"], "maestro-reason", args.feature + ".json")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(summary, separators=(",", ":")) + "\n", encoding="utf-8")
     print(json.dumps(summary))

@@ -220,9 +220,7 @@ jobs:
         run: |
           python3 .github/scripts/classify_maestro_result.py \
             --feature "$FEATURE" \
-            --dir "build/maestro/$FEATURE/emulator-5554" \
-            --run-outcome "$RUN_OUTCOME" \
-            --output "$RUNNER_TEMP/maestro-reason/$FEATURE.json"
+            --run-outcome "$RUN_OUTCOME"
 
       - name: Upload ${{ matrix.feature }} result reason
         if: always()
