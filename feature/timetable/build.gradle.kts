@@ -27,8 +27,12 @@ dependencies {
     implementation(libs.timber)
 
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
     testImplementation(libs.turbine)
     debugImplementation(libs.bundles.compose.debug.test)
     androidTestImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.mockkAndroid) {
+        exclude(group = "org.junit.jupiter")
+    }
 }

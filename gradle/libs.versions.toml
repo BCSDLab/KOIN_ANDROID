@@ -24,6 +24,7 @@ androidxTestJunit = "1.3.0"
 androidxTestRunner = "1.7.0"
 androidxViewpager2 = "1.1.0"
 androidxWork = "2.12.0"
+mockk = "1.14.6"
 balloon = "1.5.0"
 balloonCompose = "1.6.4"
 coil = "2.7.0"
@@ -164,6 +165,8 @@ jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "j
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
 jsr250-api = { module = "javax.annotation:jsr250-api", version.ref = "jsr250Api" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+mockkAndroid = { module = "io.mockk:mockk-android", version.ref = "mockk" }
 kakao-share = { module = "com.kakao.sdk:v2-share", version.ref = "kakaoShare" }
 kotlin-gradle = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }

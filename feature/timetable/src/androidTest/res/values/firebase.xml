@@ -1,0 +1,4 @@
+<resources>
+    <!-- Semester selection logs an event. Initialize the test APK without a live Firebase project. -->
+    <string name="google_app_id" translatable="false">1:000000000000:android:0000000000000000</string>
+</resources>
