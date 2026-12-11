@@ -118,6 +118,44 @@ class SemesterViewModelTest {
     }
 
     @Test
+    fun `두_학기를_추가하면_서로_다른_첫_시간표가_기존_학기와_함께_남는다`() = runTest(main.dispatcher) {
+        val vm = open()
+        val fall = SemesterModel(2024, SemesterType.Fall)
+        coEvery { addSemester("20242") } returns Result.success(TimetableFrame(211, "Fall studio", true))
+        coEvery { addSemester("2024-겨울") } returns Result.success(TimetableFrame(307, "Winter studio", true))
+        applySelection(vm, listOf(spring, summer, fall, winter))
+        val ids = vm.screenState.value.userTimetableFrames.mapValues { (_, frames) -> frames.map { it.id }.toSet() }
+        assertEquals(mapOf(spring to setOf(17, 29), summer to setOf(82), fall to setOf(211), winter to setOf(307)), ids)
+    }
+
+    @Test
+    fun `두_학기의_삭제를_확인하면_계속_선택한_학기만_남는다`() = runTest(main.dispatcher) {
+        val stored = (groups + ("2024-겨울" to listOf(added))).toMutableMap()
+        val vm = open(stored.toMap())
+        recordSemesterDeletes(stored)
+        applySelection(vm, listOf(spring))
+        assertEquals(mapOf(spring to setOf(17, 29)), vm.screenState.value.userTimetableFrames.mapValues { (_, frames) -> frames.map { it.id }.toSet() })
+        assertEquals(mapOf("20241" to groups.getValue("20241")), stored)
+    }
+
+    @Test
+    fun `마지막_학기까지_삭제하면_남아_있는_학기별_시간표가_없다`() = runTest(main.dispatcher) {
+        val stored = groups.toMutableMap()
+        val vm = open(stored.toMap())
+        recordSemesterDeletes(stored)
+        applySelection(vm, emptyList())
+        assertEquals(emptyMap<SemesterModel, List<TimetableFrame>>(), vm.screenState.value.userTimetableFrames)
+        assertEquals(emptyMap<String, List<TimetableFrame>>(), stored)
+    }
+
+    private fun recordSemesterDeletes(stored: MutableMap<String, List<TimetableFrame>>) {
+        coEvery { deleteSemester(any()) } answers {
+            stored.remove(firstArg<String>())
+            Result.success(Unit)
+        }
+    }
+
+    @Test
     fun `학기_선택을_바꾸기만_하면_등록하거나_삭제하지_않는다`() = runTest(main.dispatcher) {
         val vm = open()
         vm.updateSelectedSemesters(listOf(summer, winter))

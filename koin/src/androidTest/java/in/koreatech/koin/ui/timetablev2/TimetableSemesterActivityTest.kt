@@ -227,6 +227,23 @@ class TimetableSemesterActivityTest {
         }
     }
 
+    @Test
+    fun `수업이_있는_학기와_빈_학기의_삭제를_한_번_확인하면_두_학기만_사라진다`() {
+        withMixedRemoval { vm, initial ->
+            dialogButton("삭제하기").performClick()
+            compose.waitUntil { deletedTerms.size >= 2 }
+            dialogButton("삭제하기").assertDoesNotExist()
+            compose.runOnIdle {
+                assertEquals(listOf("20241", "20242"), deletedTerms.sorted())
+                assertEquals(emptyList<String>(), created)
+                val kept = initial.filterValues { rows -> rows.any { it.id == 93 } }
+                assertEquals(kept, vm.screenState.value.userTimetableFrames)
+            }
+            for (name in listOf("Studio", "Optics", "Garden")) compose.onNodeWithText(name).assertDoesNotExist()
+            compose.onNodeWithText("History").assertIsDisplayed()
+        }
+    }
+
     private fun withMixedRemoval(decide: (SemesterViewModel, Map<SemesterModel, List<TimetableFrame>>) -> Unit) {
         groups["20242"] = listOf(TimetableFrame(82, "Garden", true))
         groups["20232"] = listOf(TimetableFrame(93, "History", true))
@@ -245,6 +262,22 @@ class TimetableSemesterActivityTest {
                 assertEquals(initial, vm.screenState.value.userTimetableFrames)
             }
             decide(vm, initial)
+        }
+    }
+
+    @Test
+    fun `어느_시간표에도_등록_수업이_없는_학기는_삭제_경고_없이_적용된다`() {
+        populatedIds = emptySet()
+        withSemester { vm ->
+            compose.onNodeWithText("Studio").assertIsDisplayed()
+            toggleSpring()
+            dialogButton("적용하기").performClick()
+            dialogButton("삭제하기").assertDoesNotExist()
+            instruction().assertIsDisplayed()
+            compose.runOnIdle {
+                assertEquals(listOf("20241"), deletedTerms)
+                assertEquals(emptyMap<SemesterModel, List<TimetableFrame>>(), vm.screenState.value.userTimetableFrames)
+            }
         }
     }
 

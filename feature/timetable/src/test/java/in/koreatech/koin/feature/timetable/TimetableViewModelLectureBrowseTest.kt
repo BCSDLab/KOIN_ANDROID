@@ -73,6 +73,16 @@ class TimetableViewModelLectureBrowseTest : LectureScheduleFixture() {
     }
 
     @Test
+    fun `마지막_학기를_삭제하고_돌아오면_이전_등록_목록과_격자가_비워진다`() = runTest(main.dispatcher) {
+        val vm = open()
+        assertEquals(listOf(501), vm.state.value.timetableEvents.map { it.id })
+        vm.getRefreshData(-1, "", "")
+        settle()
+        assertEquals(emptyList<Int>(), vm.state.value.timetableLectures.timetable.map { it.id })
+        assertEquals(emptyList<Int>(), vm.state.value.timetableEvents.map { it.id })
+    }
+
+    @Test
     fun `같은_시간표_식별자로_돌아와도_바깥에서_바꾼_제목과_기존_블록이_보인다`() = runTest(main.dispatcher) {
         val vm = open()
         vm.getRefreshData(67, "20242", "Atelier")
@@ -201,6 +211,17 @@ class TimetableViewModelLectureBrowseTest : LectureScheduleFixture() {
         val vm = previewSections()
         val intervals = vm.state.value.etcClickedTimetableEvents.map { Triple(it.dayOfWeek, it.start, it.end) }
         assertEquals(listOf(Triple(DayOfWeek.THURSDAY, LocalTime.of(12, 0), LocalTime.of(13, 0))), intervals)
+    }
+
+    @Test
+    fun `장소만_다르고_시간이_같은_동명_분반은_다른_시간_미리보기에_넣지_않는다`() = runTest(main.dispatcher) {
+        val selected = pottery.copy(classTime = listOf(102, 103), place = "Kiln")
+        val simultaneous = selected.copy(id = 86, place = "Courtyard")
+        val alternative = selected.copy(id = 91, classTime = listOf(204, 205), place = "Gallery")
+        val vm = open(initial = schedule(), catalog = listOf(selected, simultaneous, alternative, ecology.copy(classTime = listOf(306, 307))))
+        select(vm, selected)
+        assertEquals(listOf("59 TUESDAY 10:00–11:00"), previewKeys(vm.state.value.clickedTimetableEvents))
+        assertEquals(listOf("91 WEDNESDAY 11:00–12:00"), previewKeys(vm.state.value.etcClickedTimetableEvents))
     }
 
     @Test
