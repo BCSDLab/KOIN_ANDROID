@@ -44,7 +44,8 @@ internal class AndroidFeatureConventionPlugin : Plugin<Project> {
                 configureKtlint(this)
             }
 
-            extensions.configure<KoverProjectExtension> {
+            val deviceCoverageProjects = rootProject.extensions.extraProperties["deviceCoverageProjects"] as Set<*>
+            if (path !in deviceCoverageProjects) extensions.configure<KoverProjectExtension> {
                 reports {
                     filters {
                         includes {

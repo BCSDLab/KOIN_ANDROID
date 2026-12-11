@@ -1,3 +1,7 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.LibraryExtension
+import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
+
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
@@ -44,6 +48,81 @@ plugins {
     alias(libs.plugins.sonarqube)
 }
 
+val deviceCoverageProjects = subprojects.filter {
+    it.parent?.path == ":feature" && it.file("src/androidTest").isDirectory
+}.map { it.path }.toSet()
+extra["deviceCoverageProjects"] = deviceCoverageProjects
+val selectedDeviceCoverageModule = providers.gradleProperty("deviceCoverageModule").orNull
+val activeDeviceCoverageProjects = when {
+    selectedDeviceCoverageModule != null -> {
+        require(selectedDeviceCoverageModule in deviceCoverageProjects) {
+            "No Android device test source set: $selectedDeviceCoverageModule"
+        }
+        setOf(selectedDeviceCoverageModule)
+    }
+    providers.gradleProperty("deviceCoverage").isPresent -> deviceCoverageProjects
+    else -> emptySet()
+}
+val koverJvmCoverage = tasks.register("koverJvmCoverage")
+subprojects.filterNot { it.path in deviceCoverageProjects }.forEach { module ->
+    module.pluginManager.withPlugin("org.jetbrains.kotlinx.kover") {
+        koverJvmCoverage.configure { dependsOn("${module.path}:koverXmlReport") }
+    }
+}
+
+val host = project(":koin")
+val hostDeviceTest = "${host.path}:connectedDebugAndroidTest"
+tasks.register("koverDeviceCoverage") {
+    check(activeDeviceCoverageProjects.isNotEmpty()) { "Enable device coverage with -PdeviceCoverage" }
+    dependsOn(hostDeviceTest)
+    for (module in activeDeviceCoverageProjects) {
+        dependsOn("$module:testDebugUnitTest", "$module:connectedDebugAndroidTest", "$module:koverXmlReportDebug")
+    }
+}
+if (activeDeviceCoverageProjects.isNotEmpty()) {
+    host.pluginManager.withPlugin("com.android.application") {
+        host.extensions.configure<ApplicationExtension> {
+            buildTypes.named("debug") { enableAndroidTestCoverage = true }
+        }
+    }
+}
+
+for (deviceCoverageModule in activeDeviceCoverageProjects) {
+    val feature = project(deviceCoverageModule)
+    feature.pluginManager.withPlugin("com.android.library") {
+        feature.extensions.configure<LibraryExtension> {
+            buildTypes.named("debug") {
+                enableUnitTestCoverage = true
+                enableAndroidTestCoverage = true
+            }
+        }
+    }
+    feature.pluginManager.withPlugin("org.jetbrains.kotlinx.kover") {
+        val jvm = feature.layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
+        val device = listOf(feature, host).map { producer ->
+            producer.files(producer.layout.buildDirectory.dir("outputs/code_coverage/debugAndroidTest/connected"))
+                .asFileTree.matching { include("**/*.ec") }
+        }
+        feature.extensions.configure<KoverProjectExtension> {
+            useJacoco()
+            currentProject {
+                instrumentation { disabledForTestTasks.add("testDebugUnitTest") }
+            }
+            reports.variant("debug") {
+                additionalBinaryReports.addAll(feature.provider { listOf(jvm.get().asFile).filter { it.length() > 0 } + device.flatMap { it.files } })
+            }
+        }
+        feature.tasks.matching { it.name == "koverXmlReportDebug" }.configureEach {
+            mustRunAfter("$deviceCoverageModule:testDebugUnitTest", "$deviceCoverageModule:connectedDebugAndroidTest", hostDeviceTest)
+            doFirst {
+                check(device.all { tree -> tree.any { it.length() > 0 } }) {
+                    "Missing device coverage data for $deviceCoverageModule"
+                }
+            }
+        }
+    }
+}
+
 val reportsDir = subprojects.map { subproject ->
     subproject.projectDir.absolutePath
 }.filter {
@@ -64,8 +143,9 @@ val detektReports = reportsDir.joinToString(",") { subproject ->
     "${subproject}/detekt/detekt.xml"
 }
 
-val koverReports = reportsDir.joinToString(",") { subproject ->
-    "${subproject}/kover/report.xml"
+val koverReports = subprojects.filter { it.path != ":domain" && it.path != ":feature" }.joinToString(",") { module ->
+    val report = if (module.path in deviceCoverageProjects) "reportDebug.xml" else "report.xml"
+    "${module.projectDir}/build/reports/kover/$report"
 }
 
 val sonarCoverageExclusions = listOf(
