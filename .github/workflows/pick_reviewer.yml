@@ -5,7 +5,7 @@ on:
 
 jobs:
   pick-reviewer:
-    if: github.event.label.name == 'claude:complete'
+    if: github.event.label.name == 'ci:passed'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
