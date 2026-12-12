@@ -201,7 +201,7 @@ class SemesterViewModel @Inject constructor(
                 semester = target.toSemester()
             ).onSuccess { addedFrame ->
                 updateUserTimetableFrames(
-                    screenState.value.userTimetableFrames.mapValues {
+                    _screenState.value.userTimetableFrames.mapValues {
                         if (it.key == target) {
                             it.value + addedFrame
                         } else {
@@ -230,12 +230,12 @@ class SemesterViewModel @Inject constructor(
     fun updateUserSemesters() {
         viewModelScope.launch {
             val selectedSemesters = dialogUiState.value.selectedSemesters
-            val userSemesters = screenState.value.userSemesters
+            val userSemesters = _screenState.value.userSemesters
 
             userSemesters.filter { !selectedSemesters.contains(it) }.forEach { semester ->
                 deleteSemesterUseCase(semester.toSemester()).onSuccess {
                     updateUserTimetableFrames(
-                        screenState.value.userTimetableFrames - semester
+                        _screenState.value.userTimetableFrames - semester
                     )
                 }
             }
@@ -243,7 +243,7 @@ class SemesterViewModel @Inject constructor(
             selectedSemesters.filter { !userSemesters.contains(it) }.forEach { semester ->
                 addSemesterUseCase(semester.toSemester()).onSuccess { addedFrame ->
                     updateUserTimetableFrames(
-                        (screenState.value.userTimetableFrames + (semester to listOf(addedFrame))).toSortedMap()
+                        (_screenState.value.userTimetableFrames + (semester to listOf(addedFrame))).toSortedMap()
                     )
                 }.onFailure {
                     it.message?.let { errorMessage ->
@@ -253,7 +253,7 @@ class SemesterViewModel @Inject constructor(
             }
 
             // 시간표에서 진입한 학기가 삭제된 경우
-            if (_currentTimetableSemester.value.isEmpty() || !screenState.value.userSemesters.contains(_currentTimetableSemester.value.toSemesterModel())) {
+            if (_currentTimetableSemester.value.isEmpty() || !_screenState.value.userTimetableFrames.containsKey(_currentTimetableSemester.value.toSemesterModel())) {
                 // 가장 최근 학기의 기본 시간표로 설정
                 updateCurrentTimetableDataToLatest()
             }
@@ -396,14 +396,14 @@ class SemesterViewModel @Inject constructor(
      * 가장 최근 학기의 기본 시간표로 전부 갱신
      */
     private fun updateCurrentTimetableDataToLatest() {
-        // 학기가 비어있는 경우 기본 값 전달
-        if (screenState.value.userSemesters.isEmpty() || screenState.value.userTimetableFrames.isEmpty()) {
+        val frames = _screenState.value.userTimetableFrames
+        if (frames.isEmpty()) {
             updateCurrentTimetableDataToEmpty()
             return
         }
 
         // 학기와 시간표가 비어있지 않은 경우
-        screenState.value.userTimetableFrames.entries.first().let { entry ->
+        frames.entries.first().let { entry ->
             _currentTimetableSemester.value = entry.key.toSemester()
             entry.value.find { it.isMain }.let {
                 Timber.d("메인이 없는 시간표가 존재함!!")
