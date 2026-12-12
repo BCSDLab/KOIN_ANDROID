@@ -377,7 +377,7 @@ class TimetableViewModel @Inject constructor(
         editContents =
             editContents.map { event ->
                 if (event.id == id) {
-                    event.copy(place = text)
+                    event.copy(place = text, isPlaceError = event.isPlaceError && text.isBlank())
                 } else {
                     event
                 }
@@ -583,6 +583,15 @@ class TimetableViewModel @Inject constructor(
     fun updateCustomContent() {
         customContentState.value.schedule.ifEmpty {
             _customContentState.value = _customContentState.value.copy(isScheduleError = true)
+            return
+        }
+
+        if (customContentState.value.data.any { it.place.isBlank() }) {
+            val draft = _customContentState.value
+            _customContentState.value = draft.copy(
+                data = draft.data.map { it.copy(isPlaceError = it.place.isBlank()) }.toImmutableList()
+            )
+            _sideEffect.value = TimetableSideEffect.Message(TimetableMessage.PLACE_REQUIRED)
             return
         }
 

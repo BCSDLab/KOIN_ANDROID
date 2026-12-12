@@ -13,7 +13,8 @@ data class CustomExtraContentState(
     val startTime: LocalTime = LocalTime.of(9, 0),
     val endTime: LocalTime = LocalTime.of(10, 0),
     val place: String = "",
-    val isError: Boolean = false
+    val isError: Boolean = false,
+    val isPlaceError: Boolean = false
 ) {
     fun toTimetableEvent() =
         TimetableEvent(

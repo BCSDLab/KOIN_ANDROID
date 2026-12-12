@@ -87,6 +87,7 @@ fun BottomSheetCustomExtraContent(
             Spacer(modifier = Modifier.height(8.dp))
             TimetableInputField(
                 text = customContent.place,
+                isError = customContent.isPlaceError,
                 title = stringResource(id = R.string.timetable_input_field_title_place),
                 maxLength = 30,
                 onValueChange = {
