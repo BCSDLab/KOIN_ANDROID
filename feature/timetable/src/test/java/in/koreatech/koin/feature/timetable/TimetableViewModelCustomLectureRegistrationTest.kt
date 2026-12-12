@@ -426,7 +426,6 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
 
     private fun assertMissingPlaceBlocked(vm: TimetableViewModel) {
         val before = vm.state.value
-        coEvery { repository.postTimetableCustomLectures(any(), any()) } returns Result.success(schedule(registeredBotany))
         vm.updateCustomContent()
         settle()
         coVerify(exactly = 0) { repository.postTimetableCustomLectures(any(), any()) }
