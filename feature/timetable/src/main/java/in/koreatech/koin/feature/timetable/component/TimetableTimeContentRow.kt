@@ -35,7 +35,7 @@ fun TimetableTimeContentRow(
         verticalAlignment = Alignment.Top
     ) {
         Row(
-            modifier = Modifier.padding(top = 5.5.dp),
+            modifier = Modifier.padding(top = timetableTimeInputPadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
