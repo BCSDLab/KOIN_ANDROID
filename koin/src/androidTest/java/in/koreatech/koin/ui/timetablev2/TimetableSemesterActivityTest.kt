@@ -40,6 +40,7 @@ import `in`.koreatech.koin.domain.usecase.timetable.DeleteTimetableFrameUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetAllFramesUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetSemestersUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetTimetableFramesUseCase
+import `in`.koreatech.koin.domain.usecase.timetable.GetTimetableLecturesUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetUserSemestersUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.RollbackFrameUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.UpdateTimetableFrameUseCase
@@ -552,7 +553,7 @@ class TimetableSemesterActivityTest {
                 return Result.success(Unit)
             }
         }
-        return SemesterViewModel(GetUserSemestersUseCase(repo), GetSemestersUseCase(repo), GetTimetableFramesUseCase(repo), DeleteSemesterUseCase(repo), AddSemesterUseCase(repo), AddTimetableFrameUseCase(repo), UpdateTimetableFrameUseCase(repo), DeleteTimetableFrameUseCase(repo), RollbackFrameUseCase(repo), GetAllFramesUseCase(repo), GetUserStatusUseCase(users))
+        return SemesterViewModel(GetUserSemestersUseCase(repo), GetSemestersUseCase(repo), GetTimetableFramesUseCase(repo), DeleteSemesterUseCase(repo), AddSemesterUseCase(repo), AddTimetableFrameUseCase(repo), UpdateTimetableFrameUseCase(repo), DeleteTimetableFrameUseCase(repo), RollbackFrameUseCase(repo), GetAllFramesUseCase(repo), GetUserStatusUseCase(users), GetTimetableLecturesUseCase(repo))
     }
 
     private fun contents(frameId: Int): TimetableLectures {

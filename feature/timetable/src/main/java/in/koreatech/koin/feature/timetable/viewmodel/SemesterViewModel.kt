@@ -12,6 +12,7 @@ import `in`.koreatech.koin.domain.usecase.timetable.DeleteTimetableFrameUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetAllFramesUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetSemestersUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetTimetableFramesUseCase
+import `in`.koreatech.koin.domain.usecase.timetable.GetTimetableLecturesUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetUserSemestersUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.RollbackFrameUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.UpdateTimetableFrameUseCase
@@ -71,7 +72,8 @@ class SemesterViewModel @Inject constructor(
     private val deleteTimetableFrameUseCase: DeleteTimetableFrameUseCase,
     private val rollbackFrameUseCase: RollbackFrameUseCase,
     private val getAllFramesUseCase: GetAllFramesUseCase,
-    private val getUserStatusUseCase: GetUserStatusUseCase
+    private val getUserStatusUseCase: GetUserStatusUseCase,
+    private val getTimetableLecturesUseCase: GetTimetableLecturesUseCase
 ) : BaseViewModel() {
     private val _dialogUiState: MutableStateFlow<SemesterDialogUiState> = MutableStateFlow(SemesterDialogUiState())
     val dialogUiState: StateFlow<SemesterDialogUiState> = _dialogUiState.asStateFlow()
@@ -226,6 +228,13 @@ class SemesterViewModel @Inject constructor(
                 editedTimetableFrame = targetFrame
             )
     }
+
+    suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean =
+        _screenState.value.userTimetableFrames.any { (semester, frames) ->
+            semester !in selectedSemesters && frames.any { frame ->
+                getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isEmpty() != true
+            }
+        }
 
     fun updateUserSemesters() {
         viewModelScope.launch {
