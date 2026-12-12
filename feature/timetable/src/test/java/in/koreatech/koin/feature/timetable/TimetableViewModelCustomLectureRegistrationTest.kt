@@ -378,6 +378,11 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     }
 
     @Test
+    fun `유일한_행에_장소가_없으면_등록을_요청하지_않는다`() = runTest(main.dispatcher) {
+        assertMissingPlaceBlocked(singleRowWithoutPlace())
+    }
+
+    @Test
     fun `유일한_행의_빈_장소를_채우고_제출하면_해당_시간과_장소를_등록한다`() = runTest(main.dispatcher) {
         val vm = singleRowWithoutPlace()
         coEvery { repository.postTimetableCustomLectures(67, any()) } returns Result.success(schedule(registeredBotany))
@@ -393,6 +398,11 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
                 }
             )
         }
+    }
+
+    @Test
+    fun `추가한_행의_장소가_없으면_첫_행만_저장하지_않는다`() = runTest(main.dispatcher) {
+        assertMissingPlaceBlocked(secondRowWithoutPlace())
     }
 
     @Test
@@ -412,6 +422,16 @@ class TimetableViewModelCustomLectureRegistrationTest : LectureScheduleFixture()
     private fun TestScope.secondRowWithoutPlace(): TimetableViewModel = openDraft().also { vm ->
         vm.updateExtraPlaceByIdTextChange(row(vm, 1).id, "")
         settle()
+    }
+
+    private fun assertMissingPlaceBlocked(vm: TimetableViewModel) {
+        val before = vm.state.value
+        vm.updateCustomContent()
+        settle()
+        coVerify(exactly = 0) { repository.postTimetableCustomLectures(any(), any()) }
+        assertEquals(listOf(registeredBotany), before.timetableLectures.timetable)
+        assertEquals(before.timetableLectures, vm.state.value.timetableLectures)
+        assertEquals(before.timetableEvents, vm.state.value.timetableEvents)
     }
 
     @Test
