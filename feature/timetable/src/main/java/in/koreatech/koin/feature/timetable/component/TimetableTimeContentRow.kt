@@ -55,11 +55,11 @@ fun TimetableTimeContentRow(
                 customContent = customContent,
                 onDayOfWeekChange = onDayOfWeekChange
             )
+            TimeEditBox(content = customContent, localTime = customContent.startTime, onClick = onClickStartTime)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(11.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TimeEditBox(content = customContent, localTime = customContent.startTime, onClick = onClickStartTime)
                 Text(
                     text = stringResource(id = R.string.timetable_input_field_wave_character),
                     style = RebrandKoinTheme.typography.medium18,
