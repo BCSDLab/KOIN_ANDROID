@@ -143,6 +143,8 @@ class SemesterViewModel @Inject constructor(
 
     private val _screenState: MutableStateFlow<ScreenState> = MutableStateFlow(ScreenState())
 
+    // 화면 재생성 후 초기 조회가 진행 중인 학기 편집·삭제 상태를 덮어쓰지 않도록 한다.
+    // ViewModel 수명 동안 상태를 유지하며, 백그라운드 복귀 시 초기 조회는 반복하지 않는다.
     val screenState: StateFlow<ScreenState> =
         flow {
             val initialState = initialScreenState.first()
