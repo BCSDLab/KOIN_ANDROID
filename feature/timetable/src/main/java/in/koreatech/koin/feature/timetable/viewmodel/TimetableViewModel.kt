@@ -428,12 +428,11 @@ class TimetableViewModel @Inject constructor(
             val adaptRange = state.value.timetableLectures.formatTimeRange()
             val eventRange = events.formatTimeRange()
 
-            val etcClickedTimetableEvents = events.toMutableList()
-            events.forEach { etcTimetableEvent ->
-                timetableEvents.forEach { timetableEvent ->
-                    if (etcTimetableEvent == timetableEvent) {
-                        etcClickedTimetableEvents.remove(etcTimetableEvent)
-                    }
+            val etcClickedTimetableEvents = events.filterNot { candidate ->
+                timetableEvents.any { selected ->
+                    candidate.dayOfWeek == selected.dayOfWeek &&
+                        candidate.start == selected.start &&
+                        candidate.end == selected.end
                 }
             }
 
