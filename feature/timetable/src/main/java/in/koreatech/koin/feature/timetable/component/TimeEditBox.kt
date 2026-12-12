@@ -22,6 +22,8 @@ import `in`.koreatech.koin.feature.timetable.state.CustomExtraContentState
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
+internal val timetableTimeInputPadding = 5.5.dp
+
 private val hourFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
@@ -40,7 +42,7 @@ fun TimeEditBox(
                 color = if (content.isError)RebrandKoinTheme.colors.primary600 else RebrandKoinTheme.colors.neutral300,
                 shape = RoundedCornerShape(16.dp)
             )
-            .padding((5.5).dp),
+            .padding(timetableTimeInputPadding),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
