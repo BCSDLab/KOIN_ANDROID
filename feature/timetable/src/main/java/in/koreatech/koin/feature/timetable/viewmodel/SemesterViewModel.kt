@@ -232,7 +232,7 @@ class SemesterViewModel @Inject constructor(
     suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean =
         _screenState.value.userTimetableFrames.any { (semester, frames) ->
             semester !in selectedSemesters && frames.any { frame ->
-                getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isEmpty() != true
+                getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isNotEmpty() ?: true
             }
         }
 
