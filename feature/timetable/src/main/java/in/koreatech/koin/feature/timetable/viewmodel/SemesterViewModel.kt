@@ -21,6 +21,9 @@ import `in`.koreatech.koin.feature.timetable.model.SemesterModel
 import `in`.koreatech.koin.feature.timetable.state.SemesterSideEffect
 import `in`.koreatech.koin.feature.timetable.utils.toSemesterModel
 import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -230,10 +233,18 @@ class SemesterViewModel @Inject constructor(
     }
 
     suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean =
-        _screenState.value.userTimetableFrames.any { (semester, frames) ->
-            semester !in selectedSemesters && frames.any { frame ->
-                getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isNotEmpty() ?: true
-            }
+        coroutineScope {
+            _screenState.value.userTimetableFrames.flatMap { (semester, frames) ->
+                if (semester in selectedSemesters) {
+                    emptyList()
+                } else {
+                    frames.map { frame ->
+                        async {
+                            getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isNotEmpty() ?: true
+                        }
+                    }
+                }
+            }.awaitAll().any { it }
         }
 
     fun updateUserSemesters() {
