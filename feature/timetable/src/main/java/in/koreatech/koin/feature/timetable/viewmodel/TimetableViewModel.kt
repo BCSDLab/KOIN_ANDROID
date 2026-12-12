@@ -176,7 +176,7 @@ class TimetableViewModel @Inject constructor(
         frameName: String
     ) {
         viewModelScope.launch {
-            if (semester.isEmpty()) {
+            semester.ifEmpty {
                 _lectures.value = emptyList()
                 _state.value = TimetableState(
                     frameId = frameId,
