@@ -176,13 +176,17 @@ class TimetableViewModel @Inject constructor(
         frameName: String
     ) {
         viewModelScope.launch {
-            updateLoading(true)
-
-            // 학기를 추가하지 않은 경우 데이터 로드 x
-            semester.ifEmpty {
-                updateLoading(false)
+            if (semester.isEmpty()) {
+                _lectures.value = emptyList()
+                _state.value = TimetableState(
+                    frameId = frameId,
+                    isAnonymous = _state.value.isAnonymous,
+                    bottomSheetCollapse = true
+                )
                 return@launch
             }
+
+            updateLoading(true)
 
             when (state.value.isAnonymous) {
                 true -> {
