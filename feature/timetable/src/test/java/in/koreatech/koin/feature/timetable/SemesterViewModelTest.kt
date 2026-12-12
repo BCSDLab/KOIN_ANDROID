@@ -130,29 +130,22 @@ class SemesterViewModelTest {
 
     @Test
     fun `두_학기의_삭제를_확인하면_계속_선택한_학기만_남는다`() = runTest(main.dispatcher) {
-        val stored = (groups + ("2024-겨울" to listOf(added))).toMutableMap()
-        val vm = open(stored.toMap())
-        recordSemesterDeletes(stored)
+        val vm = open(groups + ("2024-겨울" to listOf(added)))
         applySelection(vm, listOf(spring))
+        coVerify(exactly = 1) { deleteSemester("2024-여름") }
+        coVerify(exactly = 1) { deleteSemester("2024-겨울") }
+        coVerify(exactly = 2) { deleteSemester(any()) }
         assertEquals(mapOf(spring to setOf(17, 29)), vm.screenState.value.userTimetableFrames.mapValues { (_, frames) -> frames.map { it.id }.toSet() })
-        assertEquals(mapOf("20241" to groups.getValue("20241")), stored)
     }
 
     @Test
     fun `마지막_학기까지_삭제하면_남아_있는_학기별_시간표가_없다`() = runTest(main.dispatcher) {
-        val stored = groups.toMutableMap()
-        val vm = open(stored.toMap())
-        recordSemesterDeletes(stored)
+        val vm = open()
         applySelection(vm, emptyList())
+        coVerify(exactly = 1) { deleteSemester("20241") }
+        coVerify(exactly = 1) { deleteSemester("2024-여름") }
+        coVerify(exactly = 2) { deleteSemester(any()) }
         assertEquals(emptyMap<SemesterModel, List<TimetableFrame>>(), vm.screenState.value.userTimetableFrames)
-        assertEquals(emptyMap<String, List<TimetableFrame>>(), stored)
-    }
-
-    private fun recordSemesterDeletes(stored: MutableMap<String, List<TimetableFrame>>) {
-        coEvery { deleteSemester(any()) } answers {
-            stored.remove(firstArg<String>())
-            Result.success(Unit)
-        }
     }
 
     @Test
