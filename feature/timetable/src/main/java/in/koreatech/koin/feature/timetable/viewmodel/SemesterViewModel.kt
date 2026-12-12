@@ -21,10 +21,12 @@ import `in`.koreatech.koin.feature.timetable.model.SemesterModel
 import `in`.koreatech.koin.feature.timetable.state.SemesterSideEffect
 import `in`.koreatech.koin.feature.timetable.utils.toSemesterModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -147,9 +149,10 @@ class SemesterViewModel @Inject constructor(
             _screenState.value = initialState
             emit(initialState)
             emitAll(_screenState)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), ScreenState())
+        }.stateIn(viewModelScope, SharingStarted.Lazily, ScreenState())
 
     private var _isRestorePerformed = false
+    private var semesterSubmissionJob: Job? = null
 
     fun updateIntentData(
         isAnonymous: Boolean,
@@ -170,6 +173,10 @@ class SemesterViewModel @Inject constructor(
     }
 
     fun updateEditSemesterDialogVisible(isVisible: Boolean) {
+        if (!isVisible) {
+            semesterSubmissionJob?.cancel()
+            semesterSubmissionJob = null
+        }
         _screenState.value = _screenState.value.copy(isEditSemesterDialogVisible = isVisible)
     }
 
@@ -232,7 +239,32 @@ class SemesterViewModel @Inject constructor(
             )
     }
 
-    suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean =
+    fun submitSemesterSelection(
+        selectedSemesters: List<SemesterModel>,
+        onApply: (previousSemesters: List<SemesterModel>, selectedSemesters: List<SemesterModel>) -> Unit
+    ) {
+        if (!_screenState.value.isEditSemesterDialogVisible ||
+            _screenState.value.isDeleteSemesterDialogVisible ||
+            semesterSubmissionJob?.isActive == true
+        ) {
+            return
+        }
+        updateSelectedSemesters(selectedSemesters)
+        semesterSubmissionJob =
+            viewModelScope.launch {
+                val requiresConfirmation = requiresSemesterDeletionConfirmation(selectedSemesters)
+                coroutineContext.ensureActive()
+                if (requiresConfirmation) {
+                    updateDeleteSemesterDialogVisible(true)
+                } else {
+                    onApply(_screenState.value.userSemesters, selectedSemesters)
+                    _screenState.value = _screenState.value.copy(isEditSemesterDialogVisible = false)
+                    updateUserSemesters()
+                }
+            }
+    }
+
+    private suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean =
         coroutineScope {
             _screenState.value.userTimetableFrames.flatMap { (semester, frames) ->
                 if (semester in selectedSemesters) {

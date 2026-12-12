@@ -1,5 +1,6 @@
 package `in`.koreatech.koin.ui.timetablev2
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,7 +24,6 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.koreatech.koin.R
 import `in`.koreatech.koin.core.analytics.EventAction
@@ -50,7 +50,6 @@ import `in`.koreatech.koin.feature.timetable.view.dialog.EditTimetableFrameDialo
 import `in`.koreatech.koin.feature.timetable.view.dialog.RequestLoginDialog
 import `in`.koreatech.koin.feature.timetable.viewmodel.ScreenStateUIMode
 import `in`.koreatech.koin.feature.timetable.viewmodel.SemesterViewModel
-import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @AndroidEntryPoint
@@ -91,6 +90,7 @@ class TimetableSemesterActivity : ComponentActivity() {
             viewModel.updateIntentData(isAnonymous, frameId, semester, frameName)
         }
 
+        val analyticsContext = applicationContext
         binding.timetableListComposeView.setContent {
             KoinTheme {
                 val dialogUiState by viewModel.dialogUiState.collectAsStateWithLifecycle()
@@ -114,16 +114,8 @@ class TimetableSemesterActivity : ComponentActivity() {
                         years = screenState.availableYears,
                         userSemesters = screenState.userSemesters,
                         onConfirm = { selectedSemesters ->
-                            viewModel.updateSelectedSemesters(selectedSemesters)
-                            viewModel.updateEditSemesterDialogVisible(false)
-                            lifecycleScope.launch {
-                                if (viewModel.requiresSemesterDeletionConfirmation(selectedSemesters)) {
-                                    viewModel.updateEditSemesterDialogVisible(true)
-                                    viewModel.updateDeleteSemesterDialogVisible(true)
-                                } else {
-                                    logSemesterManageApply(screenState.userSemesters, selectedSemesters)
-                                    viewModel.updateUserSemesters()
-                                }
+                            viewModel.submitSemesterSelection(selectedSemesters) { previous, selected ->
+                                logSemesterManageApply(analyticsContext, previous, selected)
                             }
                         },
                         onDismiss = { viewModel.updateEditSemesterDialogVisible(false) }
@@ -158,7 +150,7 @@ class TimetableSemesterActivity : ComponentActivity() {
                             viewModel.updateEditSemesterDialogVisible(false)
                         },
                         onConfirm = {
-                            logSemesterManageApply(screenState.userSemesters, dialogUiState.selectedSemesters)
+                            logSemesterManageApply(analyticsContext, screenState.userSemesters, dialogUiState.selectedSemesters)
                             viewModel.updateUserSemesters()
                             viewModel.updateDeleteSemesterDialogVisible(false)
                             viewModel.updateEditSemesterDialogVisible(false)
@@ -275,34 +267,6 @@ class TimetableSemesterActivity : ComponentActivity() {
         }
     }
 
-    private fun logSemesterManageApply(
-        previousSemesters: List<SemesterModel>,
-        selectedSemesters: List<SemesterModel>
-    ) {
-        val changes = buildString {
-            for (semester in selectedSemesters) {
-                if (semester !in previousSemesters) {
-                    if (isNotEmpty()) append(',')
-                    append(TimetableAnalyticsConstant.Value.ADD).append('_')
-                    append(semester.year).append('_').append(getString(semester.type.stringRes))
-                }
-            }
-            for (semester in previousSemesters) {
-                if (semester !in selectedSemesters) {
-                    if (isNotEmpty()) append(',')
-                    append(TimetableAnalyticsConstant.Value.DELETE).append('_')
-                    append(semester.year).append('_').append(getString(semester.type.stringRes))
-                }
-            }
-        }
-        if (changes.isEmpty()) return
-        EventLogger.logClickEvent(
-            EventAction.DA1,
-            TimetableAnalyticsConstant.Label.SEMESTER_MANAGE_APPLY,
-            changes
-        )
-    }
-
     private fun getIntentBundle(callback: (bundle: Bundle) -> Unit) {
         intent.getBundleExtra(TimetableActivity.BUNDLE_EXTRA_KEY)?.let {
             callback(it)
@@ -369,4 +333,33 @@ class TimetableSemesterActivity : ComponentActivity() {
         const val TIMETABLE_FRAME_NAME = "timetableFrameName"
         const val REQUEST_CODE_LOGIN_ACTIVITY = 1001
     }
+}
+
+private fun logSemesterManageApply(
+    context: Context,
+    previousSemesters: List<SemesterModel>,
+    selectedSemesters: List<SemesterModel>
+) {
+    val changes = buildString {
+        for (semester in selectedSemesters) {
+            if (semester !in previousSemesters) {
+                if (isNotEmpty()) append(',')
+                append(TimetableAnalyticsConstant.Value.ADD).append('_')
+                append(semester.year).append('_').append(context.getString(semester.type.stringRes))
+            }
+        }
+        for (semester in previousSemesters) {
+            if (semester !in selectedSemesters) {
+                if (isNotEmpty()) append(',')
+                append(TimetableAnalyticsConstant.Value.DELETE).append('_')
+                append(semester.year).append('_').append(context.getString(semester.type.stringRes))
+            }
+        }
+    }
+    if (changes.isEmpty()) return
+    EventLogger.logClickEvent(
+        EventAction.DA1,
+        TimetableAnalyticsConstant.Label.SEMESTER_MANAGE_APPLY,
+        changes
+    )
 }
