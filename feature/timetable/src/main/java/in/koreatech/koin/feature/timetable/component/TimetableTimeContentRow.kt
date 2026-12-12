@@ -32,19 +32,24 @@ fun TimetableTimeContentRow(
             .fillMaxWidth()
             .background(Color.White)
             .padding(start = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
-        Text(
-            text = stringResource(id = R.string.timetable_input_field_option_character),
-            style = RebrandKoinTheme.typography.regular16,
-            color = RebrandKoinTheme.colors.primary600,
-            modifier = Modifier.padding(end = 1.dp, bottom = 1.dp)
-        )
-        Text(
-            text = stringResource(id = R.string.timetable_input_field_title_time),
-            style = RebrandKoinTheme.typography.bold12,
-            color = RebrandKoinTheme.colors.neutral800
-        )
+        Row(
+            modifier = Modifier.padding(top = 5.5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(id = R.string.timetable_input_field_option_character),
+                style = RebrandKoinTheme.typography.regular16,
+                color = RebrandKoinTheme.colors.primary600,
+                modifier = Modifier.padding(end = 1.dp, bottom = 1.dp)
+            )
+            Text(
+                text = stringResource(id = R.string.timetable_input_field_title_time),
+                style = RebrandKoinTheme.typography.bold12,
+                color = RebrandKoinTheme.colors.neutral800
+            )
+        }
 
         FlowRow(
             modifier = Modifier.weight(1f).padding(start = 4.dp),
