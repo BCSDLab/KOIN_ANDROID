@@ -23,6 +23,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.koreatech.koin.R
 import `in`.koreatech.koin.core.analytics.EventAction
@@ -49,6 +50,7 @@ import `in`.koreatech.koin.feature.timetable.view.dialog.EditTimetableFrameDialo
 import `in`.koreatech.koin.feature.timetable.view.dialog.RequestLoginDialog
 import `in`.koreatech.koin.feature.timetable.viewmodel.ScreenStateUIMode
 import `in`.koreatech.koin.feature.timetable.viewmodel.SemesterViewModel
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @AndroidEntryPoint
@@ -113,12 +115,15 @@ class TimetableSemesterActivity : ComponentActivity() {
                         userSemesters = screenState.userSemesters,
                         onConfirm = { selectedSemesters ->
                             viewModel.updateSelectedSemesters(selectedSemesters)
-                            if (screenState.userSemesters.any { it !in selectedSemesters }) {
-                                viewModel.updateDeleteSemesterDialogVisible(true)
-                            } else {
-                                logSemesterManageApply(screenState.userSemesters, selectedSemesters)
-                                viewModel.updateEditSemesterDialogVisible(false)
-                                viewModel.updateUserSemesters()
+                            viewModel.updateEditSemesterDialogVisible(false)
+                            lifecycleScope.launch {
+                                if (viewModel.requiresSemesterDeletionConfirmation(selectedSemesters)) {
+                                    viewModel.updateEditSemesterDialogVisible(true)
+                                    viewModel.updateDeleteSemesterDialogVisible(true)
+                                } else {
+                                    logSemesterManageApply(screenState.userSemesters, selectedSemesters)
+                                    viewModel.updateUserSemesters()
+                                }
                             }
                         },
                         onDismiss = { viewModel.updateEditSemesterDialogVisible(false) }
