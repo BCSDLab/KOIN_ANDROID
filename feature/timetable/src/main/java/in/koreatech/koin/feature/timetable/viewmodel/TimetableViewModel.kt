@@ -587,6 +587,11 @@ class TimetableViewModel @Inject constructor(
             return
         }
 
+        if (customContentState.value.data.any { it.place.isBlank() }) {
+            _sideEffect.value = TimetableSideEffect.Message(TimetableMessage.PLACE_REQUIRED)
+            return
+        }
+
         customContentState.value.permuteDuplicationLecture()?.let {
             _customContentState.value = _customContentState.value.copy(data = it.toImmutableList())
             _sideEffect.value = TimetableSideEffect.Message(TimetableMessage.TIME_DUPLICATED)

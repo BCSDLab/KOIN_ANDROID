@@ -106,6 +106,7 @@
     <string name="timetable_schedule_year_semester">%1$s년 %2$s학기</string>
     <string name="timetable_snackbar_time_duplicated">시간이 중복됩니다.</string>
     <string name="timetable_snackbar_place_comma_not_allowed">쉼표 문자 (,)를 제외하고 입력해 주세요.</string>
+    <string name="timetable_snackbar_place_required">장소를 입력해 주세요.</string>
     <string name="timetable_snackbar_extra_content_limit">\"시간 및 장소 추가\" 는 최대 5개까지 가능합니다.</string>
     <string name="timetable_frame_deleted">%1$s가 삭제되었어요</string>
     <string name="timetable_image_saved">이미지가 저장되었어요.</string>
