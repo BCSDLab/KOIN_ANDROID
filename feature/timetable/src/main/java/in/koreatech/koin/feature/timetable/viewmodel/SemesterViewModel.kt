@@ -12,6 +12,7 @@ import `in`.koreatech.koin.domain.usecase.timetable.DeleteTimetableFrameUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetAllFramesUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetSemestersUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetTimetableFramesUseCase
+import `in`.koreatech.koin.domain.usecase.timetable.GetTimetableLecturesUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.GetUserSemestersUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.RollbackFrameUseCase
 import `in`.koreatech.koin.domain.usecase.timetable.UpdateTimetableFrameUseCase
@@ -20,7 +21,12 @@ import `in`.koreatech.koin.feature.timetable.model.SemesterModel
 import `in`.koreatech.koin.feature.timetable.state.SemesterSideEffect
 import `in`.koreatech.koin.feature.timetable.utils.toSemesterModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -71,7 +77,8 @@ class SemesterViewModel @Inject constructor(
     private val deleteTimetableFrameUseCase: DeleteTimetableFrameUseCase,
     private val rollbackFrameUseCase: RollbackFrameUseCase,
     private val getAllFramesUseCase: GetAllFramesUseCase,
-    private val getUserStatusUseCase: GetUserStatusUseCase
+    private val getUserStatusUseCase: GetUserStatusUseCase,
+    private val getTimetableLecturesUseCase: GetTimetableLecturesUseCase
 ) : BaseViewModel() {
     private val _dialogUiState: MutableStateFlow<SemesterDialogUiState> = MutableStateFlow(SemesterDialogUiState())
     val dialogUiState: StateFlow<SemesterDialogUiState> = _dialogUiState.asStateFlow()
@@ -136,15 +143,18 @@ class SemesterViewModel @Inject constructor(
 
     private val _screenState: MutableStateFlow<ScreenState> = MutableStateFlow(ScreenState())
 
+    // 화면 재생성 후 초기 조회가 진행 중인 학기 편집·삭제 상태를 덮어쓰지 않도록 한다.
+    // ViewModel 수명 동안 상태를 유지하며, 백그라운드 복귀 시 초기 조회는 반복하지 않는다.
     val screenState: StateFlow<ScreenState> =
         flow {
             val initialState = initialScreenState.first()
             _screenState.value = initialState
             emit(initialState)
             emitAll(_screenState)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), ScreenState())
+        }.stateIn(viewModelScope, SharingStarted.Lazily, ScreenState())
 
     private var _isRestorePerformed = false
+    private var semesterSubmissionJob: Job? = null
 
     fun updateIntentData(
         isAnonymous: Boolean,
@@ -165,6 +175,10 @@ class SemesterViewModel @Inject constructor(
     }
 
     fun updateEditSemesterDialogVisible(isVisible: Boolean) {
+        if (!isVisible) {
+            semesterSubmissionJob?.cancel()
+            semesterSubmissionJob = null
+        }
         _screenState.value = _screenState.value.copy(isEditSemesterDialogVisible = isVisible)
     }
 
@@ -226,6 +240,46 @@ class SemesterViewModel @Inject constructor(
                 editedTimetableFrame = targetFrame
             )
     }
+
+    fun submitSemesterSelection(
+        selectedSemesters: List<SemesterModel>,
+        onApply: (previousSemesters: List<SemesterModel>, selectedSemesters: List<SemesterModel>) -> Unit
+    ) {
+        if (!_screenState.value.isEditSemesterDialogVisible ||
+            _screenState.value.isDeleteSemesterDialogVisible ||
+            semesterSubmissionJob?.isActive == true
+        ) {
+            return
+        }
+        updateSelectedSemesters(selectedSemesters)
+        semesterSubmissionJob =
+            viewModelScope.launch {
+                val requiresConfirmation = requiresSemesterDeletionConfirmation(selectedSemesters)
+                coroutineContext.ensureActive()
+                if (requiresConfirmation) {
+                    updateDeleteSemesterDialogVisible(true)
+                } else {
+                    onApply(_screenState.value.userSemesters, selectedSemesters)
+                    _screenState.value = _screenState.value.copy(isEditSemesterDialogVisible = false)
+                    updateUserSemesters()
+                }
+            }
+    }
+
+    private suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean =
+        coroutineScope {
+            _screenState.value.userTimetableFrames.flatMap { (semester, frames) ->
+                if (semester in selectedSemesters) {
+                    emptyList()
+                } else {
+                    frames.map { frame ->
+                        async {
+                            getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isNotEmpty() ?: true
+                        }
+                    }
+                }
+            }.awaitAll().any { it }
+        }
 
     fun updateUserSemesters() {
         viewModelScope.launch {

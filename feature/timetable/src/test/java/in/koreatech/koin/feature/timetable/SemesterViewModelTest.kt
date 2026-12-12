@@ -426,7 +426,7 @@ class SemesterViewModelTest {
         coEvery { deleteSemester(any()) } returns Result.success(Unit)
         coEvery { deleteFrame(any()) } returns Result.success(Unit)
         coEvery { updateFrame(any(), any(), any()) } returns Result.success(TimetableFrame(29, "Workshop", true))
-        val vm = SemesterViewModel(userSemesters, semesters, frames, deleteSemester, addSemester, addFrame, updateFrame, deleteFrame, mockk(), allFrames, status)
+        val vm = SemesterViewModel(userSemesters, semesters, frames, deleteSemester, addSemester, addFrame, updateFrame, deleteFrame, mockk(), allFrames, status, mockk())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.screenState.collect() }
         advanceUntilIdle()
         return vm
