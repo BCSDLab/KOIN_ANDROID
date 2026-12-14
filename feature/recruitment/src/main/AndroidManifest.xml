@@ -5,8 +5,20 @@
         android:allowBackup="false">
         <activity
             android:name=".ui.RecruitmentActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="recruitment"
+                    android:scheme="koin"
+                    android:pathPrefix="/" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>
