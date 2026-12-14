@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import `in`.koreatech.koin.feature.club.ui.clubcreate.ClubCreateScreen
 import `in`.koreatech.koin.feature.club.ui.clubdetail.ClubDetail
@@ -20,7 +21,9 @@ import `in`.koreatech.koin.feature.club.ui.clubrecruitmodify.ClubRecruitModifySc
 fun NavGraphBuilder.koinClubGraph(
     navController: NavController
 ) {
-    composable<ClubNavType.ClubList> { entry ->
+    composable<ClubNavType.ClubList>(
+        deepLinks = listOf(navDeepLink<ClubNavType.ClubList>(basePath = DEEPLINK_CLUB_LIST))
+    ) { entry ->
         val isClubCreated by entry.savedStateHandle.getStateFlow(IS_CLUB_CREATED, initialValue = false)
             .collectAsStateWithLifecycle()
 
@@ -38,7 +41,9 @@ fun NavGraphBuilder.koinClubGraph(
         )
     }
 
-    composable<ClubNavType.ClubDetail> { entry ->
+    composable<ClubNavType.ClubDetail>(
+        deepLinks = listOf(navDeepLink<ClubNavType.ClubDetail>(basePath = DEEPLINK_CLUB_DETAIL))
+    ) { entry ->
         val args = entry.toRoute<ClubNavType.ClubDetail>()
         val isClubModified by entry.savedStateHandle.getStateFlow(IS_CLUB_MODIFIED, initialValue = false).collectAsStateWithLifecycle()
 
@@ -151,6 +156,9 @@ fun NavGraphBuilder.koinClubGraph(
         )
     }
 }
+
+internal const val DEEPLINK_CLUB_LIST = "koin://club/navigation/list"
+internal const val DEEPLINK_CLUB_DETAIL = "koin://club/navigation/detail"
 
 const val CLUB_ID = "clubId"
 const val EVENT_ID = "eventId"

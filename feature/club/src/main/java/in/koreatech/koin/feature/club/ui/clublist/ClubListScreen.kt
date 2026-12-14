@@ -66,6 +66,7 @@ import `in`.koreatech.koin.feature.club.model.ParcelizeClubItem
 import `in`.koreatech.koin.feature.club.model.clubCategories
 import `in`.koreatech.koin.feature.club.model.clubSortType
 import `in`.koreatech.koin.feature.club.model.clubSortTypeWithRecruitment
+import `in`.koreatech.koin.feature.club.navigation.DEEPLINK_CLUB_LIST
 import `in`.koreatech.koin.feature.club.ui.clubdetail.component.snackbar.DetailSnackBar
 import `in`.koreatech.koin.feature.club.utils.ellipsize
 import kotlinx.collections.immutable.toPersistentList
@@ -188,7 +189,7 @@ fun ClubListScreen(
                 viewModel.updateRecruiting(isRecruiting)
             },
             navigateToLogin = {
-                navigator.navigateToSignIn(context).let {
+                navigator.navigateToSignIn(context, redirectUrl = "$DEEPLINK_CLUB_LIST/${uiState.categoryId ?: -1}").let {
                     context.startActivity(it)
                 }
             }

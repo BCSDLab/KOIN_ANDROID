@@ -90,6 +90,7 @@ import `in`.koreatech.koin.feature.club.R
 import `in`.koreatech.koin.feature.club.component.DetailDialog
 import `in`.koreatech.koin.feature.club.component.KoinClubExtraSmallDialog
 import `in`.koreatech.koin.feature.club.component.KoinClubExtraSmallDialogDanger
+import `in`.koreatech.koin.feature.club.navigation.DEEPLINK_CLUB_DETAIL
 import `in`.koreatech.koin.feature.club.type.DetailIntroType.DETAIL_CATEGORY
 import `in`.koreatech.koin.feature.club.type.DetailIntroType.DETAIL_DESCRIPTION
 import `in`.koreatech.koin.feature.club.type.DetailIntroType.DETAIL_GOOGLE_FORM
@@ -278,7 +279,7 @@ fun ClubDetail(
                 positiveButtonText = stringResource(id = R.string.detail_dialog_login_positive),
                 onPositive = {
                     viewModel.dismissLoginDialog()
-                    navigator.navigateToSignIn(context).let {
+                    navigator.navigateToSignIn(context, redirectUrl = "$DEEPLINK_CLUB_DETAIL/${state.clubId}").let {
                         context.startActivity(it)
                     }
                 },
