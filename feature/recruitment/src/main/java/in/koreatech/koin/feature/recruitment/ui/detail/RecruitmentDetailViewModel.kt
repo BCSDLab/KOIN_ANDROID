@@ -72,7 +72,7 @@ class RecruitmentDetailViewModel @Inject constructor(
                         qualification = detail.qualification.orEmpty(),
                         createdAt = detail.createdAt.toRecruitmentDisplayDate(),
                         isAuthor = detail.isAuthor,
-                        canApply = detail.canApply,
+                        canApply = detail.applyBlockReason == "LOGIN_REQUIRED" || detail.canApply, // Just show the login dialog on client-side. Ignore the server-side block reason
                         hasApplied = detail.application != null
                     )
                 }
