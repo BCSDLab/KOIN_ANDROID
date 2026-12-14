@@ -26,11 +26,13 @@ class TimetableScreenDownloadUiTest : TimetableScreenFixture() {
     @Test
     fun `시간표_화면에는_선택한_강의와_다른_분반이_각각_보이지만_저장용_격자에는_둘_다_없다`() {
         show(expanded = false)
-        val initialScreen = visible()
         val registeredOnly = captured()
-        compose.runOnIdle { selected.value = listOf(preview(59, DayOfWeek.TUESDAY)) }
+        val block = listOf(preview(59, DayOfWeek.TUESDAY))
+        compose.runOnIdle { selected.value = block }
+        val neutral = clearSelectionAndCapture()
+        compose.runOnIdle { selected.value = block }
         val selectedOnly = visible()
-        assertFalse(initialScreen.sameAs(selectedOnly))
+        assertFalse(neutral.sameAs(selectedOnly))
         compose.runOnIdle { alternatives.value = listOf(preview(73, DayOfWeek.THURSDAY)) }
         val both = visible()
         assertFalse(selectedOnly.sameAs(both))
@@ -41,7 +43,7 @@ class TimetableScreenDownloadUiTest : TimetableScreenFixture() {
         compose.runOnIdle { alternatives.value = emptyList() }
         val restored = visible()
         assertFalse(alternateOnly.sameAs(restored))
-        assertTrue(initialScreen.sameAs(restored))
+        assertTrue(neutral.sameAs(restored))
         compose.runOnIdle { display.value = emptyList() }
         compose.waitForIdle()
         assertFalse(registeredOnly.sameAs(captured()))
@@ -50,18 +52,14 @@ class TimetableScreenDownloadUiTest : TimetableScreenFixture() {
     @Test
     fun `같은_블록도_선택한_강의는_실선이고_다른_분반은_점선이다`() {
         show(expanded = false)
-        val neutral = visible()
         val block = listOf(preview(59, DayOfWeek.TUESDAY))
         compose.runOnIdle { selected.value = block }
         val picked = visible()
-        compose.runOnIdle {
-            selected.value = emptyList()
-            alternatives.value = block
-        }
+        val neutral = clearSelectionAndCapture()
+        compose.runOnIdle { alternatives.value = block }
         val peer = visible()
-        val bounds = changedBounds(neutral, picked)
-        val solid = edgeProfiles(picked, bounds)
-        val dashed = edgeProfiles(peer, bounds)
+        val solid = edgeProfiles(neutral, picked)
+        val dashed = edgeProfiles(neutral, peer)
         assertTrue("선택 블록의 테두리는 중간에 끊기면 안 된다", solid.any { it.all { ink -> ink } })
         assertTrue(
             "다른 분반의 테두리에는 선과 빈틈이 반복되어야 한다",
@@ -84,18 +82,22 @@ class TimetableScreenDownloadUiTest : TimetableScreenFixture() {
         return bounds
     }
 
-    private fun edgeProfiles(image: Bitmap, bounds: android.graphics.Rect): List<BooleanArray> {
-        // Sample the right edge, below the labels and away from the rounded corners.
+    private fun edgeProfiles(neutral: Bitmap, image: Bitmap): List<BooleanArray> {
+        val bounds = changedBounds(neutral, image)
         val width = (bounds.width() / 12).coerceAtLeast(1)
         val firstY = bounds.centerY()
         val height = (bounds.height() * 3 / 8).coerceAtLeast(1)
-        val interior = bounds.right - 2 * width - 1
         return (bounds.right - width until bounds.right).map { x ->
             BooleanArray(height) { index ->
                 val y = firstY + index
-                image.getPixel(x, y) != image.getPixel(interior, y)
+                image.getPixel(x, y) != neutral.getPixel(x, y)
             }
         }
+    }
+
+    private fun clearSelectionAndCapture(): Bitmap {
+        compose.runOnIdle { selected.value = emptyList() }
+        return visible()
     }
 
     @Test
