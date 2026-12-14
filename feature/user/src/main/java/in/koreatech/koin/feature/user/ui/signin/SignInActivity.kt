@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.user.ui.signin
 
 import android.app.Activity
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
 import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
 import android.content.pm.ActivityInfo
 import android.os.Build
