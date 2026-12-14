@@ -61,7 +61,7 @@ fun ChatList(
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             is ChatListSideEffect.NavigateToLogin -> {
-                context.startActivity(navigator.navigateToSignIn(context))
+                context.startActivity(navigator.navigateToSignIn(context, redirectUrl = DEEPLINK_CHAT_MAIN))
                 (context as? Activity)?.finish()
             }
         }
@@ -157,3 +157,5 @@ fun ChatListContent(
         }
     }
 }
+
+const val DEEPLINK_CHAT_MAIN = "koin://chat/main"

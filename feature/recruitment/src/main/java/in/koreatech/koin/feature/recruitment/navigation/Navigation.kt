@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import `in`.koreatech.koin.core.navigation.ChatDomain
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
@@ -72,7 +73,9 @@ fun NavGraphBuilder.koinRecruitmentGraph(
             onSaveSuccess = { navController.navigateUp() }
         )
     }
-    composable<RecruitmentNavType.RecruitmentMain> { entry ->
+    composable<RecruitmentNavType.RecruitmentMain>(
+        deepLinks = listOf(navDeepLink { uriPattern = DEEPLINK_RECRUITMENT_MAIN })
+    ) { entry ->
         val isRecruitmentCreated by entry.savedStateHandle
             .getStateFlow(IS_RECRUITMENT_CREATED, initialValue = false)
             .collectAsStateWithLifecycle()
@@ -101,7 +104,7 @@ fun NavGraphBuilder.koinRecruitmentGraph(
                 }
             },
             onNavigateToLogin = {
-                navigator.navigateToSignIn(context).apply {
+                navigator.navigateToSignIn(context, redirectUrl = DEEPLINK_RECRUITMENT_MAIN).apply {
                     context.startActivity(this)
                 }
             },
@@ -110,7 +113,10 @@ fun NavGraphBuilder.koinRecruitmentGraph(
             }
         )
     }
-    composable<RecruitmentNavType.RecruitmentDetail> { entry ->
+    composable<RecruitmentNavType.RecruitmentDetail>(
+        deepLinks = listOf(navDeepLink<RecruitmentNavType.RecruitmentDetail>(basePath = DEEPLINK_RECRUITMENT_DETAIL))
+    ) { entry ->
+        val route = entry.toRoute<RecruitmentNavType.RecruitmentDetail>()
         val isRecruitmentRefreshNeeded by entry.savedStateHandle
             .getStateFlow(IS_RECRUITMENT_REFRESH_NEEDED, initialValue = false)
             .collectAsStateWithLifecycle()
@@ -125,7 +131,7 @@ fun NavGraphBuilder.koinRecruitmentGraph(
                 navController.navigate(RecruitmentNavType.RecruitmentModify(postId))
             },
             onNavigateToLogin = {
-                navigator.navigateToSignIn(context).apply {
+                navigator.navigateToSignIn(context, redirectUrl = "$DEEPLINK_RECRUITMENT_DETAIL/${route.postId}").apply {
                     context.startActivity(this)
                 }
             },
@@ -212,13 +218,15 @@ fun NavGraphBuilder.koinRecruitmentGraph(
             }
         )
     }
-    composable<RecruitmentNavType.MyAppliedRecruitment> {
+    composable<RecruitmentNavType.MyAppliedRecruitment>(
+        deepLinks = listOf(navDeepLink { uriPattern = DEEPLINK_RECRUITMENT_MY_APPLIED })
+    ) {
         val navigator = rememberNavigator()
         val context = LocalContext.current
         MyAppliedRecruitmentScreen(
             onNavigateUp = { navController.navigateUp() },
             onNavigateToLogin = {
-                navigator.navigateToSignIn(context).apply {
+                navigator.navigateToSignIn(context, redirectUrl = DEEPLINK_RECRUITMENT_MY_APPLIED).apply {
                     context.startActivity(this)
                 }
             },
@@ -237,13 +245,15 @@ fun NavGraphBuilder.koinRecruitmentGraph(
             }
         )
     }
-    composable<RecruitmentNavType.MyRecruitment> {
+    composable<RecruitmentNavType.MyRecruitment>(
+        deepLinks = listOf(navDeepLink { uriPattern = DEEPLINK_RECRUITMENT_MY })
+    ) {
         val navigator = rememberNavigator()
         val context = LocalContext.current
         MyRecruitmentScreen(
             onNavigateUp = { navController.navigateUp() },
             onNavigateToLogin = {
-                navigator.navigateToSignIn(context).apply {
+                navigator.navigateToSignIn(context, redirectUrl = DEEPLINK_RECRUITMENT_MY).apply {
                     context.startActivity(this)
                 }
             },
@@ -290,3 +300,8 @@ const val APPLICANT_STATE_UPDATE = "applicantStateUpdate"
 private const val IS_RECRUITMENT_MODIFIED = "isRecruitmentModified"
 private const val IS_RECRUITMENT_REFRESH_NEEDED = "isRecruitmentRefreshNeeded"
 private const val IS_RECRUITMENT_CREATED = "isRecruitmentCreated"
+
+private const val DEEPLINK_RECRUITMENT_MAIN = "koin://recruitment/main"
+private const val DEEPLINK_RECRUITMENT_DETAIL = "koin://recruitment/detail"
+private const val DEEPLINK_RECRUITMENT_MY_APPLIED = "koin://recruitment/my-applied"
+private const val DEEPLINK_RECRUITMENT_MY = "koin://recruitment/my"
