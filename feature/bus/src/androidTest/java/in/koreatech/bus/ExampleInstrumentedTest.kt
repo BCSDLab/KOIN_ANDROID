@@ -17,6 +17,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("in.koreatech.bus.test", appContext.packageName)
+        assertEquals("in.koreatech.koin.feature.bus.test", appContext.packageName)
     }
 }
