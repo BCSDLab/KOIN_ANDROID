@@ -2,7 +2,7 @@ package `in`.koreatech.koin.feature.user.ui.signin
 
 import android.app.Activity
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
@@ -72,7 +72,7 @@ class SignInActivity : ComponentActivity() {
             try {
                 val intent =
                     Intent(Intent.ACTION_VIEW).apply {
-                        flags = FLAG_ACTIVITY_CLEAR_TOP
+                        flags = FLAG_ACTIVITY_SINGLE_TOP
                         data = link.toUri()
                         `package` = packageName
                     }
