@@ -71,9 +71,13 @@ fun FeatureRow(
     labelSpacing: Dp = FeatureRowDefaults.LabelSpacing,
     onClick: () -> Unit = {}
 ) {
+    val borderedModifier = if (borderWidth > 0.dp) {
+        modifier.border(borderWidth, colors.borderColor, shape)
+    } else {
+        modifier
+    }
     Row(
-        modifier = modifier
-            .border(borderWidth, colors.borderColor, shape)
+        modifier = borderedModifier
             .clip(shape)
             .background(color = colors.backgroundColor)
             .clickable(onClick = onClick)
