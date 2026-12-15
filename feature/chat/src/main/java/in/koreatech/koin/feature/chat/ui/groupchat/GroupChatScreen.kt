@@ -63,7 +63,6 @@ import `in`.koreatech.koin.feature.chat.ui.component.ChatReadViewModel
 import `in`.koreatech.koin.feature.chat.ui.component.ChatTopBar
 import `in`.koreatech.koin.feature.chat.util.handleSelectedImages
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
@@ -193,9 +192,11 @@ private fun GroupChatScreenImpl(
             .exclude(WindowInsets.ime),
         containerColor = RebrandKoinTheme.colors.neutral0
     ) { contentPadding ->
-        Box(Modifier
-            .padding(contentPadding)
-            .fillMaxSize()) {
+        Box(
+            Modifier
+                .padding(contentPadding)
+                .fillMaxSize()
+        ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = scrollState,
