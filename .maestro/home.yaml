@@ -15,7 +15,7 @@ name: 비로그인 홈 화면
       text: "버스 시간표"
     direction: DOWN
     timeout: 15000
-- assertVisible: "버스 노선 조회"
+- assertVisible: "교통편 조회하기"
 - scrollUntilVisible:
     element:
       text: "많이 찾는 상점.*둘러보기"
