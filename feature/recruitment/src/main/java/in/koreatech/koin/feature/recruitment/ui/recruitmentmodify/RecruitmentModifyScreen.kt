@@ -31,9 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
-import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.feature.recruitment.R
 import `in`.koreatech.koin.feature.recruitment.model.RecruitmentCategory
 import `in`.koreatech.koin.feature.recruitment.model.RecruitmentProgressType
@@ -71,18 +72,20 @@ fun RecruitmentModifyScreen(
     val context = LocalContext.current
     val categoryLabels = RecruitmentCategory.entries.map { stringResource(it.labelRes) }
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             RecruitmentModifySideEffect.NavigateUp -> onNavigateUp()
             RecruitmentModifySideEffect.RecruitmentModifySuccess -> onRecruitmentModified()
             is RecruitmentModifySideEffect.RecruitmentModifyFailure ->
-                ToastUtil.getInstance().makeShort(
+                showSnackbar(
                     sideEffect.message?.takeIf { it.isNotBlank() }
                         ?: context.getString(R.string.recruitment_modify_error)
                 )
 
             is RecruitmentModifySideEffect.ShowLoadError ->
-                ToastUtil.getInstance().makeShort(
+                showSnackbar(
                     sideEffect.message?.takeIf { it.isNotBlank() }
                         ?: context.getString(R.string.recruitment_load_error)
                 )
@@ -90,6 +93,7 @@ fun RecruitmentModifyScreen(
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = RebrandKoinTheme.colors.neutral50,
         topBar = {

@@ -33,6 +33,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.LostAndFoundAnalyticsConstant
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.R
@@ -93,10 +95,13 @@ fun LostAndFoundWriteArticleImpl(
 
     val loggingLostOrFound = remember(uiState.lostOrFoundType) { if (uiState.lostOrFoundType == LostOrFoundType.FOUND) "습득물" else "분실물" }
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect {
         handleSideEffect(
             sideEffect = it,
             context = context,
+            showSnackbar = showSnackbar,
             onComplete = {
                 onComplete(uiState.articleId)
             },
@@ -106,6 +111,7 @@ fun LostAndFoundWriteArticleImpl(
 
     RebrandKoinTheme {
         Scaffold(
+            snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
             modifier = modifier
                 .fillMaxSize()
                 .consumeWindowInsets(WindowInsets.navigationBars)
@@ -169,11 +175,7 @@ fun LostAndFoundWriteArticleImpl(
                                                 uri
                                             )
                                         } else {
-                                            Toast.makeText(
-                                                context,
-                                                context.getString(R.string.upload_not_image),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
+                                            showSnackbar(context.getString(R.string.upload_not_image))
                                         }
                                     }
                                 }
@@ -275,6 +277,7 @@ fun ModifyFoundItemArticleImpl(
 fun handleSideEffect(
     sideEffect: LostAndFoundModifySideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     onComplete: () -> Unit,
     onBackClick: () -> Unit
 ) {
@@ -298,24 +301,15 @@ fun handleSideEffect(
         }
 
         LostAndFoundModifySideEffect.UploadedMaxImage -> {
-            Toast.makeText(
-                context,
-                context.getString(R.string.upload_image_failed_by_max),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.upload_image_failed_by_max))
         }
 
         LostAndFoundModifySideEffect.FailedToUploadImage -> {
-            Toast.makeText(
-                context,
-                context.getString(R.string.upload_image_failed),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.upload_image_failed))
         }
 
         LostAndFoundModifySideEffect.LostAndFoundModifyArticleFailed -> {
-            Toast.makeText(context, context.getString(R.string.modify_failed), Toast.LENGTH_SHORT)
-                .show()
+            showSnackbar(context.getString(R.string.modify_failed))
         }
     }
 }

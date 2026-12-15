@@ -53,6 +53,8 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.SubcomposeAsyncImage
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.util.shortNameRes
@@ -80,8 +82,10 @@ fun ClubRecruitModifyScreen(
     val context = LocalContext.current
     val uiState by viewModel.collectAsState()
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect { sideEffect ->
-        handleSideEffect(sideEffect, context, onRecruitModified, onNavigateUp)
+        handleSideEffect(sideEffect, context, showSnackbar, onRecruitModified, onNavigateUp)
     }
 
     BackHandler {
@@ -89,6 +93,7 @@ fun ClubRecruitModifyScreen(
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = KoinTheme.colors.neutral0,
         topBar = {
@@ -412,19 +417,16 @@ fun ClubRecruitCreateScreenImpl(
 fun handleSideEffect(
     sideEffect: ClubRecruitModifySideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     onCreateSuccess: () -> Unit = {},
     onNavigateUp: () -> Unit = {}
 ) {
     when (sideEffect) {
-        is ClubRecruitModifySideEffect.ClubImageUploadFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_image_upload_failed), Toast.LENGTH_SHORT).show()
-        }
+        is ClubRecruitModifySideEffect.ClubImageUploadFailure -> showSnackbar(context.getString(R.string.club_image_upload_failed))
         is ClubRecruitModifySideEffect.RecruitModifySuccess -> {
             onCreateSuccess()
         }
-        is ClubRecruitModifySideEffect.RecruitModifyFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_recruit_create_error_create_failure), Toast.LENGTH_SHORT).show()
-        }
+        is ClubRecruitModifySideEffect.RecruitModifyFailure -> showSnackbar(context.getString(R.string.club_recruit_create_error_create_failure))
         is ClubRecruitModifySideEffect.NavigateUp -> {
             onNavigateUp()
         }

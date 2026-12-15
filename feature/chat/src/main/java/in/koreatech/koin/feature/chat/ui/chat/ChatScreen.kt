@@ -52,6 +52,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import `in`.koreatech.koin.core.designsystem.component.input.KoinChatInput
 import `in`.koreatech.koin.core.designsystem.component.input.KoinChatInputDefaults
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.chat.R
 import `in`.koreatech.koin.feature.chat.ui.component.ChatDateChip
@@ -92,10 +96,13 @@ fun ChatScreen(
             viewModel.stopReceivingMessages()
         }
     }
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect { effect ->
-        handleSideEffect(effect, context, navigateToChatList) { backDispatcher?.onBackPressed() }
+        handleSideEffect(effect, context, showSnackbar, navigateToChatList) { backDispatcher?.onBackPressed() }
     }
     ChatScreenImpl(
+        snackbarHostState = snackbarHostState,
         state = state,
         onNavigationIconClick = { backDispatcher?.onBackPressed() },
         onChatInputValueChange = viewModel::onChatInputValueChange,
@@ -112,6 +119,7 @@ fun ChatScreen(
 
 @Composable
 private fun ChatScreenImpl(
+    snackbarHostState: KoinSnackbarHostState = rememberKoinSnackbarHostState(),
     state: ChatState,
     onNavigationIconClick: () -> Unit,
     onChatInputValueChange: (String) -> Unit,
@@ -144,6 +152,7 @@ private fun ChatScreenImpl(
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         topBar = {
             ChatTopBar(
@@ -287,28 +296,25 @@ private fun ChatScreenImpl(
 private fun handleSideEffect(
     effect: ChatSideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     navigateToChatList: (Boolean) -> Unit,
     navigateBack: () -> Unit
 ) {
     when (effect) {
-        ChatSideEffect.FailedToConnect -> toast(context, R.string.failed_to_connect_to_server)
-        ChatSideEffect.FailedToCreateRoom -> toast(context, R.string.failed_to_load_chat_room)
-        ChatSideEffect.FailedToLoadMessages -> toast(context, R.string.failed_to_load_messages)
-        ChatSideEffect.FailedToSendMessage -> toast(context, R.string.failed_to_send_message)
-        ChatSideEffect.FailedToUploadImage -> toast(context, R.string.failed_to_upload_image)
+        ChatSideEffect.FailedToConnect -> showSnackbar(context.getString(R.string.failed_to_connect_to_server))
+        ChatSideEffect.FailedToCreateRoom -> showSnackbar(context.getString(R.string.failed_to_load_chat_room))
+        ChatSideEffect.FailedToLoadMessages -> showSnackbar(context.getString(R.string.failed_to_load_messages))
+        ChatSideEffect.FailedToSendMessage -> showSnackbar(context.getString(R.string.failed_to_send_message))
+        ChatSideEffect.FailedToUploadImage -> Toast.makeText(context, R.string.failed_to_upload_image, Toast.LENGTH_SHORT).show()
         ChatSideEffect.DirectChatUnavailable -> {
-            toast(context, R.string.chat_unavailable)
+            Toast.makeText(context, R.string.chat_unavailable, Toast.LENGTH_SHORT).show()
             navigateBack()
         }
-        ChatSideEffect.BlockUserFailed -> toast(context, R.string.failed_to_block_user)
+        ChatSideEffect.BlockUserFailed -> showSnackbar(context.getString(R.string.failed_to_block_user))
         ChatSideEffect.BlockUserSuccess -> navigateToChatList(true)
         ChatSideEffect.BlockedByUser -> {
-            toast(context, R.string.blocked_by_user)
+            Toast.makeText(context, R.string.blocked_by_user, Toast.LENGTH_SHORT).show()
             navigateBack()
         }
     }
-}
-
-private fun toast(context: Context, message: Int) {
-    Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
 }

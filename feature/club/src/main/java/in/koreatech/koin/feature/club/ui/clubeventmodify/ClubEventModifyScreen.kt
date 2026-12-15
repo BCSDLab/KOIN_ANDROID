@@ -56,6 +56,8 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.SubcomposeAsyncImage
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.util.shortNameRes
@@ -92,8 +94,10 @@ fun ClubEventModifyScreen(
     val context = LocalContext.current
     val uiState by viewModel.collectAsState()
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect { sideEffect ->
-        handleSideEffect(sideEffect, context, onEventModified, onNavigateUp)
+        handleSideEffect(sideEffect, context, showSnackbar, onEventModified, onNavigateUp)
     }
 
     BackHandler {
@@ -101,6 +105,7 @@ fun ClubEventModifyScreen(
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = KoinTheme.colors.neutral0,
         topBar = {
@@ -548,19 +553,16 @@ fun ClubEventCreateScreenImpl(
 fun handleSideEffect(
     sideEffect: ClubEventModifySideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     onCreateSuccess: () -> Unit = {},
     onNavigateUp: () -> Unit = {}
 ) {
     when (sideEffect) {
-        is ClubEventModifySideEffect.ClubImageUploadFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_image_upload_failed), Toast.LENGTH_SHORT).show()
-        }
+        is ClubEventModifySideEffect.ClubImageUploadFailure -> showSnackbar(context.getString(R.string.club_image_upload_failed))
         is ClubEventModifySideEffect.EventCreateSuccess -> {
             onCreateSuccess()
         }
-        is ClubEventModifySideEffect.EventCreateFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_event_modify_error_failure), Toast.LENGTH_SHORT).show()
-        }
+        is ClubEventModifySideEffect.EventCreateFailure -> showSnackbar(context.getString(R.string.club_event_modify_error_failure))
         is ClubEventModifySideEffect.LoadClubEventError -> context.let {
             Toast.makeText(it, it.getString(R.string.club_event_modify_error_load), Toast.LENGTH_SHORT).show()
             onNavigateUp()
@@ -568,9 +570,7 @@ fun handleSideEffect(
         is ClubEventModifySideEffect.NavigateUp -> {
             onNavigateUp()
         }
-        is ClubEventModifySideEffect.MaxImageLimit -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_event_max_image_error), Toast.LENGTH_SHORT).show()
-        }
+        is ClubEventModifySideEffect.MaxImageLimit -> showSnackbar(context.getString(R.string.club_event_max_image_error))
     }
 }
 

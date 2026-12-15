@@ -3,15 +3,14 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:EditArticleItemDetail.kt$@Composable fun EditArticleItemDetail( modifier: Modifier = Modifier, type: LostOrFoundType, location: String, locationRequired: Boolean = false, onLocationChange: (String) -&gt; Unit = {}, moreDescription: String, onMoreDescriptionChange: (String) -&gt; Unit = {}, date: LocalDate?, dateRequired: Boolean = false, onDateChange: (date: LocalDate) -&gt; Unit = {}, shouldCollapse: Boolean = false )</ID>
-    <ID>CyclomaticComplexMethod:LostAndFoundWriteArticle.kt$fun handleSideEffect( sideEffect: LostAndFoundWriteArticleSideEffect, viewModel: LostAndFoundWriteArticleViewModel, context: Context, onWriteComplete: (articleId: Int) -&gt; Unit = {} )</ID>
-    <ID>LongMethod:LostAndFoundWriteArticle.kt$fun handleSideEffect( sideEffect: LostAndFoundWriteArticleSideEffect, viewModel: LostAndFoundWriteArticleViewModel, context: Context, onWriteComplete: (articleId: Int) -&gt; Unit = {} )</ID>
+    <ID>CyclomaticComplexMethod:LostAndFoundWriteArticle.kt$fun handleSideEffect( sideEffect: LostAndFoundWriteArticleSideEffect, viewModel: LostAndFoundWriteArticleViewModel, context: Context, showSnackbar: (String) -&gt; Unit, onWriteComplete: (articleId: Int) -&gt; Unit = {} )</ID>
+    <ID>LongMethod:LostAndFoundWriteArticle.kt$fun handleSideEffect( sideEffect: LostAndFoundWriteArticleSideEffect, viewModel: LostAndFoundWriteArticleViewModel, context: Context, showSnackbar: (String) -&gt; Unit, onWriteComplete: (articleId: Int) -&gt; Unit = {} )</ID>
     <ID>LongMethod:Navigation.kt$fun NavGraphBuilder.koinLostAndFoundGraph( navController: NavController, onBackPressed: () -&gt; Unit )</ID>
     <ID>LongParameterList:LostAndFoundDialog.kt$LostAndFoundDialogStyle$( titleStyle: TextStyle = this.titleStyle, descriptionStyle: TextStyle = this.descriptionStyle, positiveButtonText: String = this.positiveButtonText, negativeButtonText: String = this.negativeButtonText, positiveButtonColors: FilledButtonColors = this.positiveButtonColors, negativeButtonColors: OutlinedBoxButtonColors = this.negativeButtonColors )</ID>
     <ID>LongParameterList:LostAndFoundWriteArticleViewModel.kt$LostAndFoundWriteArticleViewModel$( fileSize: Long, fileType: String, fileName: String, imageUri: Uri, itemIndex: Int, imageIndex: Int )</ID>
-    <ID>LongParameterList:LostAndFoundWriteArticleViewModel.kt$LostAndFoundWriteArticleViewModel$( preSignedUrl: String, fileUrl: String, mediaType: String, mediaSize: Long, imageUri: Uri, itemIndex: Int, imageIndex: Int )</ID>
     <ID>MatchingDeclarationName:EditArticleDoneButton.kt$EditArticleDoneButtonDefaults</ID>
     <ID>MatchingDeclarationName:LostAndFoundFAB.kt$LostAndFoundFABDefaults</ID>
-    <ID>NestedBlockDepth:LostAndFoundWriteArticle.kt$fun handleSideEffect( sideEffect: LostAndFoundWriteArticleSideEffect, viewModel: LostAndFoundWriteArticleViewModel, context: Context, onWriteComplete: (articleId: Int) -&gt; Unit = {} )</ID>
+    <ID>NestedBlockDepth:LostAndFoundWriteArticle.kt$fun handleSideEffect( sideEffect: LostAndFoundWriteArticleSideEffect, viewModel: LostAndFoundWriteArticleViewModel, context: Context, showSnackbar: (String) -&gt; Unit, onWriteComplete: (articleId: Int) -&gt; Unit = {} )</ID>
     <ID>TooManyFunctions:LostAndFoundWriteArticleViewModel.kt$LostAndFoundWriteArticleViewModel : ViewModelContainerHost</ID>
   </CurrentIssues>
 </SmellBaseline>

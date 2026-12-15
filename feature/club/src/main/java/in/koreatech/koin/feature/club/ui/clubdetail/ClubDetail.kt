@@ -69,10 +69,11 @@ import coil.request.ImageRequest
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
-import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.domain.constant.KOIN_WEB_STAGE_URL
 import `in`.koreatech.koin.domain.constant.KOIN_WEB_URL
 import `in`.koreatech.koin.domain.util.ext.formatPhoneNumber
@@ -152,6 +153,7 @@ fun ClubDetail(
     val context = LocalContext.current
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val (koinSnackbarHostState, showSnackbar) = rememberKoinSnackbar()
 
     val listState = rememberLazyListState()
 
@@ -172,7 +174,7 @@ fun ClubDetail(
     val navigator = rememberNavigator()
 
     viewModel.collectSideEffect { sideEffect ->
-        handleSideEffect(sideEffect, context, snackbarHostState)
+        handleSideEffect(sideEffect, context, snackbarHostState, showSnackbar)
     }
 
     LaunchedEffect(Unit, state.clubId) {
@@ -248,16 +250,19 @@ fun ClubDetail(
             }
         },
         snackbarHost = {
-            SnackbarHost(
-                hostState = snackbarHostState,
-                snackbar = { data ->
-                    DetailSnackBar(
-                        message = data.visuals.message,
-                        label = data.visuals.actionLabel,
-                        onLabelClick = { data.performAction() }
-                    )
-                }
-            )
+            Column {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    snackbar = { data ->
+                        DetailSnackBar(
+                            message = data.visuals.message,
+                            label = data.visuals.actionLabel,
+                            onLabelClick = { data.performAction() }
+                        )
+                    }
+                )
+                KoinSnackbarHost(hostState = koinSnackbarHostState)
+            }
         }
     ) { contentPadding ->
 
@@ -864,7 +869,8 @@ fun ClubDetail(
 suspend fun handleSideEffect(
     sideEffect: ClubDetailSideEffect,
     context: Context,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
+    showSnackbar: (String) -> Unit
 ) {
     when (sideEffect) {
         is ClubDetailSideEffect.ShowEmpowermentSnackBar -> {
@@ -879,44 +885,44 @@ suspend fun handleSideEffect(
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(sideEffect.url))
                 context.startActivity(intent)
             } catch (e: Exception) {
-                ToastUtil.getInstance().makeShort(context.getString(R.string.detail_error_incorrect_link))
+                showSnackbar(context.getString(R.string.detail_error_incorrect_link))
             }
         }
         is ClubDetailSideEffect.UnauthorizedError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.DeletePermissionDeniedError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.ClubNotFoundError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.NotClubManagerError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.QnaNotFoundError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.AlreadyLikedError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.AlreadyNotLikedError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.DeleteClubRecruitmentError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.LoadClubRecruitmentError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.LoadClubEventError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.DeleteClubEventError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
         is ClubDetailSideEffect.UnknownError -> {
-            ToastUtil.getInstance().makeShort(sideEffect.messageResId)
+            showSnackbar(context.getString(sideEffect.messageResId))
         }
     }
 }

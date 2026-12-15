@@ -52,6 +52,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButtonColors
 import `in`.koreatech.koin.core.designsystem.component.dialog.ChoiceDialog
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
@@ -91,16 +93,20 @@ fun UserInfoEditScreen(
     val userState = uiState.userState
     val context = LocalContext.current
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect {
         handleSideEffect(
             sideEffect = it,
             context = context,
+            showSnackbar = showSnackbar,
             startTimer = viewModel::startTimer,
             stopTimer = viewModel::stopTimer
         )
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         topBar = {
             KoinTopAppBar2(
                 title = {
@@ -714,6 +720,7 @@ fun UserInfoVerificationCodeVerification(
 fun handleSideEffect(
     sideEffect: UserInfoEditSideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     startTimer: () -> Unit = {},
     stopTimer: () -> Unit = {}
 ) {
@@ -725,30 +732,30 @@ fun handleSideEffect(
         UserInfoEditSideEffect.StartTimer -> startTimer()
         UserInfoEditSideEffect.StopTimer -> stopTimer()
         UserInfoEditSideEffect.InvalidDataError -> {
-            Toast.makeText(context, R.string.user_info_invalid_data_error, Toast.LENGTH_SHORT).show()
+            showSnackbar(context.getString(R.string.user_info_invalid_data_error))
         }
 
         UserInfoEditSideEffect.NicknameOrEmailConflictError -> {
             // API sent 409 when either nickname or email is already in use.
             // Since we allow the user to press the save button only after the nickname conflict check passes,
             // we assume the conflict is due to the email.
-            Toast.makeText(context, R.string.user_info_email_conflict_error, Toast.LENGTH_SHORT).show()
+            showSnackbar(context.getString(R.string.user_info_email_conflict_error))
         }
 
         UserInfoEditSideEffect.PhoneNumberValidateRequiredError -> {
-            Toast.makeText(context, R.string.user_info_phone_number_validate_required_error, Toast.LENGTH_SHORT).show()
+            showSnackbar(context.getString(R.string.user_info_phone_number_validate_required_error))
         }
 
         UserInfoEditSideEffect.UnknownError -> {
-            Toast.makeText(context, R.string.user_info_unknown_error, Toast.LENGTH_SHORT).show()
+            showSnackbar(context.getString(R.string.user_info_unknown_error))
         }
 
         UserInfoEditSideEffect.UnknownUserError -> {
-            Toast.makeText(context, R.string.user_info_user_not_found_error, Toast.LENGTH_SHORT).show()
+            showSnackbar(context.getString(R.string.user_info_user_not_found_error))
         }
 
         UserInfoEditSideEffect.WithdrawalError -> {
-            Toast.makeText(context, R.string.user_info_withdraw_error, Toast.LENGTH_SHORT).show()
+            showSnackbar(context.getString(R.string.user_info_withdraw_error))
         }
 
         UserInfoEditSideEffect.WithdrawalSuccess -> {

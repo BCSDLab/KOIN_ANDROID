@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.club.ui.clubmodify
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -53,6 +52,8 @@ import coil.compose.SubcomposeAsyncImageContent
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
@@ -84,11 +85,14 @@ fun ClubModifyScreen(
     val uiState by viewModel.collectAsState()
     val context = LocalContext.current
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect {
-        handleSideEffect(it, onClubModified, context)
+        handleSideEffect(it, onClubModified, context, showSnackbar)
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = KoinTheme.colors.neutral0,
         topBar = {
@@ -536,20 +540,17 @@ fun ClubModifyScreenImpl(
 fun handleSideEffect(
     sideEffect: ClubModifySideEffect,
     onClubModified: () -> Unit = { },
-    context: Context
+    context: Context,
+    showSnackbar: (String) -> Unit
 ) {
     when (sideEffect) {
         ClubModifySideEffect.ClubModifySuccess -> {
             onClubModified()
         }
 
-        ClubModifySideEffect.ClubImageUploadFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_image_upload_failed), Toast.LENGTH_SHORT).show()
-        }
+        ClubModifySideEffect.ClubImageUploadFailure -> showSnackbar(context.getString(R.string.club_image_upload_failed))
 
-        ClubModifySideEffect.ClubModifyFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_modify_failed), Toast.LENGTH_SHORT).show()
-        }
+        ClubModifySideEffect.ClubModifyFailure -> showSnackbar(context.getString(R.string.club_modify_failed))
     }
 }
 

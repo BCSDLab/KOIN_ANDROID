@@ -3,7 +3,6 @@ package `in`.koreatech.koin.feature.lostandfound.ui.write
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,6 +39,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.EventCategory
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.LostAndFoundAnalyticsConstant
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.MAX_ITEM_COUNT
@@ -94,13 +95,16 @@ fun LostAndFoundWriteArticleImpl(
     onWriteComplete: (articleId: Int) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect {
-        handleSideEffect(it, viewModel, context, onWriteComplete)
+        handleSideEffect(it, viewModel, context, showSnackbar, onWriteComplete)
     }
     val uiState by viewModel.collectAsState()
 
     RebrandKoinTheme {
         Scaffold(
+            snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
             modifier = modifier
                 .fillMaxSize()
                 .consumeWindowInsets(WindowInsets.navigationBars)
@@ -293,6 +297,7 @@ fun handleSideEffect(
     sideEffect: LostAndFoundWriteArticleSideEffect,
     viewModel: LostAndFoundWriteArticleViewModel,
     context: Context,
+    showSnackbar: (String) -> Unit,
     onWriteComplete: (articleId: Int) -> Unit = {}
 ) {
     when (sideEffect) {
@@ -369,16 +374,11 @@ fun handleSideEffect(
         }
 
         LostAndFoundWriteArticleSideEffect.FailedToUploadImage -> {
-            Toast.makeText(
-                context,
-                context.getString(R.string.upload_image_failed),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.upload_image_failed))
         }
 
         LostAndFoundWriteArticleSideEffect.LostAndFoundWriteArticleFailed -> {
-            Toast.makeText(context, context.getString(R.string.write_failed), Toast.LENGTH_SHORT)
-                .show()
+            showSnackbar(context.getString(R.string.write_failed))
         }
     }
 }

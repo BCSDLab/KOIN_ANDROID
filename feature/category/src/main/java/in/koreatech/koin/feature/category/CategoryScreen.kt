@@ -31,10 +31,11 @@ import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.card.FeatureCard
 import `in`.koreatech.koin.core.designsystem.component.icon.IconBadge
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinMainTopBar
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
-import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.feature.category.component.CAMPUS_MENUS
 import `in`.koreatech.koin.feature.category.component.CategoryMenuId
 import `in`.koreatech.koin.feature.category.component.CategoryMenuList
@@ -54,6 +55,8 @@ fun CategoryScreen(
     val context = LocalContext.current
     val navigator = rememberNavigator()
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect { effect ->
         when (effect) {
             is CategorySideEffect.NavigateToMenu ->
@@ -62,13 +65,14 @@ fun CategoryScreen(
                         context.startActivity(intent)
                     } catch (e: ActivityNotFoundException) {
                         Timber.e(e)
-                        ToastUtil.getInstance().makeShort(context.getString(R.string.category_cannot_open_link))
+                        showSnackbar(context.getString(R.string.category_cannot_open_link))
                     }
                 }
         }
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.statusBars
     ) { paddingValues ->

@@ -32,13 +32,12 @@ import `in`.koreatech.koin.core.analytics.TimetableAnalyticsConstant
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarDuration
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarResult
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.designsystem.util.enableEdgeToEdgeWithLightStatusBar
-import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.databinding.ActivityTimetableSemesterBinding
 import `in`.koreatech.koin.domain.model.timetable.response.TimetableFrame
 import `in`.koreatech.koin.feature.timetable.model.SemesterModel
@@ -95,7 +94,7 @@ class TimetableSemesterActivity : ComponentActivity() {
             KoinTheme {
                 val dialogUiState by viewModel.dialogUiState.collectAsStateWithLifecycle()
                 val sideEffect by viewModel.sideEffect.collectAsStateWithLifecycle()
-                val snackBarHost = rememberKoinSnackbarHostState()
+                val (snackBarHost, showSnackbar) = rememberKoinSnackbar()
 
                 val screenState by viewModel.screenState.collectAsStateWithLifecycle()
 
@@ -256,7 +255,7 @@ class TimetableSemesterActivity : ComponentActivity() {
                         }
 
                         is SemesterSideEffect.Toast -> {
-                            ToastUtil.getInstance().makeShort(effect.message)
+                            showSnackbar(effect.message)
                             viewModel.updateSideEffect(SemesterSideEffect.Nothing)
                         }
 

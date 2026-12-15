@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.club.ui.clubcreate
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -54,6 +53,8 @@ import coil.compose.SubcomposeAsyncImage
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
@@ -87,11 +88,14 @@ fun ClubCreateScreen(
     val context = LocalContext.current
     val uiState by viewModel.collectAsState()
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect {
-        handleSideEffect(it, onClubCreated, context)
+        handleSideEffect(it, onClubCreated, context, showSnackbar)
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = KoinTheme.colors.neutral0,
         topBar = {
@@ -629,16 +633,17 @@ fun ClubCreateScreenImpl(
 fun handleSideEffect(
     sideEffect: ClubCreateSideEffect,
     onClubCreated: () -> Unit = { },
-    context: Context
+    context: Context,
+    showSnackbar: (String) -> Unit
 ) {
     when (sideEffect) {
         ClubCreateSideEffect.ClubCreateSuccess -> {
             onClubCreated()
         }
 
-        ClubCreateSideEffect.ClubImageUploadFailure -> Toast.makeText(context, R.string.club_image_upload_failed, Toast.LENGTH_SHORT).show()
+        ClubCreateSideEffect.ClubImageUploadFailure -> showSnackbar(context.getString(R.string.club_image_upload_failed))
 
-        ClubCreateSideEffect.ClubCreateFailure -> Toast.makeText(context, R.string.club_create_failed, Toast.LENGTH_SHORT).show()
+        ClubCreateSideEffect.ClubCreateFailure -> showSnackbar(context.getString(R.string.club_create_failed))
     }
 }
 

@@ -32,6 +32,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.EventCategory
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.LostAndFoundAnalyticsConstant
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.R
@@ -63,7 +65,10 @@ fun LostAndFoundDetail(
     navigateToReport: (articleId: Int) -> Unit = {},
     navigateToModify: (articleId: Int) -> Unit = {}
 ) {
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         containerColor = RebrandKoinTheme.colors.neutral0,
         topBar = {
             KoinTopAppBar2(
@@ -137,7 +142,7 @@ fun LostAndFoundDetail(
         }
 
         viewModel.collectSideEffect {
-            handleSideEffect(it, context, navigateToArticleList)
+            handleSideEffect(it, context, showSnackbar, navigateToArticleList)
         }
 
         Column(
@@ -292,6 +297,7 @@ fun LostAndFoundDetail(
 private fun handleSideEffect(
     sideEffect: LostAndFoundDetailSideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     navigateToArticleList: (cancelRefresh: Boolean) -> Unit = {}
 ) {
     when (sideEffect) {
@@ -305,11 +311,7 @@ private fun handleSideEffect(
         }
 
         LostAndFoundDetailSideEffect.DeleteArticleFailed -> {
-            Toast.makeText(
-                context,
-                context.getString(R.string.detail_delete_failed_toast),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.detail_delete_failed_toast))
         }
 
         LostAndFoundDetailSideEffect.DeletedArticle -> {
@@ -322,11 +324,7 @@ private fun handleSideEffect(
         }
 
         LostAndFoundDetailSideEffect.UpdateFoundFail -> {
-            Toast.makeText(
-                context,
-                context.getString(R.string.lost_and_found_update_found_fail),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.lost_and_found_update_found_fail))
         }
     }
 }

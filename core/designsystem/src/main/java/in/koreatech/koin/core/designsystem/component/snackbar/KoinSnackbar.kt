@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +27,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
+import kotlinx.coroutines.launch
 
 object KoinSnackbarDefaults {
     private val snackbarTextStyle
@@ -69,6 +72,17 @@ data class KoinSnackbarStyle(
     val snackbarInnerPadding: PaddingValues,
     val snackbarCornerShape: Shape
 )
+
+@Composable
+fun rememberKoinSnackbar(): Pair<KoinSnackbarHostState, ((String) -> Unit)> {
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
+    return remember(snackbarHostState, scope) { snackbarHostState to showSnackbar }
+}
 
 @Composable
 fun KoinSnackbar(

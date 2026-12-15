@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.LostAndFoundAnalyticsConstant
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.R
@@ -36,12 +38,15 @@ fun LostAndFoundReport(
 
     val uiState by viewModel.collectAsState()
 
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
     viewModel.collectSideEffect {
-        handleSideEffect(sideEffect = it, context = context, onSuccess = onSuccess)
+        handleSideEffect(sideEffect = it, context = context, showSnackbar = showSnackbar, onSuccess = onSuccess)
     }
 
     RebrandKoinTheme {
         Scaffold(
+            snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 KoinTopAppBar2(
                     title = {
@@ -84,6 +89,7 @@ fun LostAndFoundReport(
 fun handleSideEffect(
     sideEffect: LostAndFoundReportSideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     onSuccess: () -> Unit
 ) {
     when (sideEffect) {
@@ -98,11 +104,7 @@ fun handleSideEffect(
 
         is LostAndFoundReportSideEffect.ReportFailure -> {
             Timber.d("Failed to report article ${sideEffect.reason}")
-            Toast.makeText(
-                context,
-                context.getString(R.string.report_failed),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.report_failed))
         }
     }
 }
