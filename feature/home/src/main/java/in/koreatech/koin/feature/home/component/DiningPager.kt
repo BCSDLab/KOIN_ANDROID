@@ -192,7 +192,7 @@ private fun DiningPagerContent(
 
             Spacer(modifier = Modifier.width(4.dp))
 
-            when(data.diningState) {
+            when (data.diningState) {
                 DiningState.DiningSoldOut -> {
                     CompositionLocalProvider(LocalTextStyle provides RebrandKoinTheme.typography.regular10) {
                         TextChip2(
