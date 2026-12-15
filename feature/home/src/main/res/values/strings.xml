@@ -33,7 +33,7 @@
     <string name="bus_timetable">버스 시간표</string>
     <string name="bus_timetable_description">노선 별 출발 시간</string>
     <string name="view_more">조회하기 →</string>
-    <string name="bus_route">버스 노선 조회</string>
+    <string name="bus_route">교통편 조회하기</string>
     <string name="bus_route_description">가장 빠른 버스 찾기</string>
     <string name="view_all">전체보기</string>
 
