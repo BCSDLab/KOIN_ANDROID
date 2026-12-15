@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.club.ui.clublist
 
 import android.app.Activity
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -28,14 +27,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +46,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
@@ -67,11 +65,11 @@ import `in`.koreatech.koin.feature.club.model.clubCategories
 import `in`.koreatech.koin.feature.club.model.clubSortType
 import `in`.koreatech.koin.feature.club.model.clubSortTypeWithRecruitment
 import `in`.koreatech.koin.feature.club.navigation.DEEPLINK_CLUB_LIST
-import `in`.koreatech.koin.feature.club.ui.clubdetail.component.snackbar.DetailSnackBar
 import `in`.koreatech.koin.feature.club.utils.ellipsize
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -88,11 +86,15 @@ fun ClubListScreen(
     val context = LocalContext.current
     val navigator = rememberNavigator()
 
-    viewModel.collectSideEffect {
-        handleSideEffect(it, viewModel, context, navigateToCreateClub)
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
     }
 
-    val snackbarHostState = remember { SnackbarHostState() }
+    viewModel.collectSideEffect {
+        handleSideEffect(it, viewModel, context, showSnackbar, navigateToCreateClub)
+    }
 
     LaunchedEffect(uiState.isInitialized) {
         if (!uiState.isInitialized) return@LaunchedEffect
@@ -102,8 +104,7 @@ fun ClubListScreen(
     LaunchedEffect(isClubCreated) {
         if (isClubCreated) {
             snackbarHostState.showSnackbar(
-                message = context.getString(R.string.club_create_success_snackbar),
-                duration = SnackbarDuration.Short
+                message = context.getString(R.string.club_create_success_snackbar)
             )
             resetClubCreatedState()
         }
@@ -129,16 +130,9 @@ fun ClubListScreen(
             )
         },
         snackbarHost = {
-            SnackbarHost(
+            KoinSnackbarHost(
                 hostState = snackbarHostState,
-                snackbar = { data ->
-                    DetailSnackBar(
-                        modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues()),
-                        message = data.visuals.message,
-                        label = data.visuals.actionLabel,
-                        onLabelClick = { data.performAction() }
-                    )
-                }
+                modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues())
             )
         },
         // Let's try to draw content behind the system bars
@@ -492,6 +486,7 @@ fun handleSideEffect(
     sideEffect: ClubListSideEffect,
     viewModel: ClubListViewModel,
     context: Context,
+    showSnackbar: (String) -> Unit,
     navigateToCreateClub: () -> Unit = { }
 ) {
     when (sideEffect) {
@@ -500,9 +495,9 @@ fun handleSideEffect(
         }
 
         ClubListSideEffect.NavigateToCreateClub -> navigateToCreateClub()
-        ClubListSideEffect.ClubDislikeFailed -> Toast.makeText(context, R.string.club_list_dislike_failed, Toast.LENGTH_SHORT).show()
-        ClubListSideEffect.ClubLikeFailed -> Toast.makeText(context, R.string.club_list_like_failed, Toast.LENGTH_SHORT).show()
-        ClubListSideEffect.ClubsFetchFailed -> Toast.makeText(context, R.string.club_list_fetch_failed, Toast.LENGTH_SHORT).show()
+        ClubListSideEffect.ClubDislikeFailed -> showSnackbar(context.getString(R.string.club_list_dislike_failed))
+        ClubListSideEffect.ClubLikeFailed -> showSnackbar(context.getString(R.string.club_list_like_failed))
+        ClubListSideEffect.ClubsFetchFailed -> showSnackbar(context.getString(R.string.club_list_fetch_failed))
     }
 }
 

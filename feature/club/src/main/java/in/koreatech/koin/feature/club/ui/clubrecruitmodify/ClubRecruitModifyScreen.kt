@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,8 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.SubcomposeAsyncImage
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.util.shortNameRes
@@ -66,6 +69,7 @@ import `in`.koreatech.koin.feature.club.component.KoinClubExtraSmallDialog
 import `in`.koreatech.koin.feature.club.component.KoinClubExtraSmallDialogDanger
 import `in`.koreatech.koin.feature.club.utils.pickMedia
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -80,8 +84,14 @@ fun ClubRecruitModifyScreen(
     val context = LocalContext.current
     val uiState by viewModel.collectAsState()
 
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
     viewModel.collectSideEffect { sideEffect ->
-        handleSideEffect(sideEffect, context, onRecruitModified, onNavigateUp)
+        handleSideEffect(sideEffect, context, showSnackbar, onRecruitModified, onNavigateUp)
     }
 
     BackHandler {
@@ -89,6 +99,7 @@ fun ClubRecruitModifyScreen(
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = KoinTheme.colors.neutral0,
         topBar = {
@@ -412,19 +423,16 @@ fun ClubRecruitCreateScreenImpl(
 fun handleSideEffect(
     sideEffect: ClubRecruitModifySideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     onCreateSuccess: () -> Unit = {},
     onNavigateUp: () -> Unit = {}
 ) {
     when (sideEffect) {
-        is ClubRecruitModifySideEffect.ClubImageUploadFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_image_upload_failed), Toast.LENGTH_SHORT).show()
-        }
+        is ClubRecruitModifySideEffect.ClubImageUploadFailure -> showSnackbar(context.getString(R.string.club_image_upload_failed))
         is ClubRecruitModifySideEffect.RecruitModifySuccess -> {
             onCreateSuccess()
         }
-        is ClubRecruitModifySideEffect.RecruitModifyFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_recruit_create_error_create_failure), Toast.LENGTH_SHORT).show()
-        }
+        is ClubRecruitModifySideEffect.RecruitModifyFailure -> showSnackbar(context.getString(R.string.club_recruit_create_error_create_failure))
         is ClubRecruitModifySideEffect.NavigateUp -> {
             onNavigateUp()
         }

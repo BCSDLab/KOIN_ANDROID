@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,16 +32,18 @@ import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.card.FeatureCard
 import `in`.koreatech.koin.core.designsystem.component.icon.IconBadge
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinMainTopBar
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
-import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.feature.category.component.CAMPUS_MENUS
 import `in`.koreatech.koin.feature.category.component.CategoryMenuId
 import `in`.koreatech.koin.feature.category.component.CategoryMenuList
 import `in`.koreatech.koin.feature.category.component.OTHER_MENUS
 import `in`.koreatech.koin.feature.category.component.TRANSPORT_MENUS
 import `in`.koreatech.koin.feature.category.navigation.CategoryNavigationHandler
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 import timber.log.Timber
@@ -54,6 +57,12 @@ fun CategoryScreen(
     val context = LocalContext.current
     val navigator = rememberNavigator()
 
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
     viewModel.collectSideEffect { effect ->
         when (effect) {
             is CategorySideEffect.NavigateToMenu ->
@@ -62,13 +71,14 @@ fun CategoryScreen(
                         context.startActivity(intent)
                     } catch (e: ActivityNotFoundException) {
                         Timber.e(e)
-                        ToastUtil.getInstance().makeShort(context.getString(R.string.category_cannot_open_link))
+                        showSnackbar(context.getString(R.string.category_cannot_open_link))
                     }
                 }
         }
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.statusBars
     ) { paddingValues ->

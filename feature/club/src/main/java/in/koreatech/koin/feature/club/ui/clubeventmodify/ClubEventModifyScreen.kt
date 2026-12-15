@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +57,8 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.SubcomposeAsyncImage
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.util.shortNameRes
@@ -78,6 +81,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -92,8 +96,14 @@ fun ClubEventModifyScreen(
     val context = LocalContext.current
     val uiState by viewModel.collectAsState()
 
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
     viewModel.collectSideEffect { sideEffect ->
-        handleSideEffect(sideEffect, context, onEventModified, onNavigateUp)
+        handleSideEffect(sideEffect, context, showSnackbar, onEventModified, onNavigateUp)
     }
 
     BackHandler {
@@ -101,6 +111,7 @@ fun ClubEventModifyScreen(
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = KoinTheme.colors.neutral0,
         topBar = {
@@ -548,19 +559,16 @@ fun ClubEventCreateScreenImpl(
 fun handleSideEffect(
     sideEffect: ClubEventModifySideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     onCreateSuccess: () -> Unit = {},
     onNavigateUp: () -> Unit = {}
 ) {
     when (sideEffect) {
-        is ClubEventModifySideEffect.ClubImageUploadFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_image_upload_failed), Toast.LENGTH_SHORT).show()
-        }
+        is ClubEventModifySideEffect.ClubImageUploadFailure -> showSnackbar(context.getString(R.string.club_image_upload_failed))
         is ClubEventModifySideEffect.EventCreateSuccess -> {
             onCreateSuccess()
         }
-        is ClubEventModifySideEffect.EventCreateFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_event_modify_error_failure), Toast.LENGTH_SHORT).show()
-        }
+        is ClubEventModifySideEffect.EventCreateFailure -> showSnackbar(context.getString(R.string.club_event_modify_error_failure))
         is ClubEventModifySideEffect.LoadClubEventError -> context.let {
             Toast.makeText(it, it.getString(R.string.club_event_modify_error_load), Toast.LENGTH_SHORT).show()
             onNavigateUp()
@@ -568,9 +576,7 @@ fun handleSideEffect(
         is ClubEventModifySideEffect.NavigateUp -> {
             onNavigateUp()
         }
-        is ClubEventModifySideEffect.MaxImageLimit -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_event_max_image_error), Toast.LENGTH_SHORT).show()
-        }
+        is ClubEventModifySideEffect.MaxImageLimit -> showSnackbar(context.getString(R.string.club_event_max_image_error))
     }
 }
 

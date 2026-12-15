@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.club.ui.clubmodify
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -34,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +53,8 @@ import coil.compose.SubcomposeAsyncImageContent
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
@@ -70,6 +72,7 @@ import `in`.koreatech.koin.feature.club.model.ClubCategories
 import `in`.koreatech.koin.feature.club.model.clubCategories
 import `in`.koreatech.koin.feature.club.utils.pickMedia
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -84,11 +87,18 @@ fun ClubModifyScreen(
     val uiState by viewModel.collectAsState()
     val context = LocalContext.current
 
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
     viewModel.collectSideEffect {
-        handleSideEffect(it, onClubModified, context)
+        handleSideEffect(it, onClubModified, context, showSnackbar)
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         containerColor = KoinTheme.colors.neutral0,
         topBar = {
@@ -536,20 +546,17 @@ fun ClubModifyScreenImpl(
 fun handleSideEffect(
     sideEffect: ClubModifySideEffect,
     onClubModified: () -> Unit = { },
-    context: Context
+    context: Context,
+    showSnackbar: (String) -> Unit
 ) {
     when (sideEffect) {
         ClubModifySideEffect.ClubModifySuccess -> {
             onClubModified()
         }
 
-        ClubModifySideEffect.ClubImageUploadFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_image_upload_failed), Toast.LENGTH_SHORT).show()
-        }
+        ClubModifySideEffect.ClubImageUploadFailure -> showSnackbar(context.getString(R.string.club_image_upload_failed))
 
-        ClubModifySideEffect.ClubModifyFailure -> context.let {
-            Toast.makeText(it, it.getString(R.string.club_modify_failed), Toast.LENGTH_SHORT).show()
-        }
+        ClubModifySideEffect.ClubModifyFailure -> showSnackbar(context.getString(R.string.club_modify_failed))
     }
 }
 

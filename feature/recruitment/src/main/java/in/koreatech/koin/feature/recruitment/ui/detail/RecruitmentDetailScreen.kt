@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -36,10 +37,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
-import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.feature.recruitment.R
 import `in`.koreatech.koin.feature.recruitment.model.RecruitmentCategory
 import `in`.koreatech.koin.feature.recruitment.model.RecruitmentLocation
@@ -53,6 +56,7 @@ import `in`.koreatech.koin.feature.recruitment.ui.detail.component.RecruitmentRo
 import `in`.koreatech.koin.feature.recruitment.ui.detail.component.RecruitmentTextSection
 import `in`.koreatech.koin.feature.recruitment.ui.detail.component.RecruitmentTitleSection
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -77,13 +81,19 @@ fun RecruitmentDetailScreen(
         }
     }
 
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             RecruitmentDetailSideEffect.ShowLoadError ->
-                ToastUtil.getInstance().makeShort(context.getString(R.string.recruitment_load_error))
+                showSnackbar(context.getString(R.string.recruitment_load_error))
 
             RecruitmentDetailSideEffect.ShowDeleteError ->
-                ToastUtil.getInstance().makeShort(context.getString(R.string.recruitment_delete_error))
+                showSnackbar(context.getString(R.string.recruitment_delete_error))
 
             RecruitmentDetailSideEffect.DeleteSuccess -> onTopbarBackClick()
 
@@ -105,6 +115,7 @@ fun RecruitmentDetailScreen(
     }
 
     RecruitmentDetailScreenImpl(
+        snackbarHostState = snackbarHostState,
         state = state,
         onTopbarBackClick = onTopbarBackClick,
         onMoreClick = { viewModel.updateMoreMenuVisible(true) },
@@ -141,6 +152,7 @@ fun RecruitmentDetailScreen(
 @Suppress("LongParameterList")
 @Composable
 private fun RecruitmentDetailScreenImpl(
+    snackbarHostState: KoinSnackbarHostState = rememberKoinSnackbarHostState(),
     state: RecruitmentDetailState,
     modifier: Modifier = Modifier,
     onTopbarBackClick: () -> Unit = {},
@@ -154,6 +166,7 @@ private fun RecruitmentDetailScreenImpl(
     onCheckApplicantsClick: () -> Unit = {}
 ) {
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier,
         containerColor = RebrandKoinTheme.colors.neutral50,
         topBar = {

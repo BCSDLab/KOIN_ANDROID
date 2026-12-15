@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -365,6 +364,7 @@ fun DiningDetailScreen(
             initialPage = if (initialPage != -1) initialPage else viewModel.getInitialPage(),
             refreshDining = viewModel::refreshDining,
             onDateClick = viewModel::setSelectedDate,
+            showSnackbar = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
             onReport = viewModel::requestSoldOutReport
         )
     }
@@ -382,6 +382,7 @@ private fun DiningDetailScreenImpl(
     initialPage: Int = 0,
     refreshDining: () -> Unit = {},
     onDateClick: (Date) -> Unit = {},
+    showSnackbar: (String) -> Unit,
     onReport: (DiningPlace) -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
@@ -634,7 +635,7 @@ private fun DiningDetailScreenImpl(
                                                 }
                                             }
                                         } else {
-                                            Toast.makeText(context, context.getString(R.string.kakao_share_unable), Toast.LENGTH_SHORT).show()
+                                            showSnackbar(context.getString(R.string.kakao_share_unable))
                                         }
                                     },
                                     reportIcon = {
@@ -1187,6 +1188,7 @@ private fun handleSideEffect(
 @Composable
 private fun DiningScreenPreview() {
     DiningDetailScreenImpl(
+        showSnackbar = {},
         diningList = persistentListOf(
             previewDining(
                 place = "A코너",

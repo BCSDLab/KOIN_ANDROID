@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.chat.ui.groupchat
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,6 +48,9 @@ import `in`.koreatech.koin.core.analytics.EventCategory
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.input.KoinChatInput
 import `in`.koreatech.koin.core.designsystem.component.input.KoinChatInputDefaults
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.domain.model.chat.ChatDomainType
 import `in`.koreatech.koin.feature.chat.R
@@ -61,6 +63,7 @@ import `in`.koreatech.koin.feature.chat.ui.component.ChatReadViewModel
 import `in`.koreatech.koin.feature.chat.ui.component.ChatTopBar
 import `in`.koreatech.koin.feature.chat.util.handleSelectedImages
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
@@ -91,8 +94,15 @@ fun GroupChatScreen(
         }
     }
 
-    viewModel.collectSideEffect { handleSideEffect(it, context) }
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
+    viewModel.collectSideEffect { handleSideEffect(it, context, showSnackbar) }
     GroupChatScreenImpl(
+        snackbarHostState = snackbarHostState,
         state = state,
         onNavigationIconClick = { onBackPressedDispatcher?.onBackPressed() },
         onChatInputValueChange = viewModel::onChatInputValueChange,
@@ -120,7 +130,8 @@ private fun GroupChatScreenImpl(
     uploadImage: (Long, String, String, Uri) -> Unit,
     onSendClick: () -> Unit,
     onReadMessage: suspend (String, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    snackbarHostState: KoinSnackbarHostState = rememberKoinSnackbarHostState()
 ) {
     val scrollState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
@@ -137,6 +148,7 @@ private fun GroupChatScreenImpl(
             state.arrival,
             state.departureTime
         )
+
         else -> room?.title.orEmpty()
     }
 
@@ -150,6 +162,7 @@ private fun GroupChatScreenImpl(
     }
 
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         modifier = modifier.imePadding(),
         topBar = {
             ChatTopBar(
@@ -180,7 +193,9 @@ private fun GroupChatScreenImpl(
             .exclude(WindowInsets.ime),
         containerColor = RebrandKoinTheme.colors.neutral0
     ) { contentPadding ->
-        Box(Modifier.padding(contentPadding).fillMaxSize()) {
+        Box(Modifier
+            .padding(contentPadding)
+            .fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = scrollState,
@@ -225,13 +240,18 @@ private fun GroupChatScreenImpl(
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
             Box(
-                modifier = Modifier.fillMaxSize().background(RebrandKoinTheme.colors.neutral0),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(RebrandKoinTheme.colors.neutral0),
                 contentAlignment = Alignment.Center
             ) {
                 ChatImage(imageUrl = imageUrl, modifier = Modifier.fillMaxSize())
                 IconButton(
                     onClick = { expandedImageUrl = null },
-                    modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(24.dp)
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(24.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
@@ -244,14 +264,14 @@ private fun GroupChatScreenImpl(
     }
 }
 
-private fun handleSideEffect(sideEffect: GroupChatSideEffect, context: Context) {
+private fun handleSideEffect(sideEffect: GroupChatSideEffect, context: Context, showSnackbar: (String) -> Unit) {
     val messageRes = when (sideEffect) {
         GroupChatSideEffect.FailedToLoadChatRoom -> R.string.failed_to_load_chat_room
         GroupChatSideEffect.FailedToLoadMessages -> R.string.failed_to_load_messages
         GroupChatSideEffect.FailedToSendMessage -> R.string.failed_to_send_message
         GroupChatSideEffect.FailedToUploadImage -> R.string.failed_to_upload_image
     }
-    Toast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT).show()
+    showSnackbar(context.getString(messageRes))
 }
 
 @Preview(showBackground = true)

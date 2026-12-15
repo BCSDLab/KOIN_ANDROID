@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,7 +39,6 @@ import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.designsystem.util.enableEdgeToEdgeWithLightStatusBar
-import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.databinding.ActivityTimetableSemesterBinding
 import `in`.koreatech.koin.domain.model.timetable.response.TimetableFrame
 import `in`.koreatech.koin.feature.timetable.model.SemesterModel
@@ -50,6 +50,7 @@ import `in`.koreatech.koin.feature.timetable.view.dialog.EditTimetableFrameDialo
 import `in`.koreatech.koin.feature.timetable.view.dialog.RequestLoginDialog
 import `in`.koreatech.koin.feature.timetable.viewmodel.ScreenStateUIMode
 import `in`.koreatech.koin.feature.timetable.viewmodel.SemesterViewModel
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @AndroidEntryPoint
@@ -96,6 +97,7 @@ class TimetableSemesterActivity : ComponentActivity() {
                 val dialogUiState by viewModel.dialogUiState.collectAsStateWithLifecycle()
                 val sideEffect by viewModel.sideEffect.collectAsStateWithLifecycle()
                 val snackBarHost = rememberKoinSnackbarHostState()
+                val scope = rememberCoroutineScope()
 
                 val screenState by viewModel.screenState.collectAsStateWithLifecycle()
 
@@ -256,7 +258,7 @@ class TimetableSemesterActivity : ComponentActivity() {
                         }
 
                         is SemesterSideEffect.Toast -> {
-                            ToastUtil.getInstance().makeShort(effect.message)
+                            scope.launch { snackBarHost.showSnackbar(effect.message) }
                             viewModel.updateSideEffect(SemesterSideEffect.Nothing)
                         }
 

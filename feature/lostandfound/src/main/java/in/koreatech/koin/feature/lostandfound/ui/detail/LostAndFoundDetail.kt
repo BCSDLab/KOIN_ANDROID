@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
@@ -32,6 +33,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import `in`.koreatech.koin.core.analytics.EventCategory
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.LostAndFoundAnalyticsConstant
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.R
@@ -46,6 +49,7 @@ import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.DetailFoundS
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.DetailHeader
 import `in`.koreatech.koin.feature.lostandfound.ui.detail.component.RecentArticleList
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -63,7 +67,14 @@ fun LostAndFoundDetail(
     navigateToReport: (articleId: Int) -> Unit = {},
     navigateToModify: (articleId: Int) -> Unit = {}
 ) {
+    val snackbarHostState = rememberKoinSnackbarHostState()
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
     Scaffold(
+        snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
         containerColor = RebrandKoinTheme.colors.neutral0,
         topBar = {
             KoinTopAppBar2(
@@ -137,7 +148,7 @@ fun LostAndFoundDetail(
         }
 
         viewModel.collectSideEffect {
-            handleSideEffect(it, context, navigateToArticleList)
+            handleSideEffect(it, context, showSnackbar, navigateToArticleList)
         }
 
         Column(
@@ -292,6 +303,7 @@ fun LostAndFoundDetail(
 private fun handleSideEffect(
     sideEffect: LostAndFoundDetailSideEffect,
     context: Context,
+    showSnackbar: (String) -> Unit,
     navigateToArticleList: (cancelRefresh: Boolean) -> Unit = {}
 ) {
     when (sideEffect) {
@@ -305,11 +317,7 @@ private fun handleSideEffect(
         }
 
         LostAndFoundDetailSideEffect.DeleteArticleFailed -> {
-            Toast.makeText(
-                context,
-                context.getString(R.string.detail_delete_failed_toast),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.detail_delete_failed_toast))
         }
 
         LostAndFoundDetailSideEffect.DeletedArticle -> {
@@ -322,11 +330,7 @@ private fun handleSideEffect(
         }
 
         LostAndFoundDetailSideEffect.UpdateFoundFail -> {
-            Toast.makeText(
-                context,
-                context.getString(R.string.lost_and_found_update_found_fail),
-                Toast.LENGTH_SHORT
-            ).show()
+            showSnackbar(context.getString(R.string.lost_and_found_update_found_fail))
         }
     }
 }
