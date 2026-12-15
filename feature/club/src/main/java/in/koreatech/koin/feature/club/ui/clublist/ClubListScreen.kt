@@ -131,8 +131,7 @@ fun ClubListScreen(
         },
         snackbarHost = {
             KoinSnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues())
+                hostState = snackbarHostState
             )
         },
         // Let's try to draw content behind the system bars
