@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -207,7 +208,7 @@ private fun DiningSection(
         text = {
             Text(
                 text = stringResource(R.string.dining_section),
-                style = RebrandKoinTheme.typography.medium18
+                style = RebrandKoinTheme.typography.medium18.copy(fontWeight = FontWeight.SemiBold)
             )
         },
         more = {
