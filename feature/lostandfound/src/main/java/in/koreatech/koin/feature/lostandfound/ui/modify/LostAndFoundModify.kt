@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,7 +34,7 @@ import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.LostAndFoundAnalyticsConstant
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.R
@@ -48,7 +47,6 @@ import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory
 import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory.Companion.getCategoryKoreanWord
 import `in`.koreatech.koin.feature.lostandfound.enums.LostOrFoundType
 import java.time.LocalDate
-import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -97,11 +95,7 @@ fun LostAndFoundWriteArticleImpl(
 
     val loggingLostOrFound = remember(uiState.lostOrFoundType) { if (uiState.lostOrFoundType == LostOrFoundType.FOUND) "습득물" else "분실물" }
 
-    val snackbarHostState = rememberKoinSnackbarHostState()
-    val scope = rememberCoroutineScope()
-    val showSnackbar: (String) -> Unit = { message ->
-        scope.launch { snackbarHostState.showSnackbar(message) }
-    }
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
 
     viewModel.collectSideEffect {
         handleSideEffect(

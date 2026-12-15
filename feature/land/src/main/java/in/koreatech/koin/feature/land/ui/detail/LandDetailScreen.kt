@@ -40,7 +40,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,7 +64,7 @@ import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.RealEstateAnalyticsConstant
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.land.R
@@ -74,7 +73,6 @@ import `in`.koreatech.koin.feature.land.components.LandStatus
 import `in`.koreatech.koin.feature.land.model.LandDetailUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -88,15 +86,14 @@ internal fun LandDetailScreen(
     val loadState = state.loadState
     val loaded = loadState as? LandDetailState.LoadState.Loaded
     val context = LocalContext.current
-    val snackbarHostState = rememberKoinSnackbarHostState()
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
     val callUnavailable = stringResource(R.string.land_detail_call_unavailable)
     val permissionDenied = stringResource(R.string.land_detail_call_permission_denied)
-    val coroutineScope = rememberCoroutineScope()
     val callPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             viewModel.onPhoneClick()
         } else {
-            coroutineScope.launch { snackbarHostState.showSnackbar(permissionDenied) }
+            showSnackbar(permissionDenied)
         }
     }
 

@@ -28,7 +28,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -41,7 +40,7 @@ import `in`.koreatech.koin.core.analytics.EventCategory
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.LostAndFoundAnalyticsConstant
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.lostandfound.MAX_ITEM_COUNT
@@ -57,7 +56,6 @@ import `in`.koreatech.koin.feature.lostandfound.enums.LostOrFoundType
 import `in`.koreatech.koin.feature.lostandfound.ui.write.component.WriteArticleAddItemButton
 import `in`.koreatech.koin.feature.lostandfound.ui.write.component.WriteArticleItemChip
 import java.time.LocalDate
-import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -97,11 +95,7 @@ fun LostAndFoundWriteArticleImpl(
     onWriteComplete: (articleId: Int) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val snackbarHostState = rememberKoinSnackbarHostState()
-    val scope = rememberCoroutineScope()
-    val showSnackbar: (String) -> Unit = { message ->
-        scope.launch { snackbarHostState.showSnackbar(message) }
-    }
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
 
     viewModel.collectSideEffect {
         handleSideEffect(it, viewModel, context, showSnackbar, onWriteComplete)

@@ -34,7 +34,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +54,7 @@ import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
@@ -75,7 +74,6 @@ import `in`.koreatech.koin.feature.club.model.ClubCategories
 import `in`.koreatech.koin.feature.club.model.clubCategories
 import `in`.koreatech.koin.feature.club.utils.pickMedia
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -90,11 +88,7 @@ fun ClubCreateScreen(
     val context = LocalContext.current
     val uiState by viewModel.collectAsState()
 
-    val snackbarHostState = rememberKoinSnackbarHostState()
-    val scope = rememberCoroutineScope()
-    val showSnackbar: (String) -> Unit = { message ->
-        scope.launch { snackbarHostState.showSnackbar(message) }
-    }
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
 
     viewModel.collectSideEffect {
         handleSideEffect(it, onClubCreated, context, showSnackbar)

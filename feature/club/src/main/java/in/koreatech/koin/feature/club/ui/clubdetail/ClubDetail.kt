@@ -70,7 +70,7 @@ import `in`.koreatech.koin.core.analytics.AnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.navigation.utils.rememberNavigator
@@ -153,7 +153,7 @@ fun ClubDetail(
     val context = LocalContext.current
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val koinSnackbarHostState = rememberKoinSnackbarHostState()
+    val (koinSnackbarHostState, showSnackbar) = rememberKoinSnackbar()
 
     val listState = rememberLazyListState()
 
@@ -174,9 +174,7 @@ fun ClubDetail(
     val navigator = rememberNavigator()
 
     viewModel.collectSideEffect { sideEffect ->
-        handleSideEffect(sideEffect, context, snackbarHostState) { message ->
-            scope.launch { koinSnackbarHostState.showSnackbar(message) }
-        }
+        handleSideEffect(sideEffect, context, snackbarHostState, showSnackbar)
     }
 
     LaunchedEffect(Unit, state.clubId) {

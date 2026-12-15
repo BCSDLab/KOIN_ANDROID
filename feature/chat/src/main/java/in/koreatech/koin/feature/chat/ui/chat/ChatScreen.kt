@@ -54,6 +54,7 @@ import `in`.koreatech.koin.core.designsystem.component.input.KoinChatInput
 import `in`.koreatech.koin.core.designsystem.component.input.KoinChatInputDefaults
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.chat.R
@@ -95,11 +96,7 @@ fun ChatScreen(
             viewModel.stopReceivingMessages()
         }
     }
-    val snackbarHostState = rememberKoinSnackbarHostState()
-    val scope = rememberCoroutineScope()
-    val showSnackbar: (String) -> Unit = { message ->
-        scope.launch { snackbarHostState.showSnackbar(message) }
-    }
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
 
     viewModel.collectSideEffect { effect ->
         handleSideEffect(effect, context, showSnackbar, navigateToChatList) { backDispatcher?.onBackPressed() }

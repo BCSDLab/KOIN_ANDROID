@@ -118,7 +118,7 @@ import `in`.koreatech.koin.core.camera.ui.KoinCamera
 import `in`.koreatech.koin.core.designsystem.component.chip.TextChip2
 import `in`.koreatech.koin.core.designsystem.component.chip.TextChipDefaults
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
+import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.tab.KoinTabRow
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.noRippleClickable
@@ -175,7 +175,7 @@ fun DiningDetailScreen(
     val diningReportState = diningState.diningReportState
     val scope = rememberCoroutineScope()
 
-    val snackbarHostState = rememberKoinSnackbarHostState()
+    val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
 
     val reportAbTest by viewModel.diningSoldOutABTestExperimentGroup.collectAsState()
     var isReportAbTestExposureLogged by rememberSaveable { mutableStateOf(false) }
@@ -364,7 +364,7 @@ fun DiningDetailScreen(
             initialPage = if (initialPage != -1) initialPage else viewModel.getInitialPage(),
             refreshDining = viewModel::refreshDining,
             onDateClick = viewModel::setSelectedDate,
-            showSnackbar = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
+            showSnackbar = showSnackbar,
             onReport = viewModel::requestSoldOutReport
         )
     }
