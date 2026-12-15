@@ -2,6 +2,7 @@ package `in`.koreatech.koin.feature.chat.ui.groupchat
 
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -267,7 +268,10 @@ private fun handleSideEffect(sideEffect: GroupChatSideEffect, context: Context, 
         GroupChatSideEffect.FailedToLoadChatRoom -> R.string.failed_to_load_chat_room
         GroupChatSideEffect.FailedToLoadMessages -> R.string.failed_to_load_messages
         GroupChatSideEffect.FailedToSendMessage -> R.string.failed_to_send_message
-        GroupChatSideEffect.FailedToUploadImage -> R.string.failed_to_upload_image
+        GroupChatSideEffect.FailedToUploadImage -> {
+            Toast.makeText(context, R.string.failed_to_upload_image, Toast.LENGTH_SHORT).show()
+            return
+        }
     }
     showSnackbar(context.getString(messageRes))
 }

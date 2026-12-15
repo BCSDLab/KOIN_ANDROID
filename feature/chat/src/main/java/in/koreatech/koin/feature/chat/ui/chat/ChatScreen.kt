@@ -305,20 +305,16 @@ private fun handleSideEffect(
         ChatSideEffect.FailedToCreateRoom -> showSnackbar(context.getString(R.string.failed_to_load_chat_room))
         ChatSideEffect.FailedToLoadMessages -> showSnackbar(context.getString(R.string.failed_to_load_messages))
         ChatSideEffect.FailedToSendMessage -> showSnackbar(context.getString(R.string.failed_to_send_message))
-        ChatSideEffect.FailedToUploadImage -> showSnackbar(context.getString(R.string.failed_to_upload_image))
+        ChatSideEffect.FailedToUploadImage -> Toast.makeText(context, R.string.failed_to_upload_image, Toast.LENGTH_SHORT).show()
         ChatSideEffect.DirectChatUnavailable -> {
-            toast(context, R.string.chat_unavailable)
+            Toast.makeText(context, R.string.chat_unavailable, Toast.LENGTH_SHORT).show()
             navigateBack()
         }
         ChatSideEffect.BlockUserFailed -> showSnackbar(context.getString(R.string.failed_to_block_user))
         ChatSideEffect.BlockUserSuccess -> navigateToChatList(true)
         ChatSideEffect.BlockedByUser -> {
-            toast(context, R.string.blocked_by_user)
+            Toast.makeText(context, R.string.blocked_by_user, Toast.LENGTH_SHORT).show()
             navigateBack()
         }
     }
-}
-
-private fun toast(context: Context, message: Int) {
-    Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
 }
