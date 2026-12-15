@@ -198,10 +198,7 @@ private fun DiningPagerContent(
                         TextChip2(
                             title = stringResource(R.string.dining_soldout_chip),
                             contentPadding = PaddingValues(vertical = 1.dp, horizontal = 8.dp),
-                            border = TextChipDefaults.chipBorder(
-                                unselectedBorderStroke = BorderStroke(0.dp, Color.Unspecified),
-                                unselectedBorderShape = CircleShape
-                            ),
+                            border = null,
                             chipColors = TextChipDefaults.chipColors(
                                 unselectedContainerColor = RebrandKoinTheme.colors.primary100,
                                 unselectedContentColor = RebrandKoinTheme.colors.primary600
