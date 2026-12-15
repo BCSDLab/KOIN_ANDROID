@@ -1,5 +1,6 @@
 package `in`.koreatech.koin.feature.home.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,17 +9,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -35,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import `in`.koreatech.koin.core.analytics.EventAction
 import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.analytics.HomeEventLabels
+import `in`.koreatech.koin.core.designsystem.component.chip.TextChip2
+import `in`.koreatech.koin.core.designsystem.component.chip.TextChipDefaults
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.domain.model.dining.DiningPlace
 import `in`.koreatech.koin.feature.home.R
@@ -172,11 +180,39 @@ private fun DiningPagerContent(
             )
         }
 
-        Text(
-            text = data.place,
-            style = RebrandKoinTheme.typography.bold20,
-            color = Color(0xFF323232)
-        )
+        Row(
+            modifier = Modifier,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = data.place,
+                style = RebrandKoinTheme.typography.bold20,
+                color = Color(0xFF323232)
+            )
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            when(data.diningState) {
+                DiningState.DiningSoldOut -> {
+                    CompositionLocalProvider(LocalTextStyle provides RebrandKoinTheme.typography.regular10) {
+                        TextChip2(
+                            title = stringResource(R.string.dining_soldout_chip),
+                            contentPadding = PaddingValues(vertical = 1.dp, horizontal = 8.dp),
+                            border = TextChipDefaults.chipBorder(
+                                unselectedBorderStroke = BorderStroke(0.dp, Color.Unspecified),
+                                unselectedBorderShape = CircleShape
+                            ),
+                            chipColors = TextChipDefaults.chipColors(
+                                unselectedContainerColor = RebrandKoinTheme.colors.primary100,
+                                unselectedContentColor = RebrandKoinTheme.colors.primary600
+                            )
+                        )
+                    }
+                }
+                DiningState.DiningChanged -> {} // Field exists. No design.
+                DiningState.None -> {}
+            }
+        }
 
         Text(
             text = data.menu.joinToString(" · "),
@@ -223,6 +259,7 @@ private fun DiningPagerContentPreview() {
             endTime = "09:30",
             price = 5000,
             kcal = 620,
+            diningState = DiningState.DiningSoldOut,
             menu = persistentListOf("계란말이", "북엇국", "시금치나물", "깍두기")
         )
     )
@@ -249,6 +286,7 @@ private fun DiningPagerPreview() {
                 endTime = "09:30",
                 price = 5000,
                 kcal = 620,
+                diningState = DiningState.DiningSoldOut,
                 menu = persistentListOf("계란말이", "북엇국", "시금치나물", "깍두기")
             ),
             DiningPagerData(
@@ -258,6 +296,7 @@ private fun DiningPagerPreview() {
                 endTime = "09:30",
                 price = 5000,
                 kcal = 945,
+                diningState = DiningState.None,
                 menu = persistentListOf("등심돈까스", "흰밥", "미트소스파스타", "깍두기", "생야채샐러드")
             )
         )
@@ -271,5 +310,13 @@ data class DiningPagerData(
     val endTime: String,
     val price: Int,
     val kcal: Int,
+    val diningState: DiningState,
     val menu: ImmutableList<String>
 )
+
+@Immutable
+sealed interface DiningState {
+    data object None : DiningState
+    data object DiningSoldOut : DiningState
+    data object DiningChanged : DiningState
+}
