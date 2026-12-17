@@ -1,7 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>TooManyFunctions:OnboardingManager.kt$OnboardingManager</ID>
-  </CurrentIssues>
-</SmellBaseline>
