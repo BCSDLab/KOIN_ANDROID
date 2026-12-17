@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -130,6 +129,7 @@ import `in`.koreatech.koin.core.onboarding.ArrowDirection
 import `in`.koreatech.koin.core.onboarding.OnboardingType
 import `in`.koreatech.koin.core.onboarding.rememberOnboardingManager
 import `in`.koreatech.koin.core.util.KoinCoilImageLoader
+import `in`.koreatech.koin.core.util.handleSelectedImage
 import `in`.koreatech.koin.domain.model.dining.Dining
 import `in`.koreatech.koin.domain.model.dining.DiningPlace
 import `in`.koreatech.koin.domain.model.dining.DiningType
@@ -156,7 +156,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -792,8 +791,8 @@ private fun DiningReportDialog(
                 isImageUploading = state.isImageUploading,
                 imageUrl = state.imageUrl,
                 onImageUploadRequest = {
-                    scope.launch(Dispatchers.IO) {
-                        handleImage(context, it, onImageUpload)
+                    scope.launch {
+                        handleSelectedImage(it, context, onImageUpload)
                     }
                 },
                 onImageDelete = onImageDelete,
@@ -1051,28 +1050,6 @@ private fun DiningReportDialogUpload(
                 }
             )
         }
-    }
-}
-
-private fun handleImage(
-    context: Context,
-    uri: Uri?,
-    uploadImage: (Long, String, String, Uri) -> Unit
-) {
-    if (uri == null) return
-    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-        if (!cursor.moveToFirst()) return@use
-
-        val fileNameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        val fileSizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-
-        if (fileNameIndex == -1 || fileSizeIndex == -1) return@use
-
-        val fileName = cursor.getString(fileNameIndex)
-        val fileSize = cursor.getLong(fileSizeIndex)
-        val fileType = context.contentResolver.getType(uri) ?: "image/${fileName.substringAfterLast(".")}"
-
-        uploadImage(fileSize, fileType, fileName, uri)
     }
 }
 

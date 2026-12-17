@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -38,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +62,8 @@ import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
 import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
+import `in`.koreatech.koin.core.util.handleSelectedImage
+import `in`.koreatech.koin.core.util.handleSelectedImages
 import `in`.koreatech.koin.core.util.shortNameRes
 import `in`.koreatech.koin.feature.club.CONTENT_MAX_LENGTH
 import `in`.koreatech.koin.feature.club.CONTENT_MIN_LINES
@@ -74,12 +78,11 @@ import `in`.koreatech.koin.feature.club.component.KoinClubExtraSmallDialogDanger
 import `in`.koreatech.koin.feature.club.component.KoinClubTextFieldAlert
 import `in`.koreatech.koin.feature.club.component.KoinClubTimePickerDialog
 import `in`.koreatech.koin.feature.club.ui.clubeventmodify.ClubEventModifyViewModel.Companion.MAX_IMAGE_LIMIT
-import `in`.koreatech.koin.feature.club.utils.pickMedia
-import `in`.koreatech.koin.feature.club.utils.pickMultipleMedia
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -188,19 +191,21 @@ fun ClubEventCreateScreenImpl(
     onImageDeleteClick: (Int) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     var isStartDateSelected by remember { mutableStateOf(true) }
 
-    val pickMultipleMedia = pickMultipleMedia(
-        context = context,
-        maxItems = maxOf(maxImageLimit - imageUrls.size, 2),
-        onResult = uploadImage
-    )
+    val pickMultipleMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(maxOf(maxImageLimit - imageUrls.size, 2))) { uris ->
+        coroutineScope.launch {
+            handleSelectedImages(uris, context, uploadImage)
+        }
+    }
 
-    val pickMedia = pickMedia(
-        context = context,
-        onResult = uploadImage
-    )
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        coroutineScope.launch {
+            handleSelectedImage(uri, context, uploadImage)
+        }
+    }
 
     val pagerState = rememberPagerState(pageCount = { minOf(imageUrls.size + 1, maxImageLimit) })
 

@@ -2,6 +2,7 @@ package `in`.koreatech.koin.feature.club.ui.clubrecruitcreate
 
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -34,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +56,7 @@ import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
 import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
+import `in`.koreatech.koin.core.util.handleSelectedImage
 import `in`.koreatech.koin.core.util.shortNameRes
 import `in`.koreatech.koin.feature.club.CONTENT_MAX_LENGTH
 import `in`.koreatech.koin.feature.club.CONTENT_MIN_LINES
@@ -63,8 +66,8 @@ import `in`.koreatech.koin.feature.club.component.KoinClubDatePickerDialog
 import `in`.koreatech.koin.feature.club.component.KoinClubDateSelectBox
 import `in`.koreatech.koin.feature.club.component.KoinClubExtraSmallDialog
 import `in`.koreatech.koin.feature.club.component.KoinClubExtraSmallDialogDanger
-import `in`.koreatech.koin.feature.club.utils.pickMedia
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -157,13 +160,15 @@ fun ClubRecruitCreateScreenImpl(
     onImageDeleteClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     var isStartDateSelected by remember { mutableStateOf(true) }
 
-    val pickMedia = pickMedia(
-        context = context,
-        onResult = uploadImage
-    )
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        coroutineScope.launch {
+            handleSelectedImage(uri, context, uploadImage)
+        }
+    }
     var recruitDescriptionText by remember { mutableStateOf("") }
 
     if (showDatePickerDialogState) {
