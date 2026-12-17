@@ -18,10 +18,10 @@ import `in`.koreatech.bus.animation.defaultPopExitTransition
 import `in`.koreatech.bus.screen.search.composable.BusSearchScreen
 import `in`.koreatech.bus.screen.searchresult.composable.BusSearchResultScreen
 import `in`.koreatech.bus.type.PlaceType
-import `in`.koreatech.bus.util.findActivity
 import `in`.koreatech.koin.core.analytics.BusAnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventAction
 import `in`.koreatech.koin.core.analytics.EventLogger
+import `in`.koreatech.koin.core.util.findActivity
 import kotlin.reflect.typeOf
 
 @Composable

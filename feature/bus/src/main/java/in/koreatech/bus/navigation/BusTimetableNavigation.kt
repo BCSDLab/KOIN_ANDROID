@@ -17,7 +17,7 @@ import `in`.koreatech.bus.animation.defaultPopEnterTransition
 import `in`.koreatech.bus.animation.defaultPopExitTransition
 import `in`.koreatech.bus.screen.shuttle_timetable.composable.ShuttleTimetableScreen
 import `in`.koreatech.bus.screen.timetable.composable.BusTimetableScreen
-import `in`.koreatech.bus.util.findActivity
+import `in`.koreatech.koin.core.util.findActivity
 
 @Composable
 fun BusTimetableNavigation(
