@@ -32,6 +32,7 @@ suspend fun handleSelectedImage(
             ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(fileName.substringAfterLast(".").lowercase())
             ?: "image/*"
 
+        if (!fileType.startsWith("image/")) return@use // handleSelectedImage is only for image type. So block if not image type
         uploadImage(fileSize, fileType, fileName, uri)
     }
 }
