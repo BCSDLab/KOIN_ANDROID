@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -37,6 +38,7 @@ import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
 import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
+import `in`.koreatech.koin.core.util.handleSelectedImage
 import `in`.koreatech.koin.feature.lostandfound.R
 import `in`.koreatech.koin.feature.lostandfound.component.EditArticleDoneButton
 import `in`.koreatech.koin.feature.lostandfound.component.EditArticleHeader
@@ -46,6 +48,7 @@ import `in`.koreatech.koin.feature.lostandfound.component.EditArticleUploadImage
 import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory
 import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory.Companion.getCategoryKoreanWord
 import `in`.koreatech.koin.feature.lostandfound.enums.LostOrFoundType
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -96,6 +99,8 @@ fun LostAndFoundWriteArticleImpl(
     val loggingLostOrFound = remember(uiState.lostOrFoundType) { if (uiState.lostOrFoundType == LostOrFoundType.FOUND) "습득물" else "분실물" }
 
     val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+
+    val coroutineScope = rememberCoroutineScope()
 
     viewModel.collectSideEffect {
         handleSideEffect(
@@ -156,28 +161,14 @@ fun LostAndFoundWriteArticleImpl(
                         isScrolling = isScrolling,
                         refreshDatePicker = uiState.refreshDatePicker,
                         onAddImageClick = { uri ->
-                            val cursor = context.contentResolver.query(uri, null, null, null, null)
-                            cursor.use {
-                                if (cursor != null && cursor.moveToFirst()) {
-                                    val fileNameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                                    val fileSizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-
-                                    if (fileNameIndex != -1 && fileSizeIndex != -1) {
-                                        val fileName = cursor.getString(fileNameIndex)
-                                        val fileSize = cursor.getLong(fileSizeIndex)
-                                        val fileType = context.contentResolver.getType(uri)
-
-                                        if (fileType?.startsWith("image/") ?: false) {
-                                            viewModel.uploadImage(
-                                                fileName,
-                                                fileType,
-                                                fileSize,
-                                                uri
-                                            )
-                                        } else {
-                                            showSnackbar(context.getString(R.string.upload_not_image))
-                                        }
-                                    }
+                            coroutineScope.launch {
+                                handleSelectedImage(uri, context) { fileSize, fileType, fileName, uri ->
+                                    viewModel.uploadImage(
+                                        fileName,
+                                        fileType,
+                                        fileSize,
+                                        uri
+                                    )
                                 }
                             }
                         },
