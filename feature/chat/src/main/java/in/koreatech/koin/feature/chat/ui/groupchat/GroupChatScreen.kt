@@ -63,9 +63,8 @@ import `in`.koreatech.koin.feature.chat.ui.component.ChatProgressIndicator
 import `in`.koreatech.koin.feature.chat.ui.component.ChatReadObserver
 import `in`.koreatech.koin.feature.chat.ui.component.ChatReadViewModel
 import `in`.koreatech.koin.feature.chat.ui.component.ChatTopBar
-import `in`.koreatech.koin.feature.chat.util.handleSelectedImages
+import `in`.koreatech.koin.core.util.handleSelectedImages
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -174,10 +173,8 @@ private fun GroupChatScreenImpl(
                 value = state.chatInputValue,
                 onValueChange = onChatInputValueChange,
                 onImageSelected = { uris ->
-                    if (uris.isNotEmpty()) {
-                        coroutineScope.launch(Dispatchers.IO) {
-                            handleSelectedImages(uris, context, uploadImage)
-                        }
+                    coroutineScope.launch {
+                        handleSelectedImages(uris, context, uploadImage)
                     }
                 },
                 onSendClick = onSendClick,

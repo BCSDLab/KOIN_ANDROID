@@ -1,15 +1,19 @@
-package `in`.koreatech.koin.feature.chat.util
+package `in`.koreatech.koin.core.util
 
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-internal fun handleSelectedImages(
+suspend fun handleSelectedImages(
     uris: List<Uri>,
     context: Context,
-    uploadImage: (Long, String, String, Uri) -> Unit
-) {
+    uploadImage: (fileSize: Long, fileType: String, fileName: String, uri: Uri) -> Unit
+) = withContext(Dispatchers.IO) {
+    if (uris.isEmpty()) return@withContext
+
     uris.forEach { uri ->
         context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             if (!cursor.moveToFirst()) return@use
