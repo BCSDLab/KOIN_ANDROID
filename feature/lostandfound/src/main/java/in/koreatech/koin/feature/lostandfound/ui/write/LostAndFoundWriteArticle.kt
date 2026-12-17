@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.lostandfound.ui.write
 
 import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,7 +44,6 @@ import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnac
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.util.handleSelectedImage
-import `in`.koreatech.koin.core.util.handleSelectedImages
 import `in`.koreatech.koin.feature.lostandfound.MAX_ITEM_COUNT
 import `in`.koreatech.koin.feature.lostandfound.R
 import `in`.koreatech.koin.feature.lostandfound.component.EditArticleDoneButton
@@ -58,9 +56,9 @@ import `in`.koreatech.koin.feature.lostandfound.enums.LostItemCategory.Companion
 import `in`.koreatech.koin.feature.lostandfound.enums.LostOrFoundType
 import `in`.koreatech.koin.feature.lostandfound.ui.write.component.WriteArticleAddItemButton
 import `in`.koreatech.koin.feature.lostandfound.ui.write.component.WriteArticleItemChip
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
