@@ -10,9 +10,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
+import `in`.koreatech.koin.core.util.findActivity
 import `in`.koreatech.koin.feature.department.screen.detail.DepartmentDetailScreen
 import `in`.koreatech.koin.feature.department.screen.list.DepartmentListScreen
-import `in`.koreatech.koin.feature.department.util.findActivity
 
 @Composable
 fun DepartmentNavigation(

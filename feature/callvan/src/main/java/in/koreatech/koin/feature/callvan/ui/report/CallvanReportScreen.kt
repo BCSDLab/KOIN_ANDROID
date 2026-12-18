@@ -1,8 +1,5 @@
 package `in`.koreatech.koin.feature.callvan.ui.report
 
-import android.content.Context
-import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +30,7 @@ import `in`.koreatech.koin.core.designsystem.component.snackbar.CustomSnackBarHo
 import `in`.koreatech.koin.core.designsystem.component.snackbar.showSnackBarWithDismiss
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
+import `in`.koreatech.koin.core.util.handleSelectedImages
 import `in`.koreatech.koin.feature.callvan.R
 import `in`.koreatech.koin.feature.callvan.ui.report.component.CALLVAN_REPORT_IMAGE_MAX_COUNT
 import `in`.koreatech.koin.feature.callvan.ui.report.component.CallvanReportFirstStepContent
@@ -45,9 +43,7 @@ import `in`.koreatech.koin.feature.callvan.ui.report.model.CallvanReportReason
 import `in`.koreatech.koin.feature.callvan.ui.report.model.CallvanReportSecondStepUiAction
 import `in`.koreatech.koin.feature.callvan.ui.report.model.CallvanReportSecondStepUiState
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -88,7 +84,9 @@ fun CallvanReportScreen(
         onImagesSelected = { uris ->
             viewModel.setLoading(true)
             coroutineScope.launch {
-                processSelectedImages(context, uris, viewModel)
+                handleSelectedImages(uris, context) { fileSize, fileType, fileName, uri ->
+                    viewModel.uploadImage(fileName, fileType, fileSize, uri)
+                }
                 viewModel.setLoading(false)
             }
         }
@@ -239,40 +237,4 @@ private fun CallvanReportScreenSecondPreview() {
         step = 2,
         isLastStep = true
     )
-}
-
-@Suppress("kotlin:S6310")
-private suspend fun processSelectedImages(
-    context: Context,
-    uris: List<Uri>,
-    viewModel: CallvanReportViewModel
-) {
-    withContext(Dispatchers.IO) {
-        uris.forEach { uri ->
-            extractImageMetadata(context, uri)?.let { (fileName, fileType, fileSize) ->
-                withContext(Dispatchers.Main) {
-                    viewModel.uploadImage(fileName, fileType, fileSize, uri)
-                }
-            }
-        }
-    }
-}
-
-@Suppress("kotlin:S6310")
-private fun extractImageMetadata(
-    context: Context,
-    uri: Uri
-): Triple<String, String, Long>? {
-    val cursor = context.contentResolver.query(uri, null, null, null, null)
-    return cursor?.use {
-        if (!it.moveToFirst()) return@use null
-        val fileNameIndex = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        val fileSizeIndex = it.getColumnIndex(OpenableColumns.SIZE)
-        if (fileNameIndex == -1 || fileSizeIndex == -1) return@use null
-        val fileName = it.getString(fileNameIndex)
-        val fileSize = it.getLong(fileSizeIndex)
-        val fileType = context.contentResolver.getType(uri) ?: return@use null
-        if (!fileType.startsWith("image/")) return@use null
-        Triple(fileName, fileType, fileSize)
-    }
 }

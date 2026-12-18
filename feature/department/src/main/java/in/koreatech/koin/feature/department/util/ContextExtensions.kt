@@ -4,21 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
-import androidx.activity.ComponentActivity
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import `in`.koreatech.koin.core.toast.ToastUtil
 import `in`.koreatech.koin.feature.department.R
-
-internal fun Context.findActivity(): ComponentActivity? =
-    when (this) {
-        is ComponentActivity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
-
 internal fun Context.copyPhoneNumberToClipboard(phoneNumber: String) {
     val clipboardManager = getSystemService<ClipboardManager>()
     if (clipboardManager == null) {

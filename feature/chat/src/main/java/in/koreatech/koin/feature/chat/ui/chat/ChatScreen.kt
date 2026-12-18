@@ -57,6 +57,7 @@ import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
 import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
+import `in`.koreatech.koin.core.util.handleSelectedImages
 import `in`.koreatech.koin.feature.chat.R
 import `in`.koreatech.koin.feature.chat.ui.component.ChatDateChip
 import `in`.koreatech.koin.feature.chat.ui.component.ChatImage
@@ -66,8 +67,6 @@ import `in`.koreatech.koin.feature.chat.ui.component.ChatReadObserver
 import `in`.koreatech.koin.feature.chat.ui.component.ChatReadViewModel
 import `in`.koreatech.koin.feature.chat.ui.component.ChatTopBar
 import `in`.koreatech.koin.feature.chat.ui.component.ChatUserIcon
-import `in`.koreatech.koin.feature.chat.util.handleSelectedImages
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -184,10 +183,8 @@ private fun ChatScreenImpl(
                 value = state.chatInputValue,
                 onValueChange = onChatInputValueChange,
                 onImageSelected = { uris ->
-                    if (uris.isNotEmpty()) {
-                        coroutineScope.launch(Dispatchers.IO) {
-                            handleSelectedImages(uris, context, uploadImage)
-                        }
+                    coroutineScope.launch {
+                        handleSelectedImages(uris, context, uploadImage)
                     }
                 },
                 onSendClick = onSendClick,

@@ -2,6 +2,7 @@ package `in`.koreatech.koin.feature.club.ui.clubcreate
 
 import android.content.Context
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -34,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +62,7 @@ import `in`.koreatech.koin.core.designsystem.noRippleClickable
 import `in`.koreatech.koin.core.designsystem.theme.KoinTheme
 import `in`.koreatech.koin.core.util.KRPhoneNumberVisualTransformation
 import `in`.koreatech.koin.core.util.RegexPatterns
+import `in`.koreatech.koin.core.util.handleSelectedImage
 import `in`.koreatech.koin.feature.club.CLUB_DESCRIPTION_MAX_LENGTH
 import `in`.koreatech.koin.feature.club.CLUB_NAME_MAX_LENGTH
 import `in`.koreatech.koin.feature.club.CLUB_ROLE_MAX_LENGTH
@@ -72,8 +75,8 @@ import `in`.koreatech.koin.feature.club.component.KoinClubInputGrid
 import `in`.koreatech.koin.feature.club.component.KoinClubTextFieldAlert
 import `in`.koreatech.koin.feature.club.model.ClubCategories
 import `in`.koreatech.koin.feature.club.model.clubCategories
-import `in`.koreatech.koin.feature.club.utils.pickMedia
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -199,10 +202,12 @@ fun ClubCreateScreenImpl(
     onLikeHiddenChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val pickMedia = pickMedia(
-        context = context,
-        onResult = uploadImage
-    )
+    val coroutineScope = rememberCoroutineScope()
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        coroutineScope.launch {
+            handleSelectedImage(uri, context, uploadImage)
+        }
+    }
 
     if (shouldShowCreateDialog) {
         DetailDialog(

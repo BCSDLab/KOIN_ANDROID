@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.lostandfound.ui.write
 
 import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,6 +27,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,6 +43,7 @@ import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
 import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
+import `in`.koreatech.koin.core.util.handleSelectedImage
 import `in`.koreatech.koin.feature.lostandfound.MAX_ITEM_COUNT
 import `in`.koreatech.koin.feature.lostandfound.R
 import `in`.koreatech.koin.feature.lostandfound.component.EditArticleDoneButton
@@ -56,6 +57,8 @@ import `in`.koreatech.koin.feature.lostandfound.enums.LostOrFoundType
 import `in`.koreatech.koin.feature.lostandfound.ui.write.component.WriteArticleAddItemButton
 import `in`.koreatech.koin.feature.lostandfound.ui.write.component.WriteArticleItemChip
 import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -96,9 +99,10 @@ fun LostAndFoundWriteArticleImpl(
 ) {
     val context = LocalContext.current
     val (snackbarHostState, showSnackbar) = rememberKoinSnackbar()
+    val coroutineScope = rememberCoroutineScope()
 
     viewModel.collectSideEffect {
-        handleSideEffect(it, viewModel, context, showSnackbar, onWriteComplete)
+        handleSideEffect(it, viewModel, context, coroutineScope, showSnackbar, onWriteComplete)
     }
     val uiState by viewModel.collectAsState()
 
@@ -297,6 +301,7 @@ fun handleSideEffect(
     sideEffect: LostAndFoundWriteArticleSideEffect,
     viewModel: LostAndFoundWriteArticleViewModel,
     context: Context,
+    coroutineScope: CoroutineScope,
     showSnackbar: (String) -> Unit,
     onWriteComplete: (articleId: Int) -> Unit = {}
 ) {
@@ -315,28 +320,16 @@ fun handleSideEffect(
             val imageIndex = sideEffect.imageIndex
             val imageContextUri = sideEffect.imageUri
 
-            val cursor = context.contentResolver.query(imageContextUri, null, null, null, null)
-            cursor.use {
-                if (cursor != null && cursor.moveToFirst()) {
-                    val fileNameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    val fileSizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-
-                    if (fileNameIndex != -1 && fileSizeIndex != -1) {
-                        val fileName = cursor.getString(fileNameIndex)
-                        val fileSize = cursor.getLong(fileSizeIndex)
-                        val fileType =
-                            context.contentResolver.getType(imageContextUri)
-                                ?: "image/${fileName.split(".").last()}"
-
-                        viewModel.getPreSignedUrl(
-                            fileSize,
-                            fileType,
-                            fileName,
-                            imageContextUri,
-                            itemIndex,
-                            imageIndex
-                        )
-                    }
+            coroutineScope.launch {
+                handleSelectedImage(imageContextUri, context) { fileSize, fileType, fileName, uri ->
+                    viewModel.getPreSignedUrl(
+                        fileSize,
+                        fileType,
+                        fileName,
+                        uri,
+                        itemIndex,
+                        imageIndex
+                    )
                 }
             }
         }

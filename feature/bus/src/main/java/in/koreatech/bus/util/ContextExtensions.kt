@@ -1,10 +1,8 @@
 package `in`.koreatech.bus.util
 
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.ComponentActivity
 
 internal fun Context.goToArticle(id: Int) {
     val intent =
@@ -14,10 +12,3 @@ internal fun Context.goToArticle(id: Int) {
     intent.`package` = packageName
     startActivity(intent)
 }
-
-internal fun Context.findActivity(): ComponentActivity? =
-    when (this) {
-        is ComponentActivity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
