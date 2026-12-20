@@ -14,16 +14,11 @@ import `in`.koreatech.koin.domain.usecase.signup.RequestSmsVerificationUseCase
 import `in`.koreatech.koin.domain.usecase.signup.VerifySmsCodeUseCase
 import `in`.koreatech.koin.feature.user.model.VerificationCodeState
 import `in`.koreatech.koin.feature.user.model.VerificationMethodState
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.withContext
 import org.orbitmvi.orbit.ContainerHost
-import org.orbitmvi.orbit.syntax.simple.SimpleSyntax
 import org.orbitmvi.orbit.syntax.simple.blockingIntent
 import org.orbitmvi.orbit.syntax.simple.intent
+import org.orbitmvi.orbit.syntax.simple.postSideEffect
 import org.orbitmvi.orbit.syntax.simple.reduce
 import org.orbitmvi.orbit.viewmodel.container
 
@@ -35,15 +30,6 @@ class SignUpVerificationViewModel @Inject constructor(
 ) : ViewModel(), ContainerHost<SignUpVerificationState, SignUpVerificationSideEffect> {
     override val container =
         container<SignUpVerificationState, SignUpVerificationSideEffect>(SignUpVerificationState())
-
-    @Volatile
-    private var phoneNumberRequestJob: Job? = null
-
-    @Volatile
-    private var verifyCodeJob: Job? = null
-
-    private val timerGeneration = AtomicInteger(0)
-    private val timerToken = AtomicLong(AccountTimer.NO_TOKEN)
 
     fun setName(name: String) {
         blockingIntent {
@@ -78,8 +64,6 @@ class SignUpVerificationViewModel @Inject constructor(
     fun setPhoneNumber(phoneNumber: String) {
         blockingIntent {
             if (phoneNumber == state.phoneNumber) return@blockingIntent
-            phoneNumberRequestJob?.cancel()
-            verifyCodeJob?.cancel()
             reduce {
                 state.copy(
                     phoneNumber = phoneNumber,
@@ -90,72 +74,59 @@ class SignUpVerificationViewModel @Inject constructor(
                     verificationSendId = state.verificationSendId + 1
                 )
             }
-            stopTimer()
         }
     }
 
-    fun checkPhoneNumber() {
-        phoneNumberRequestJob?.cancel()
-        phoneNumberRequestJob = intent {
-            val requestedPhoneNumber = state.phoneNumber
-            checkPhoneNumberDuplicateUseCase(requestedPhoneNumber).onSuccess {
-                var applied = false
-                reduce {
-                    applied = state.phoneNumber == requestedPhoneNumber
-                    if (!applied) return@reduce state
-                    if (state.phoneNumberState is VerificationMethodState.Sent) {
-                        state
-                    } else {
-                        state.copy(phoneNumberState = VerificationMethodState.Available)
+    fun checkPhoneNumber() = intent {
+        val requestState = state
+        checkPhoneNumberDuplicateUseCase(requestState.phoneNumber).onSuccess {
+            reduce {
+                if (state.verificationSendId != requestState.verificationSendId ||
+                    state.phoneNumberState is VerificationMethodState.Sent
+                ) {
+                    return@reduce state
+                }
+                state.copy(
+                    phoneNumberState = VerificationMethodState.Available
+                )
+            }
+            if (state.verificationSendId == requestState.verificationSendId) {
+                sendVerificationCode(requestState.phoneNumber, requestState.verificationSendId)
+            }
+        }.onFailure {
+            reduce {
+                if (state.verificationSendId != requestState.verificationSendId) return@reduce state
+                state.copy(
+                    phoneNumberState = when (it) {
+                        is KoinUserException.PhoneNumberInvalidException -> VerificationMethodState.WrongFormat
+                        is KoinUserException.PhoneNumberConflictException -> VerificationMethodState.AlreadySignedUp
+                        else -> VerificationMethodState.Failed(it.message ?: "")
                     }
-                }
-                if (applied) sendVerificationCode(requestedPhoneNumber)
-            }.onFailure {
-                reduce {
-                    if (state.phoneNumber != requestedPhoneNumber) return@reduce state
-                    state.copy(
-                        phoneNumberState = when (it) {
-                            is KoinUserException.PhoneNumberInvalidException -> VerificationMethodState.WrongFormat
-                            is KoinUserException.PhoneNumberConflictException -> VerificationMethodState.AlreadySignedUp
-                            else -> VerificationMethodState.Failed(it.message ?: "")
-                        }
-                    )
-                }
+                )
             }
         }
     }
 
-    private suspend fun SimpleSyntax<SignUpVerificationState, SignUpVerificationSideEffect>.sendVerificationCode(
-        requestedPhoneNumber: String
-    ) {
-        requestSmsVerificationUseCase(requestedPhoneNumber).onSuccess {
-            val previousVerifyJob = verifyCodeJob
-            var applied = false
-            var startedSendId = 0
+    private fun sendVerificationCode(phoneNumber: String, sendId: Int) = intent {
+        requestSmsVerificationUseCase(phoneNumber).onSuccess {
+            var isApplied = false
             reduce {
-                applied = state.phoneNumber == requestedPhoneNumber
-                if (!applied) return@reduce state
-                val newSendId = state.verificationSendId + 1
-                startedSendId = newSendId
+                isApplied = state.verificationSendId == sendId
+                if (!isApplied) return@reduce state
                 state.copy(
                     phoneNumberState = VerificationMethodState.Sent(
                         remainingCount = it.remainingCount,
                         totalCount = it.totalCount,
                         currentCount = it.currentCount
                     ),
-                    verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 180,
-                    verificationSendId = newSendId
+                    verificationSendId = sendId + 1
                 )
             }
-            if (applied) {
-                previousVerifyJob?.cancel()
-                withContext(Dispatchers.Main) { startTimer(startedSendId) }
-            }
+            if (isApplied) postSideEffect(SignUpVerificationSideEffect.StartTimer)
         }.onFailure {
             reduce {
-                if (state.phoneNumber != requestedPhoneNumber) return@reduce state
+                if (state.verificationSendId != sendId) return@reduce state
                 state.copy(
                     phoneNumberState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException -> VerificationMethodState.WrongFormat
@@ -179,37 +150,33 @@ class SignUpVerificationViewModel @Inject constructor(
     }
 
     fun checkVerificationCode(sessionId: String) {
-        verifyCodeJob?.cancel()
-        verifyCodeJob = intent {
-            val requestedPhoneNumber = state.phoneNumber
-            val requestedCode = state.verificationCode
-            val requestedSendId = state.verificationSendId
-            verifySmsCodeUseCase(requestedPhoneNumber, requestedCode).onSuccess {
-                var applied = false
+        intent {
+            val requestState = state
+            verifySmsCodeUseCase(requestState.phoneNumber, requestState.verificationCode).onSuccess {
+                var isApplied = false
                 reduce {
-                    applied = state.phoneNumber == requestedPhoneNumber &&
-                        state.verificationCode == requestedCode &&
-                        state.verificationSendId == requestedSendId
-                    if (!applied) return@reduce state
+                    isApplied = state.phoneNumberState is VerificationMethodState.Sent &&
+                        state.verificationSendId == requestState.verificationSendId &&
+                        state.verificationCode == requestState.verificationCode
+                    if (!isApplied) return@reduce state
                     state.copy(
                         verificationCodeState = VerificationCodeState.Valid
                     )
                 }
-                if (applied) {
-                    stopTimer()
-                    EventLogger.logSessionEvent(
-                        action = EventAction.DA2,
-                        category = EventCategory.CLICK,
-                        label = AccountAnalyticsConstant.Label.SignUp.CODE_VERIFY_SUCCESS,
-                        value = AccountAnalyticsConstant.Value.CODE_VERIFIED,
-                        customSessionId = sessionId
-                    )
-                }
+                if (!isApplied) return@onSuccess
+                EventLogger.logSessionEvent(
+                    action = EventAction.DA2,
+                    category = EventCategory.CLICK,
+                    label = AccountAnalyticsConstant.Label.SignUp.CODE_VERIFY_SUCCESS,
+                    value = AccountAnalyticsConstant.Value.CODE_VERIFIED,
+                    customSessionId = sessionId
+                )
+                postSideEffect(SignUpVerificationSideEffect.StopTimer)
             }.onFailure {
                 reduce {
-                    val isStale = state.phoneNumber != requestedPhoneNumber ||
-                        state.verificationCode != requestedCode ||
-                        state.verificationSendId != requestedSendId
+                    val isStale = state.phoneNumberState !is VerificationMethodState.Sent ||
+                        state.verificationSendId != requestState.verificationSendId ||
+                        state.verificationCode != requestState.verificationCode
                     if (isStale || state.verificationCodeState is VerificationCodeState.Valid) return@reduce state
                     state.copy(
                         verificationCodeState = when (it) {
@@ -223,25 +190,27 @@ class SignUpVerificationViewModel @Inject constructor(
         }
     }
 
-    @Synchronized
-    private fun startTimer(sendId: Int) {
-        if (container.stateFlow.value.verificationSendId != sendId) return
-        val generation = timerGeneration.incrementAndGet()
-        val token = AccountTimer.start { secondsRemaining ->
-            if (timerGeneration.get() != generation) return@start
-            if (secondsRemaining <= 0) {
-                AccountTimer.cancel(timerToken.getAndSet(AccountTimer.NO_TOKEN))
-            }
+    // startTimer/stopTimer run on the main thread in side-effect order, and every StartTimer/StopTimer
+    // is posted after its state was committed. Acting on the current state therefore ignores late side effects.
+    fun startTimer() {
+        val currentState = container.stateFlow.value
+        if (currentState.phoneNumberState !is VerificationMethodState.Sent ||
+            currentState.verificationCodeState is VerificationCodeState.Valid
+        ) {
+            return
+        }
+        val sendId = currentState.verificationSendId
+        AccountTimer.start { secondsRemaining ->
             intent {
                 reduce {
-                    if (timerGeneration.get() != generation || state.verificationSendId != sendId) {
+                    if (state.verificationSendId != sendId ||
+                        state.verificationCodeState is VerificationCodeState.Valid
+                    ) {
                         return@reduce state
                     }
-                    val isExpired = secondsRemaining <= 0 &&
-                        state.verificationCodeState !is VerificationCodeState.Valid
                     state.copy(
                         verificationTimeLeft = secondsRemaining,
-                        verificationCodeState = if (isExpired) {
+                        verificationCodeState = if (secondsRemaining <= 0) {
                             VerificationCodeState.Expired
                         } else {
                             state.verificationCodeState
@@ -250,17 +219,10 @@ class SignUpVerificationViewModel @Inject constructor(
                 }
             }
         }
-        timerToken.set(token)
     }
 
-    @Synchronized
-    private fun stopTimer() {
-        timerGeneration.incrementAndGet()
-        AccountTimer.cancel(timerToken.getAndSet(AccountTimer.NO_TOKEN))
-    }
-
-    override fun onCleared() {
-        stopTimer()
-        super.onCleared()
+    fun stopTimer() {
+        if (container.stateFlow.value.verificationCodeState !is VerificationCodeState.Valid) return
+        AccountTimer.cancel()
     }
 }
