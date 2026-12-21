@@ -120,6 +120,7 @@ class SignUpVerificationViewModel @Inject constructor(
                         currentCount = it.currentCount
                     ),
                     verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 180,
                     verificationSendId = sendId + 1
                 )
             }
