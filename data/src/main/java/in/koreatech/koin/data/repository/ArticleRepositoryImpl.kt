@@ -1,13 +1,16 @@
 package `in`.koreatech.koin.data.repository
 
+import `in`.koreatech.koin.data.mapper.toArticleSummaryItems
 import `in`.koreatech.koin.data.request.article.ArticleModifyRequest
 import `in`.koreatech.koin.data.request.article.toRequest
 import `in`.koreatech.koin.data.response.article.ArticleKeywordWrapperResponse
+import `in`.koreatech.koin.data.source.local.AILocalDataSource
 import `in`.koreatech.koin.data.source.local.ArticleLocalDataSource
 import `in`.koreatech.koin.data.source.remote.ArticleRemoteDataSource
 import `in`.koreatech.koin.data.util.mapHttpFailure
 import `in`.koreatech.koin.domain.error.article.KoinArticleException
 import `in`.koreatech.koin.domain.model.article.Article
+import `in`.koreatech.koin.domain.model.article.ArticleAiSummary
 import `in`.koreatech.koin.domain.model.article.ArticleHeader
 import `in`.koreatech.koin.domain.model.article.ArticleLostAndFound
 import `in`.koreatech.koin.domain.model.article.ArticleLostAndFoundPagination
@@ -36,12 +39,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import retrofit2.HttpException
+import timber.log.Timber
 
 class ArticleRepositoryImpl @Inject constructor(
     private val articleRemoteDataSource: ArticleRemoteDataSource,
     private val articleLocalDataSource: ArticleLocalDataSource,
     private val userRepository: UserRepository,
-    private val coroutineScope: CoroutineScope
+    private val coroutineScope: CoroutineScope,
+    private val aiLocalDataSource: AILocalDataSource
 ) : ArticleRepository {
     val user = userRepository.getUserInfoFlow().distinctUntilChanged()
         .onEach { user ->
@@ -129,6 +134,27 @@ class ArticleRepositoryImpl @Inject constructor(
     ): Flow<Article> {
         return flow {
             emit(articleRemoteDataSource.fetchArticleV2(articleId, boardId).toArticle())
+        }
+    }
+
+    override fun summarizeArticle(content: String, imagePaths: List<String>): Flow<ArticleAiSummary> = flow {
+        emit(ArticleAiSummary("PENDING", emptyList()))
+        val summary = StringBuilder()
+
+        aiLocalDataSource.summary(content, imagePaths).collect { chunk ->
+            summary.append(chunk)
+            val items = summary.toArticleSummaryItems()
+            if (items.isNotEmpty()) {
+                emit(ArticleAiSummary("SUCCESS", items))
+            }
+        }
+        if (summary.isEmpty()) emit(ArticleAiSummary("UNAVAILABLE", emptyList()))
+    }.catch { e ->
+        if (e is IllegalStateException && e.message == "Device not supported") {
+            emit(ArticleAiSummary("NOT_SUPPORTED", emptyList()))
+        } else {
+            Timber.w(e, "On-device article summary failed")
+            emit(ArticleAiSummary("UNAVAILABLE", emptyList()))
         }
     }
 
