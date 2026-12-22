@@ -2,14 +2,20 @@ package `in`.koreatech.koin.feature.article.ui.article.detail
 
 import android.app.DownloadManager
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -18,6 +24,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.koreatech.koin.core.activity.WebViewActivity
 import `in`.koreatech.koin.core.analytics.BoardAnalyticsConstant
@@ -40,6 +48,9 @@ import `in`.koreatech.koin.feature.article.model.AttachmentState
 import `in`.koreatech.koin.feature.article.model.toSummaryString
 import `in`.koreatech.koin.feature.article.ui.article.adapter.AttachmentAdapter
 import `in`.koreatech.koin.feature.article.ui.article.adapter.HotArticleAdapter
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -223,6 +234,40 @@ class ArticleDetailFragment : Fragment() {
     private fun setContent(article: ArticleState) {
         // binding.htmlView.setHtml(article.content)
         binding.webView.apply {
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? {
+                    val url = request.url.toString()
+                    val mimeType = when {
+                        url.endsWith(".png", true) -> "image/png"
+                        url.endsWith(".webp", true) -> "image/webp"
+                        url.endsWith(".jpg", true) || url.endsWith(".jpeg", true) -> "image/jpeg"
+                        else -> return super.shouldInterceptRequest(view, request)
+                    }
+
+                    val compressFormat = when {
+                        url.endsWith(".png", true) -> Bitmap.CompressFormat.PNG
+                        url.endsWith(".webp", true) -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+                        url.endsWith(".jpg", true) || url.endsWith(".jpeg", true) -> Bitmap.CompressFormat.JPEG
+                        else -> return super.shouldInterceptRequest(view, request)
+                    }
+
+                    val bitmap = try {
+                        Glide.with(view.context)
+                            .asBitmap()
+                            .load(url)
+                            .diskCacheStrategy(DiskCacheStrategy.ALL)
+                            .submit()
+                            .get()
+                    } catch (_: Exception) {
+                        return super.shouldInterceptRequest(view, request)
+                    }
+
+                    return WebResourceResponse(mimeType, "UTF-8", bitmap.getBitmapInputStream(compressFormat))
+                }
+            }
             setOnImageClickListener(requireActivity()) {
                 val dialog =
                     ImageZoomableDialog(requireActivity(), it).apply {
@@ -232,6 +277,13 @@ class ArticleDetailFragment : Fragment() {
                 dialog.show()
             }
         }.loadKoreatechHtml(requireContext(), article.content)
+    }
+
+    private fun Bitmap.getBitmapInputStream(compressFormat: Bitmap.CompressFormat): InputStream {
+        val byteArrayOutputStream = ByteArrayOutputStream()
+        compress(compressFormat, 80, byteArrayOutputStream)
+        val bitmapData: ByteArray = byteArrayOutputStream.toByteArray()
+        return ByteArrayInputStream(bitmapData)
     }
 
     private fun initPortalLinkButton(article: ArticleState) {
