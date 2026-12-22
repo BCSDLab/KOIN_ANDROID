@@ -9,11 +9,15 @@ import dagger.assisted.AssistedInject
 import `in`.koreatech.koin.core.viewmodel.BaseViewModel
 import `in`.koreatech.koin.domain.repository.ArticleRepository
 import `in`.koreatech.koin.domain.usecase.article.FetchArticleV2UseCase
+import `in`.koreatech.koin.domain.usecase.article.SummarizeArticleUseCase
 import `in`.koreatech.koin.feature.article.enums.ArticleBoardType
+import `in`.koreatech.koin.feature.article.model.ArticleAiSummaryState
 import `in`.koreatech.koin.feature.article.model.ArticleHeaderState
 import `in`.koreatech.koin.feature.article.model.ArticleState
+import `in`.koreatech.koin.feature.article.model.toArticleAiSummaryState
 import `in`.koreatech.koin.feature.article.model.toArticleHeaderState
 import `in`.koreatech.koin.feature.article.model.toArticleState
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -25,7 +29,8 @@ class ArticleDetailViewModel @AssistedInject constructor(
     @Assisted("articleId") articleId: Int,
     @Assisted("navigatedBoardId") val navigatedBoardId: Int,
     private val articleRepository: ArticleRepository,
-    private val fetchArticleV2UseCase: FetchArticleV2UseCase
+    private val fetchArticleV2UseCase: FetchArticleV2UseCase,
+    private val summarizeArticleUseCase: SummarizeArticleUseCase
 ) : BaseViewModel() {
     val article: StateFlow<ArticleState> = fetchArticleV2UseCase(articleId, navigatedBoardId)
         .onStart {
@@ -55,6 +60,9 @@ class ArticleDetailViewModel @AssistedInject constructor(
                 url = ""
             )
         )
+
+    fun aiSummary(content: String, imagePaths: List<String>): Flow<ArticleAiSummaryState> =
+        summarizeArticleUseCase(content, imagePaths).map { it.toArticleAiSummaryState() }
 
     val hotArticles: StateFlow<List<ArticleHeaderState>> = articleRepository.fetchHotArticleHeaders()
         .map {
