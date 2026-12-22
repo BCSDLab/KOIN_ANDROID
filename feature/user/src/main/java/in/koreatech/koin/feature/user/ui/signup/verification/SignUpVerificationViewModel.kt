@@ -70,24 +70,32 @@ class SignUpVerificationViewModel @Inject constructor(
                     phoneNumberState = VerificationMethodState.None,
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 180
+                    verificationTimeLeft = 180,
+                    verificationSendId = state.verificationSendId + 1
                 )
             }
         }
     }
 
     fun checkPhoneNumber() = intent {
-        checkPhoneNumberDuplicateUseCase(state.phoneNumber).onSuccess {
-            if (state.phoneNumberState !is VerificationMethodState.Sent) {
-                reduce {
-                    state.copy(
-                        phoneNumberState = VerificationMethodState.Available
-                    )
+        val requestState = state
+        checkPhoneNumberDuplicateUseCase(requestState.phoneNumber).onSuccess {
+            reduce {
+                if (state.verificationSendId != requestState.verificationSendId ||
+                    state.phoneNumberState is VerificationMethodState.Sent
+                ) {
+                    return@reduce state
                 }
+                state.copy(
+                    phoneNumberState = VerificationMethodState.Available
+                )
             }
-            sendVerificationCode()
+            if (state.verificationSendId == requestState.verificationSendId) {
+                sendVerificationCode(requestState.phoneNumber, requestState.verificationSendId)
+            }
         }.onFailure {
             reduce {
+                if (state.verificationSendId != requestState.verificationSendId) return@reduce state
                 state.copy(
                     phoneNumberState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException -> VerificationMethodState.WrongFormat
@@ -99,21 +107,27 @@ class SignUpVerificationViewModel @Inject constructor(
         }
     }
 
-    private fun sendVerificationCode() = intent {
-        requestSmsVerificationUseCase(state.phoneNumber).onSuccess {
+    private fun sendVerificationCode(phoneNumber: String, sendId: Int) = intent {
+        requestSmsVerificationUseCase(phoneNumber).onSuccess {
+            var isApplied = false
             reduce {
+                isApplied = state.verificationSendId == sendId
+                if (!isApplied) return@reduce state
                 state.copy(
                     phoneNumberState = VerificationMethodState.Sent(
                         remainingCount = it.remainingCount,
                         totalCount = it.totalCount,
                         currentCount = it.currentCount
                     ),
-                    verificationCodeState = VerificationCodeState.None
+                    verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 180,
+                    verificationSendId = sendId + 1
                 )
             }
-            postSideEffect(SignUpVerificationSideEffect.StartTimer)
+            if (isApplied) postSideEffect(SignUpVerificationSideEffect.StartTimer)
         }.onFailure {
             reduce {
+                if (state.verificationSendId != sendId) return@reduce state
                 state.copy(
                     phoneNumberState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException -> VerificationMethodState.WrongFormat
@@ -138,12 +152,19 @@ class SignUpVerificationViewModel @Inject constructor(
 
     fun checkVerificationCode(sessionId: String) {
         intent {
-            verifySmsCodeUseCase(state.phoneNumber, state.verificationCode).onSuccess {
+            val requestState = state
+            verifySmsCodeUseCase(requestState.phoneNumber, requestState.verificationCode).onSuccess {
+                var isApplied = false
                 reduce {
+                    isApplied = state.phoneNumberState is VerificationMethodState.Sent &&
+                        state.verificationSendId == requestState.verificationSendId &&
+                        state.verificationCode == requestState.verificationCode
+                    if (!isApplied) return@reduce state
                     state.copy(
                         verificationCodeState = VerificationCodeState.Valid
                     )
                 }
+                if (!isApplied) return@onSuccess
                 EventLogger.logSessionEvent(
                     action = EventAction.DA2,
                     category = EventCategory.CLICK,
@@ -154,6 +175,10 @@ class SignUpVerificationViewModel @Inject constructor(
                 postSideEffect(SignUpVerificationSideEffect.StopTimer)
             }.onFailure {
                 reduce {
+                    val isStale = state.phoneNumberState !is VerificationMethodState.Sent ||
+                        state.verificationSendId != requestState.verificationSendId ||
+                        state.verificationCode != requestState.verificationCode
+                    if (isStale || state.verificationCodeState is VerificationCodeState.Valid) return@reduce state
                     state.copy(
                         verificationCodeState = when (it) {
                             is KoinUserException.VerificationCodeInvalidException -> VerificationCodeState.NotValid
@@ -166,29 +191,39 @@ class SignUpVerificationViewModel @Inject constructor(
         }
     }
 
+    // startTimer/stopTimer run on the main thread in side-effect order, and every StartTimer/StopTimer
+    // is posted after its state was committed. Acting on the current state therefore ignores late side effects.
     fun startTimer() {
+        val currentState = container.stateFlow.value
+        if (currentState.phoneNumberState !is VerificationMethodState.Sent ||
+            currentState.verificationCodeState is VerificationCodeState.Valid
+        ) {
+            return
+        }
+        val sendId = currentState.verificationSendId
         AccountTimer.start { secondsRemaining ->
             intent {
                 reduce {
-                    state.copy(
-                        verificationTimeLeft = secondsRemaining
-                    )
-                }
-            }
-            if (secondsRemaining <= 0) {
-                stopTimer()
-                intent {
-                    reduce {
-                        state.copy(
-                            verificationCodeState = VerificationCodeState.Expired
-                        )
+                    if (state.verificationSendId != sendId ||
+                        state.verificationCodeState is VerificationCodeState.Valid
+                    ) {
+                        return@reduce state
                     }
+                    state.copy(
+                        verificationTimeLeft = secondsRemaining,
+                        verificationCodeState = if (secondsRemaining <= 0) {
+                            VerificationCodeState.Expired
+                        } else {
+                            state.verificationCodeState
+                        }
+                    )
                 }
             }
         }
     }
 
     fun stopTimer() {
+        if (container.stateFlow.value.verificationCodeState !is VerificationCodeState.Valid) return
         AccountTimer.cancel()
     }
 }
