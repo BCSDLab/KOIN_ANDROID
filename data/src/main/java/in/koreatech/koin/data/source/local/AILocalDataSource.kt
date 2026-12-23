@@ -34,8 +34,6 @@ class AILocalDataSource @Inject constructor(
         check(context.isOnDeviceAISupported()) { "Device not supported" }
         require(content.isNotBlank() || imageUri.isNotEmpty()) { "Summary requires article text or images" }
 
-        context.isOnDeviceAISupported()
-
         @OptIn(ExperimentalApi::class)
         ExperimentalFlags.enableSpeculativeDecoding = true
 
