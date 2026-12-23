@@ -46,9 +46,9 @@ import `in`.koreatech.koin.feature.article.model.AttachmentState
 import `in`.koreatech.koin.feature.article.model.toSummaryString
 import `in`.koreatech.koin.feature.article.ui.article.adapter.AttachmentAdapter
 import `in`.koreatech.koin.feature.article.ui.article.adapter.HotArticleAdapter
+import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class ArticleDetailFragment : Fragment() {
