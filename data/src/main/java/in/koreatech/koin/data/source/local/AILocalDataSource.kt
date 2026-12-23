@@ -15,6 +15,7 @@ import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.koreatech.koin.data.util.isOnDeviceAISupported
+import `in`.koreatech.koin.domain.error.ai.KoinAIException
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -29,11 +30,11 @@ class AILocalDataSource @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     fun summary(content: String, imageUri: List<String> = emptyList()): Flow<String> = flow {
-        check(context.isOnDeviceAISupported()) { "Device not supported" }
+        if (!context.isOnDeviceAISupported()) throw KoinAIException.DeviceNotSupportedException()
 
         val model = context.filesDir.resolve("gemma-4-E2B-it.litertlm")
-        check(model.isFile && model.canRead()) { "Summary model missing or unreadable" }
-        require(content.isNotBlank() || imageUri.isNotEmpty()) { "Summary requires article text or images" }
+        if (!(model.isFile && model.canRead())) throw KoinAIException.ModelFileNotFoundException()
+        if (content.isNotBlank() || imageUri.isNotEmpty()) throw KoinAIException.DataForSummaryNotFoundException()
 
         @OptIn(ExperimentalApi::class)
         ExperimentalFlags.enableSpeculativeDecoding = true

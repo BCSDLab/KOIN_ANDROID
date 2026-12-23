@@ -8,6 +8,7 @@ import `in`.koreatech.koin.data.source.local.AILocalDataSource
 import `in`.koreatech.koin.data.source.local.ArticleLocalDataSource
 import `in`.koreatech.koin.data.source.remote.ArticleRemoteDataSource
 import `in`.koreatech.koin.data.util.mapHttpFailure
+import `in`.koreatech.koin.domain.error.ai.KoinAIException
 import `in`.koreatech.koin.domain.error.article.KoinArticleException
 import `in`.koreatech.koin.domain.model.article.Article
 import `in`.koreatech.koin.domain.model.article.ArticleAiSummary
@@ -152,7 +153,7 @@ class ArticleRepositoryImpl @Inject constructor(
         }
         if (!hasSummaryItems) emit(ArticleAiSummary("UNAVAILABLE", emptyList()))
     }.catch { e ->
-        if (e is IllegalStateException && e.message == "Device not supported") {
+        if (e is KoinAIException.DeviceNotSupportedException) {
             emit(ArticleAiSummary("NOT_SUPPORTED", emptyList()))
         } else {
             Timber.w(e, "On-device article summary failed")
