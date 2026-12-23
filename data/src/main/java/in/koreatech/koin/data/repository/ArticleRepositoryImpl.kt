@@ -140,15 +140,17 @@ class ArticleRepositoryImpl @Inject constructor(
     override fun summarizeArticle(content: String, imagePaths: List<String>): Flow<ArticleAiSummary> = flow {
         emit(ArticleAiSummary("PENDING", emptyList()))
         val summary = StringBuilder()
+        var hasSummaryItems = false
 
         aiLocalDataSource.summary(content, imagePaths).collect { chunk ->
             summary.append(chunk)
             val items = summary.toArticleSummaryItems()
             if (items.isNotEmpty()) {
+                hasSummaryItems = true
                 emit(ArticleAiSummary("SUCCESS", items))
             }
         }
-        if (summary.isEmpty()) emit(ArticleAiSummary("UNAVAILABLE", emptyList()))
+        if (!hasSummaryItems) emit(ArticleAiSummary("UNAVAILABLE", emptyList()))
     }.catch { e ->
         if (e is IllegalStateException && e.message == "Device not supported") {
             emit(ArticleAiSummary("NOT_SUPPORTED", emptyList()))
