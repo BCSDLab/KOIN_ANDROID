@@ -46,9 +46,9 @@ import `in`.koreatech.koin.feature.article.model.AttachmentState
 import `in`.koreatech.koin.feature.article.model.toSummaryString
 import `in`.koreatech.koin.feature.article.ui.article.adapter.AttachmentAdapter
 import `in`.koreatech.koin.feature.article.ui.article.adapter.HotArticleAdapter
-import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ArticleDetailFragment : Fragment() {
@@ -211,12 +211,14 @@ class ArticleDetailFragment : Fragment() {
                 aiSummaryBinding.textViewArticleSummaryDescription.text =
                     summary.summaryItems.toSummaryString()
             }
+
             AiSummaryStatus.PENDING -> {
                 aiSummaryBinding.textViewArticleSummaryDescription.visibility = View.GONE
                 aiSummaryBinding.textViewArticleSummaryStatus.visibility = View.VISIBLE
                 aiSummaryBinding.textViewArticleSummaryStatus.text =
                     getString(R.string.article_ai_summary_pending)
             }
+
             AiSummaryStatus.UNAVAILABLE -> {
                 aiSummaryBinding.textViewArticleSummaryDescription.visibility = View.GONE
                 aiSummaryBinding.textViewArticleSummaryStatus.visibility = View.VISIBLE
@@ -234,11 +236,11 @@ class ArticleDetailFragment : Fragment() {
                     view: WebView,
                     request: WebResourceRequest
                 ): WebResourceResponse? {
-                    val url = request.url.toString()
+                    val url = request.url
                     val mimeType = when {
-                        url.endsWith(".png", true) -> "image/png"
-                        url.endsWith(".webp", true) -> "image/webp"
-                        url.endsWith(".jpg", true) || url.endsWith(".jpeg", true) -> "image/jpeg"
+                        url.path?.endsWith(".png", true) == true -> "image/png"
+                        url.path?.endsWith(".webp", true) == true -> "image/webp"
+                        url.path?.endsWith(".jpg", true) == true || url.path?.endsWith(".jpeg", true) == true -> "image/jpeg"
                         else -> return super.shouldInterceptRequest(view, request)
                     }
 
@@ -274,6 +276,7 @@ class ArticleDetailFragment : Fragment() {
                 binding.buttonToPortal.visibility = View.GONE
                 return
             }
+
             LinkType.ARTICLE -> {
                 url = article.url
                 binding.buttonToPortal.visibility = View.VISIBLE
