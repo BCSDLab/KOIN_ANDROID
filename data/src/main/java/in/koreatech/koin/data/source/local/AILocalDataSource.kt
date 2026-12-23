@@ -34,7 +34,7 @@ class AILocalDataSource @Inject constructor(
 
         val model = context.filesDir.resolve("gemma-4-E2B-it.litertlm")
         if (!(model.isFile && model.canRead())) throw KoinAIException.ModelFileNotFoundException()
-        if (content.isNotBlank() || imageUri.isNotEmpty()) throw KoinAIException.DataForSummaryNotFoundException()
+        if (content.isBlank() && imageUri.isEmpty()) throw KoinAIException.DataForSummaryNotFoundException()
 
         @OptIn(ExperimentalApi::class)
         ExperimentalFlags.enableSpeculativeDecoding = true
