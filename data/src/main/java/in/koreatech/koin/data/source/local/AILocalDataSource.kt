@@ -29,9 +29,10 @@ class AILocalDataSource @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     fun summary(content: String, imageUri: List<String> = emptyList()): Flow<String> = flow {
+        check(context.isOnDeviceAISupported()) { "Device not supported" }
+
         val model = context.filesDir.resolve("gemma-4-E2B-it.litertlm")
         check(model.isFile && model.canRead()) { "Summary model missing or unreadable" }
-        check(context.isOnDeviceAISupported()) { "Device not supported" }
         require(content.isNotBlank() || imageUri.isNotEmpty()) { "Summary requires article text or images" }
 
         @OptIn(ExperimentalApi::class)
