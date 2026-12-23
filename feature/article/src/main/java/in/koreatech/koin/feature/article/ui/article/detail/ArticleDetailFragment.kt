@@ -60,7 +60,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runInterruptible
 import org.jsoup.Jsoup
 
 @AndroidEntryPoint
@@ -149,18 +149,19 @@ class ArticleDetailFragment : Fragment() {
                         val body = document.selectFirst(".bc-s-post-ctnt-area") ?: document.body()
                         val imageList = body.select("img[src]").map { it.absUrl("src") }
 
-                        val imagePaths = withContext(Dispatchers.IO) {
+                        val imagePaths = runInterruptible(Dispatchers.IO) {
+                            val glide = Glide.with(context)
                             imageList.mapNotNull { url ->
+                                val target = glide.downloadOnly()
+                                    .load(url)
+                                    .diskCacheStrategy(DiskCacheStrategy.DATA)
+                                    .submit()
                                 try {
-                                    Glide.with(context)
-                                        .downloadOnly()
-                                        .load(url)
-                                        .diskCacheStrategy(DiskCacheStrategy.DATA)
-                                        .submit()
-                                        .get()
-                                        .absolutePath
+                                    target.get().absolutePath
                                 } catch (_: ExecutionException) {
                                     null
+                                } finally {
+                                    glide.clear(target)
                                 }
                             }
                         }
