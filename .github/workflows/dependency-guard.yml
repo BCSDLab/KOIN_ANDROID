@@ -5,6 +5,7 @@ on:
     types: [opened, reopened, synchronize, edited]
 
 concurrency:
+  # Title/body edits use a separate group so they don't cancel an active dependency check.
   group: dependency-guard-${{ github.event.action == 'edited' && !github.event.changes.base.ref && format('ignored-{0}', github.run_id) || github.event.pull_request.number }}
   cancel-in-progress: true
 
