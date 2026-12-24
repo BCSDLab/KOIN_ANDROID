@@ -19,9 +19,16 @@ This repo uses a clean architecture with MVVM/MVI patterns:
 - `feature/` - Feature modules; Only for KOIN
 - `build-logic/` - Gradle convention plugins module; Shared between KOIN and KOIN Business
 
-## Must-Follow Rules
+## Repository Skills
 
-- ViewModels must call use cases, never repositories directly.
+Before starting a task, read and follow any applicable `SKILL.md` under `.agents/skills/`.
+
+## Architecture
+
+- ViewModels call use cases, not repositories. Keep `domain` free of Android dependencies.
+- Make changes in the layer that owns the behavior. Touch other layers only when the requested behavior requires it. Keep unrelated refactors separate.
+
+## Must-Follow Rules
 - New UI features must use Jetpack Compose unless a module AGENTS file says otherwise.
 - Use Hilt for dependency injection.
 - Use the ViewModel/state pattern already established in the module: Orbit MVI in Compose-first modules, legacy LiveData/BaseViewModel in `koin`.
@@ -51,10 +58,9 @@ This repo uses a clean architecture with MVVM/MVI patterns:
 ## Key Guidelines for Agents
 
 1. **Compose First:** Build new UI with Jetpack Compose.
-2. **Architecture:** Respect module boundaries. Domain must have zero Android dependencies.
-3. **Code Style** Use Kotlin naming conventions.
-4. **Import Order** Keep import order aligned with Android Studio defaults.
-5. **Ignore Java Code** Every Java code is Legacy. 
+2. **Code Style** Use Kotlin naming conventions.
+3. **Import Order** Keep import order aligned with Android Studio defaults.
+4. **Ignore Java Code** Every Java code is Legacy.
 
 ## Module Guidance
 
@@ -69,14 +75,22 @@ Detailed rules live here:
 - [feature/banner/AGENTS.md](feature/banner/AGENTS.md)
 - [feature/bus/AGENTS.md](feature/bus/AGENTS.md)
 - [feature/callvan/AGENTS.md](feature/callvan/AGENTS.md)
+- [feature/category/AGENTS.md](feature/category/AGENTS.md)
 - [feature/chat/AGENTS.md](feature/chat/AGENTS.md)
 - [feature/club/AGENTS.md](feature/club/AGENTS.md)
+- [feature/department/AGENTS.md](feature/department/AGENTS.md)
 - [feature/dining/AGENTS.md](feature/dining/AGENTS.md)
+- [feature/home/AGENTS.md](feature/home/AGENTS.md)
+- [feature/land/AGENTS.md](feature/land/AGENTS.md)
+- [feature/notification/AGENTS.md](feature/notification/AGENTS.md)
+- [feature/profile/AGENTS.md](feature/profile/AGENTS.md)
+- [feature/recruitment/AGENTS.md](feature/recruitment/AGENTS.md)
 - [feature/store/AGENTS.md](feature/store/AGENTS.md)
 - [feature/timetable/AGENTS.md](feature/timetable/AGENTS.md)
 - [feature/user/AGENTS.md](feature/user/AGENTS.md)
 - [feature/lostandfound/AGENTS.md](feature/lostandfound/AGENTS.md)
 - [core/analytics/AGENTS.md](core/analytics/AGENTS.md)
+- [core/camera/AGENTS.md](core/camera/AGENTS.md)
 - [core/designsystem/AGENTS.md](core/designsystem/AGENTS.md)
 - [core/navigation/AGENTS.md](core/navigation/AGENTS.md)
 - [core/network/AGENTS.md](core/network/AGENTS.md)
