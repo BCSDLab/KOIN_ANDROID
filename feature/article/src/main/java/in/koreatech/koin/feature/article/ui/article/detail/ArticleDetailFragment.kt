@@ -237,10 +237,12 @@ class ArticleDetailFragment : Fragment() {
                     request: WebResourceRequest
                 ): WebResourceResponse? {
                     val url = request.url
+                    if (!url.isHierarchical) return super.shouldInterceptRequest(view, request)
+                    val filename = url.getQueryParameter("fn") ?: url.path
                     val mimeType = when {
-                        url.path?.endsWith(".png", true) == true -> "image/png"
-                        url.path?.endsWith(".webp", true) == true -> "image/webp"
-                        url.path?.endsWith(".jpg", true) == true || url.path?.endsWith(".jpeg", true) == true -> "image/jpeg"
+                        filename?.endsWith(".png", true) == true -> "image/png"
+                        filename?.endsWith(".webp", true) == true -> "image/webp"
+                        filename?.endsWith(".jpg", true) == true || filename?.endsWith(".jpeg", true) == true -> "image/jpeg"
                         else -> return super.shouldInterceptRequest(view, request)
                     }
 
