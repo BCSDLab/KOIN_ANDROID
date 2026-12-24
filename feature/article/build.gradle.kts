@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.material)
     implementation(libs.glide)
+    implementation(libs.jsoup)
 
     implementation(libs.timber)
 }

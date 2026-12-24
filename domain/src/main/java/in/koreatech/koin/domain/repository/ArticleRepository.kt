@@ -1,6 +1,7 @@
 package `in`.koreatech.koin.domain.repository
 
 import `in`.koreatech.koin.domain.model.article.Article
+import `in`.koreatech.koin.domain.model.article.ArticleAiSummary
 import `in`.koreatech.koin.domain.model.article.ArticleHeader
 import `in`.koreatech.koin.domain.model.article.ArticleLostAndFound
 import `in`.koreatech.koin.domain.model.article.ArticleLostAndFoundPagination
@@ -24,6 +25,8 @@ interface ArticleRepository {
         articleId: Int,
         boardId: Int
     ): Flow<Article>
+
+    fun summarizeArticle(content: String, imagePaths: List<String>): Flow<ArticleAiSummary>
 
     fun fetchArticleV2(
         articleId: Int,

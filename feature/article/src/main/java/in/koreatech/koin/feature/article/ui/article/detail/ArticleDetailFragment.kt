@@ -40,15 +40,23 @@ import `in`.koreatech.koin.feature.article.R
 import `in`.koreatech.koin.feature.article.databinding.FragmentArticleDetailBinding
 import `in`.koreatech.koin.feature.article.enums.LinkType
 import `in`.koreatech.koin.feature.article.model.AiSummaryStatus
+import `in`.koreatech.koin.feature.article.model.ArticleAiSummaryState
 import `in`.koreatech.koin.feature.article.model.ArticleHeaderState
 import `in`.koreatech.koin.feature.article.model.ArticleState
 import `in`.koreatech.koin.feature.article.model.AttachmentState
 import `in`.koreatech.koin.feature.article.model.toSummaryString
 import `in`.koreatech.koin.feature.article.ui.article.adapter.AttachmentAdapter
 import `in`.koreatech.koin.feature.article.ui.article.adapter.HotArticleAdapter
+import java.util.concurrent.ExecutionException
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
+import org.jsoup.Jsoup
 
 @AndroidEntryPoint
 class ArticleDetailFragment : Fragment() {
@@ -95,6 +103,7 @@ class ArticleDetailFragment : Fragment() {
             binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
         }
         initArticle()
+        initSummary()
         initAttachmentAdapter()
         initHotArticles()
         initButtonClickListeners()
@@ -105,7 +114,6 @@ class ArticleDetailFragment : Fragment() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.article.collectLatest {
                     setHeader(it)
-                    setAiSummary(it)
                     setContent(it)
                     initPortalLinkButton(it)
 
@@ -116,6 +124,45 @@ class ArticleDetailFragment : Fragment() {
                         attachmentAdapter.submitList(it.attachments)
                     }
                 }
+            }
+        }
+    }
+
+    private fun initSummary() {
+        val context = requireContext()
+        val baseUrl = getString(R.string.koreatech_url)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.article
+                    .filter { it.header.id != 0 }
+                    .map { it.content }
+                    .distinctUntilChanged()
+                    .collectLatest { html ->
+                        setAiSummary(null)
+                        val document = Jsoup.parse(html, baseUrl)
+                        val body = document.selectFirst(".bc-s-post-ctnt-area") ?: document.body()
+                        val imageList = body.select("img[src]").map { it.absUrl("src") }
+
+                        val imagePaths = runInterruptible(Dispatchers.IO) {
+                            val glide = Glide.with(context)
+                            imageList.mapNotNull { url ->
+                                val target = glide.downloadOnly()
+                                    .load(url)
+                                    .diskCacheStrategy(DiskCacheStrategy.DATA)
+                                    .submit()
+                                try {
+                                    target.get().absolutePath
+                                } catch (_: ExecutionException) {
+                                    null
+                                } finally {
+                                    glide.clear(target)
+                                }
+                            }
+                        }
+
+                        viewModel.aiSummary(body.text(), imagePaths).collect(::setAiSummary)
+                    }
             }
         }
     }
@@ -194,8 +241,7 @@ class ArticleDetailFragment : Fragment() {
         }
     }
 
-    private fun setAiSummary(article: ArticleState) {
-        val summary = article.aiSummary
+    private fun setAiSummary(summary: ArticleAiSummaryState?) {
         val aiSummaryBinding = binding.articleAiSummary
         if (summary == null) {
             aiSummaryBinding.root.visibility = View.GONE
@@ -224,6 +270,13 @@ class ArticleDetailFragment : Fragment() {
                 aiSummaryBinding.textViewArticleSummaryStatus.visibility = View.VISIBLE
                 aiSummaryBinding.textViewArticleSummaryStatus.text =
                     getString(R.string.article_ai_summary_unavailable)
+            }
+
+            AiSummaryStatus.NOT_SUPPORTED -> {
+                aiSummaryBinding.textViewArticleSummaryDescription.visibility = View.GONE
+                aiSummaryBinding.textViewArticleSummaryStatus.visibility = View.VISIBLE
+                aiSummaryBinding.textViewArticleSummaryStatus.text =
+                    getString(R.string.article_ai_summary_unsupported)
             }
         }
     }
