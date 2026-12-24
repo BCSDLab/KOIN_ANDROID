@@ -5,7 +5,6 @@
 ## Keep In Mind
 
 - Use the existing Compose + Orbit patterns for screens and ViewModels.
-- The sign-in flow uses the legacy `Pair<T?, ErrorHandler?>` pattern in the current codebase.
 - Do not hash passwords or save tokens in the ViewModel when the existing use case already owns that work.
 - Sign-up is split across multiple screens and ViewModels; keep that structure intact.
 - Keep analytics and session handling aligned with the current implementation.
