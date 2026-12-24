@@ -68,10 +68,20 @@ jobs:
             *) exit "$status" ;;
           esac
 
+      - name: Validate committed dependency baseline
+        run: |
+          baseline=koin/dependencies/releaseRuntimeClasspath.txt
+          committed="$RUNNER_TEMP/koin-release-dependencies-committed.txt"
+          if ! git show "HEAD:$baseline" > "$committed" ||
+             ! diff -u --label 'Committed PR baseline' --label 'Resolved PR dependencies' "$committed" "$baseline"; then
+            echo "::error file=$baseline::Update the committed baseline with ./gradlew :koin:dependencyGuardBaseline"
+            exit 1
+          fi
+
   comment:
     name: Update dependency warning comment
     needs: detect
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ !cancelled() && needs.detect.outputs.changed != '' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
