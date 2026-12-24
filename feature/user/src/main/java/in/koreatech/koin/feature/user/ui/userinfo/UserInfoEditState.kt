@@ -18,6 +18,7 @@ data class UserInfoEditState(
     val verificationCodeState: VerificationCodeState = VerificationCodeState.None,
     val phoneNumberState: VerificationMethodState = VerificationMethodState.None,
     val verificationTimeLeft: Int = 180,
+    val verificationSendId: Int = 0,
     val showWithdrawalDialog: Boolean = false,
     val beforeUserState: UserState = UserState(),
     val userState: UserState = UserState(),

@@ -151,7 +151,10 @@ fun FindIdVerificationImpl(
                     shape = KoinTheme.shapes.extraSmall,
                     contentPadding = PaddingValues(vertical = 6.dp, horizontal = 12.dp),
                     onClick = onVerificationCodeRequest,
-                    enabled = (verificationMethod.isNotBlank() && verificationCodeState !is VerificationCodeState.Valid) && verificationMethodState !is VerificationMethodState.CountExceeded
+                    enabled = verificationMethod.isNotBlank() &&
+                        verificationCodeState !is VerificationCodeState.Valid &&
+                        verificationMethodState !is VerificationMethodState.CountExceeded &&
+                        (verificationMethodState !is VerificationMethodState.Sent || verificationTimeLeft <= 0)
                 )
             }
         }
@@ -159,8 +162,7 @@ fun FindIdVerificationImpl(
         when (verificationMethodState) {
             VerificationMethodState.CountExceeded -> VerificationMethodRequestCountExceeded()
             is VerificationMethodState.Sent -> VerificationCodeSentSuccessMessage(
-                verificationMethodState.remainingCount,
-                verificationMethodState.totalCount
+                verificationMethodState.remainingCount
             )
 
             VerificationMethodState.WrongFormat -> VerificationMethodWrongFormatMessage(isSms)
@@ -230,6 +232,9 @@ fun SignUpVerificationCodeVerificationStep(
     checkVerificationCode: () -> Unit = {}
 ) {
     val focusRequester = remember { FocusRequester() }
+    val isVerificationEnabled = verificationCodeState !is VerificationCodeState.Valid &&
+        verificationCodeState !is VerificationCodeState.Expired &&
+        verificationTimeLeft > 0
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -257,7 +262,7 @@ fun SignUpVerificationCodeVerificationStep(
                 ),
                 onValueChange = { onVerificationCodeChange(it) },
                 hint = stringResource(R.string.find_id_verification_code_field_hint),
-                enabled = verificationCodeState !is VerificationCodeState.Valid
+                enabled = isVerificationEnabled
             )
 
             if (verificationCodeState !is VerificationCodeState.Valid) {
@@ -283,7 +288,7 @@ fun SignUpVerificationCodeVerificationStep(
                     containerColor = RebrandKoinTheme.colors.primary500
                 ),
                 shape = KoinTheme.shapes.extraSmall,
-                enabled = verificationCode.isNotBlank() && verificationCodeState != VerificationCodeState.Valid && verificationCodeState !is VerificationCodeState.Expired,
+                enabled = verificationCode.isNotBlank() && isVerificationEnabled,
                 contentPadding = PaddingValues(vertical = 6.dp, horizontal = 12.dp),
                 onClick = {
                     checkVerificationCode()
@@ -300,11 +305,10 @@ fun SignUpVerificationCodeVerificationStep(
                 VerificationCodeState.Expired -> stringResource(R.string.find_id_verification_code_timeout)
                 else -> "" // Not used
             },
-            state = when (verificationCodeState) {
-                VerificationCodeState.Valid -> KoinUserTextFieldAlertState.Success
-                VerificationCodeState.NotValid -> KoinUserTextFieldAlertState.Warning
-                VerificationCodeState.Expired -> KoinUserTextFieldAlertState.Warning
-                else -> KoinUserTextFieldAlertState.Warning // Not used
+            state = if (verificationCodeState is VerificationCodeState.Valid) {
+                KoinUserTextFieldAlertState.Success
+            } else {
+                KoinUserTextFieldAlertState.Warning
             }
         )
     }
@@ -372,8 +376,7 @@ private fun VerificationMethodRequestCountExceeded() {
 
 @Composable
 private fun VerificationCodeSentSuccessMessage(
-    remainingCount: Int,
-    totalCount: Int
+    remainingCount: Int
 ) {
     Row {
         KoinUserTextFieldAlert(
@@ -386,8 +389,7 @@ private fun VerificationCodeSentSuccessMessage(
         Text(
             text = stringResource(
                 R.string.find_id_verification_code_remaining_count,
-                remainingCount,
-                totalCount
+                remainingCount
             ),
             color = KoinTheme.colors.neutral500,
             style = KoinTheme.typography.regular12
@@ -421,6 +423,6 @@ private fun FindPasswordByVerificationMethodPreview() {
         ),
         verificationCode = "123456",
         verificationCodeState = VerificationCodeState.None,
-        verificationTimeLeft = 300
+        verificationTimeLeft = 180
     )
 }

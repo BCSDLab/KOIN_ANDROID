@@ -47,17 +47,28 @@ class FindPasswordVerificationViewModel @Inject constructor(
 
     fun updatePhoneNumber(phoneNumber: String) = intent {
         if (phoneNumber == state.verificationMethod) return@intent
+        val wasTimerRunning = state.verificationMethodState is VerificationMethodState.Sent &&
+            state.verificationTimeLeft > 0 &&
+            state.verificationCodeState !is VerificationCodeState.Valid
         reduce {
             state.copy(
                 verificationMethod = phoneNumber,
                 verificationMethodState = VerificationMethodState.None,
                 verificationCode = "",
-                verificationCodeState = VerificationCodeState.None
+                verificationCodeState = VerificationCodeState.None,
+                verificationTimeLeft = 180,
+                verificationSendId = state.verificationSendId + 1
             )
         }
+        if (wasTimerRunning) postSideEffect(FindPasswordVerificationSideEffect.StopTimer)
     }
 
     fun updateVerificationCode(verificationCode: String) = intent {
+        if (state.verificationCodeState is VerificationCodeState.Valid ||
+            state.verificationCodeState is VerificationCodeState.Expired
+        ) {
+            return@intent
+        }
         reduce {
             state.copy(
                 verificationCode = verificationCode,
@@ -67,25 +78,49 @@ class FindPasswordVerificationViewModel @Inject constructor(
     }
 
     fun updateIsSms(isSms: Boolean) = intent {
+        if (isSms == state.isSms) return@intent
+        val wasTimerRunning = state.verificationMethodState is VerificationMethodState.Sent &&
+            state.verificationTimeLeft > 0 &&
+            state.verificationCodeState !is VerificationCodeState.Valid
         reduce {
             state.copy(
                 isSms = isSms,
                 verificationMethodState = VerificationMethodState.None,
                 verificationCode = "",
-                verificationCodeState = VerificationCodeState.None
+                verificationCodeState = VerificationCodeState.None,
+                verificationSendId = state.verificationSendId + 1
             )
         }
+        if (wasTimerRunning) postSideEffect(FindPasswordVerificationSideEffect.StopTimer)
     }
 
     fun checkVerificationMethodExists() = intent {
-        if (state.isSms) {
-            checkPhoneExistsUseCase(state.verificationMethod)
+        val requestState = state
+        if (requestState.verificationCodeState is VerificationCodeState.Valid ||
+            requestState.verificationMethodState is VerificationMethodState.CountExceeded
+        ) {
+            return@intent
+        }
+        if (requestState.verificationMethodState is VerificationMethodState.Sent &&
+            requestState.verificationTimeLeft > 0
+        ) {
+            return@intent
+        }
+        if (requestState.isSms) {
+            checkPhoneExistsUseCase(requestState.verificationMethod)
         } else {
-            checkEmailExistsUseCase(state.verificationMethod)
+            checkEmailExistsUseCase(requestState.verificationMethod)
         }.onSuccess {
-            sendVerificationCode()
+            if (state.verificationSendId == requestState.verificationSendId) {
+                sendVerificationCode(
+                    verificationMethod = requestState.verificationMethod,
+                    isSms = requestState.isSms,
+                    sendId = requestState.verificationSendId
+                )
+            }
         }.onFailure {
             reduce {
+                if (state.verificationSendId != requestState.verificationSendId) return@reduce state
                 state.copy(
                     verificationMethodState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException,
@@ -101,25 +136,32 @@ class FindPasswordVerificationViewModel @Inject constructor(
         }
     }
 
-    private fun sendVerificationCode() = intent {
-        postSideEffect(FindPasswordVerificationSideEffect.StartTimer)
-        if (state.isSms) {
-            requestSmsVerificationUseCase(state.verificationMethod)
+    private fun sendVerificationCode(verificationMethod: String, isSms: Boolean, sendId: Int) = intent {
+        if (isSms) {
+            requestSmsVerificationUseCase(verificationMethod)
         } else {
-            requestEmailVerificationUseCase(state.verificationMethod)
+            requestEmailVerificationUseCase(verificationMethod)
         }.onSuccess {
+            var isApplied = false
             reduce {
+                isApplied = state.verificationSendId == sendId
+                if (!isApplied) return@reduce state
                 state.copy(
                     verificationMethodState = VerificationMethodState.Sent(
                         remainingCount = it.remainingCount,
                         totalCount = it.totalCount,
                         currentCount = it.currentCount
                     ),
-                    verificationCodeState = VerificationCodeState.None
+                    verificationCode = "",
+                    verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 180,
+                    verificationSendId = sendId + 1
                 )
             }
+            if (isApplied) postSideEffect(FindPasswordVerificationSideEffect.StartTimer)
         }.onFailure {
             reduce {
+                if (state.verificationSendId != sendId) return@reduce state
                 state.copy(
                     verificationMethodState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException,
@@ -137,22 +179,44 @@ class FindPasswordVerificationViewModel @Inject constructor(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     fun checkVerificationCode() {
         intent {
-            if (state.isSms) {
-                verifySmsCodeUseCase(state.verificationMethod, state.verificationCode)
+            val requestState = state
+            if (requestState.verificationCodeState is VerificationCodeState.Valid ||
+                requestState.verificationCodeState is VerificationCodeState.Expired ||
+                requestState.verificationTimeLeft <= 0
+            ) {
+                return@intent
+            }
+            if (requestState.isSms) {
+                verifySmsCodeUseCase(requestState.verificationMethod, requestState.verificationCode)
             } else {
-                verifyEmailCodeUseCase(state.verificationMethod, state.verificationCode)
+                verifyEmailCodeUseCase(requestState.verificationMethod, requestState.verificationCode)
             }.onSuccess {
+                var isApplied = false
                 reduce {
+                    isApplied = state.verificationMethodState is VerificationMethodState.Sent &&
+                        state.verificationSendId == requestState.verificationSendId &&
+                        state.verificationCode == requestState.verificationCode
+                    if (!isApplied) return@reduce state
                     state.copy(
                         verificationCodeState = VerificationCodeState.Valid
                     )
                 }
 
-                postSideEffect(FindPasswordVerificationSideEffect.StopTimer)
+                if (isApplied) postSideEffect(FindPasswordVerificationSideEffect.StopTimer)
             }.onFailure {
                 reduce {
+                    val isStale = state.verificationMethodState !is VerificationMethodState.Sent ||
+                        state.verificationSendId != requestState.verificationSendId ||
+                        state.verificationCode != requestState.verificationCode
+                    if (isStale ||
+                        state.verificationCodeState is VerificationCodeState.Valid ||
+                        state.verificationCodeState is VerificationCodeState.Expired
+                    ) {
+                        return@reduce state
+                    }
                     state.copy(
                         verificationCodeState = when (it) {
                             is KoinUserException.VerificationCodeInvalidException -> VerificationCodeState.NotValid
@@ -223,28 +287,46 @@ class FindPasswordVerificationViewModel @Inject constructor(
     }
 
     fun startTimer() {
+        val currentState = container.stateFlow.value
+        if (currentState.verificationMethodState !is VerificationMethodState.Sent ||
+            currentState.verificationCodeState is VerificationCodeState.Valid
+        ) {
+            return
+        }
+        val sendId = currentState.verificationSendId
         AccountTimer.start { secondsRemaining ->
+            if (secondsRemaining <= 0) {
+                AccountTimer.cancel()
+            }
+
             intent {
                 reduce {
-                    state.copy(
-                        verificationTimeLeft = secondsRemaining
-                    )
-                }
-            }
-            if (secondsRemaining <= 0) {
-                stopTimer()
-                intent {
-                    reduce {
-                        state.copy(
-                            verificationCodeState = VerificationCodeState.Expired
-                        )
+                    if (state.verificationSendId != sendId ||
+                        state.verificationMethodState !is VerificationMethodState.Sent ||
+                        state.verificationCodeState is VerificationCodeState.Valid
+                    ) {
+                        return@reduce state
                     }
+                    state.copy(
+                        verificationTimeLeft = secondsRemaining,
+                        verificationCodeState = if (secondsRemaining <= 0) {
+                            VerificationCodeState.Expired
+                        } else {
+                            state.verificationCodeState
+                        }
+                    )
                 }
             }
         }
     }
 
     fun stopTimer() {
+        val currentState = container.stateFlow.value
+        if (currentState.verificationMethodState is VerificationMethodState.Sent &&
+            currentState.verificationCodeState !is VerificationCodeState.Valid
+        ) {
+            return
+        }
         AccountTimer.cancel()
     }
 }

@@ -79,6 +79,16 @@ class SignUpVerificationViewModel @Inject constructor(
 
     fun checkPhoneNumber() = intent {
         val requestState = state
+        if (requestState.verificationCodeState is VerificationCodeState.Valid ||
+            requestState.phoneNumberState is VerificationMethodState.CountExceeded
+        ) {
+            return@intent
+        }
+        if (requestState.phoneNumberState is VerificationMethodState.Sent &&
+            requestState.verificationTimeLeft > 0
+        ) {
+            return@intent
+        }
         checkPhoneNumberDuplicateUseCase(requestState.phoneNumber).onSuccess {
             reduce {
                 if (state.verificationSendId != requestState.verificationSendId ||
@@ -119,6 +129,7 @@ class SignUpVerificationViewModel @Inject constructor(
                         totalCount = it.totalCount,
                         currentCount = it.currentCount
                     ),
+                    verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
                     verificationTimeLeft = 180,
                     verificationSendId = sendId + 1
@@ -150,9 +161,16 @@ class SignUpVerificationViewModel @Inject constructor(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     fun checkVerificationCode(sessionId: String) {
         intent {
             val requestState = state
+            if (requestState.verificationCodeState is VerificationCodeState.Valid ||
+                requestState.verificationCodeState is VerificationCodeState.Expired ||
+                requestState.verificationTimeLeft <= 0
+            ) {
+                return@intent
+            }
             verifySmsCodeUseCase(requestState.phoneNumber, requestState.verificationCode).onSuccess {
                 var isApplied = false
                 reduce {
@@ -178,7 +196,12 @@ class SignUpVerificationViewModel @Inject constructor(
                     val isStale = state.phoneNumberState !is VerificationMethodState.Sent ||
                         state.verificationSendId != requestState.verificationSendId ||
                         state.verificationCode != requestState.verificationCode
-                    if (isStale || state.verificationCodeState is VerificationCodeState.Valid) return@reduce state
+                    if (isStale ||
+                        state.verificationCodeState is VerificationCodeState.Valid ||
+                        state.verificationCodeState is VerificationCodeState.Expired
+                    ) {
+                        return@reduce state
+                    }
                     state.copy(
                         verificationCodeState = when (it) {
                             is KoinUserException.VerificationCodeInvalidException -> VerificationCodeState.NotValid

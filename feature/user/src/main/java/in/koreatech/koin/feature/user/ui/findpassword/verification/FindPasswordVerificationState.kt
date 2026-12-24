@@ -12,5 +12,6 @@ data class FindPasswordVerificationState(
     val isSms: Boolean = true,
     val verificationCode: String = "",
     val verificationCodeState: VerificationCodeState = VerificationCodeState.None,
-    val verificationTimeLeft: Int = 180
+    val verificationTimeLeft: Int = 180,
+    val verificationSendId: Int = 0
 )

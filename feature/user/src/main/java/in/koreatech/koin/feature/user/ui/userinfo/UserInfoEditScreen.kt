@@ -327,6 +327,7 @@ fun GeneralUserInfo(
             phoneNumber = phoneNumber,
             phoneNumberState = phoneNumberState,
             verificationCodeState = verificationCodeState,
+            verificationTimeLeft = verificationTimeLeft,
             isPhoneNumberChanged = isPhoneNumberChanged,
             onPhoneNumberChange = onPhoneNumberChange,
             onRequestVerificationCode = onRequestVerificationCode
@@ -541,6 +542,7 @@ fun UserInfoPhoneNumber(
     phoneNumber: String,
     phoneNumberState: VerificationMethodState,
     verificationCodeState: VerificationCodeState,
+    verificationTimeLeft: Int,
     isPhoneNumberChanged: Boolean,
     onPhoneNumberChange: (String) -> Unit = {},
     onRequestVerificationCode: () -> Unit = {}
@@ -557,7 +559,11 @@ fun UserInfoPhoneNumber(
         ),
         onValueChange = onPhoneNumberChange,
         onButtonAction = onRequestVerificationCode,
-        buttonEnabled = isPhoneNumberChanged && verificationCodeState !is VerificationCodeState.Valid && phoneNumber.isNotBlank(),
+        buttonEnabled = isPhoneNumberChanged &&
+            verificationCodeState !is VerificationCodeState.Valid &&
+            phoneNumber.isNotBlank() &&
+            phoneNumberState !is VerificationMethodState.CountExceeded &&
+            (phoneNumberState !is VerificationMethodState.Sent || verificationTimeLeft <= 0),
         maxLength = PHONE_NUMBER_LENGTH,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
@@ -586,8 +592,7 @@ fun UserInfoPhoneNumber(
                     Text(
                         text = stringResource(
                             R.string.user_info_phone_number_sent_remain_count,
-                            phoneNumberState.remainingCount,
-                            phoneNumberState.totalCount
+                            phoneNumberState.remainingCount
                         ),
                         style = KoinTheme.typography.regular12,
                         color = KoinTheme.colors.neutral500
@@ -627,6 +632,9 @@ fun UserInfoVerificationCodeVerification(
     checkVerificationCode: () -> Unit = {}
 ) {
     val focusRequester = remember { FocusRequester() }
+    val isVerificationEnabled = verificationCodeState !is VerificationCodeState.Valid &&
+        verificationCodeState !is VerificationCodeState.Expired &&
+        verificationTimeLeft > 0
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -654,7 +662,7 @@ fun UserInfoVerificationCodeVerification(
                 onValueChange = { onVerificationCodeChange(it) },
                 hint = stringResource(R.string.user_info_code_field_hint),
                 maxLength = VERIFICATION_CODE_LENGTH,
-                enabled = verificationCodeState !is VerificationCodeState.Valid
+                enabled = isVerificationEnabled
             )
 
             if (verificationCodeState != VerificationCodeState.Valid) {
@@ -681,7 +689,7 @@ fun UserInfoVerificationCodeVerification(
                     containerColor = RebrandKoinTheme.colors.primary500
                 ),
                 shape = KoinTheme.shapes.extraSmall,
-                enabled = verificationCode.isNotBlank() && verificationCodeState != VerificationCodeState.Valid,
+                enabled = verificationCode.isNotBlank() && isVerificationEnabled,
                 contentPadding = PaddingValues(vertical = 6.dp, horizontal = 12.dp),
                 onClick = {
                     checkVerificationCode()

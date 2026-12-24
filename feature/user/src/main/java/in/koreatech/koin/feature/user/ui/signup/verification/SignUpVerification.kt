@@ -171,6 +171,7 @@ fun SignUpVerificationImpl(
                 phoneNumber = phoneNumber,
                 phoneNumberState = phoneNumberState,
                 verificationCodeState = verificationCodeState,
+                verificationTimeLeft = verificationTimeLeft,
                 sessionId = sessionId,
                 onPhoneNumberChange = onPhoneNumberChange,
                 onVerificationCodeSent = onVerificationCodeSent
@@ -262,6 +263,7 @@ fun SignUpVerificationPhoneNumberStep(
     phoneNumber: String,
     phoneNumberState: VerificationMethodState,
     verificationCodeState: VerificationCodeState,
+    verificationTimeLeft: Int,
     sessionId: String,
     modifier: Modifier = Modifier,
     onPhoneNumberChange: (String) -> Unit = {},
@@ -311,7 +313,10 @@ fun SignUpVerificationPhoneNumberStep(
                 ),
                 shape = KoinTheme.shapes.extraSmall,
                 textStyle = KoinTheme.typography.regular10,
-                enabled = (phoneNumber.isNotBlank() || phoneNumberState != VerificationMethodState.CountExceeded) && verificationCodeState !is VerificationCodeState.Valid,
+                enabled = phoneNumber.isNotBlank() &&
+                    phoneNumberState !is VerificationMethodState.CountExceeded &&
+                    verificationCodeState !is VerificationCodeState.Valid &&
+                    (phoneNumberState !is VerificationMethodState.Sent || verificationTimeLeft <= 0),
                 contentPadding = PaddingValues(vertical = 6.dp, horizontal = 12.dp),
                 onClick = {
                     EventLogger.logSessionEvent(
@@ -333,8 +338,7 @@ fun SignUpVerificationPhoneNumberStep(
         VerificationMethodState.CountExceeded -> PhoneNumberRequestCountExceeded()
         is VerificationMethodState.Sent -> {
             VerificationCodeSentSuccessMessage(
-                remainingCount = phoneNumberState.remainingCount,
-                totalCount = phoneNumberState.totalCount
+                remainingCount = phoneNumberState.remainingCount
             )
         }
 
@@ -353,6 +357,9 @@ fun SignUpVerificationCodeVerificationStep(
     checkVerificationCode: () -> Unit = {}
 ) {
     val focusRequester = remember { FocusRequester() }
+    val isVerificationEnabled = verificationCodeState !is VerificationCodeState.Valid &&
+        verificationCodeState !is VerificationCodeState.Expired &&
+        verificationTimeLeft > 0
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -382,7 +389,7 @@ fun SignUpVerificationCodeVerificationStep(
                 ),
                 onValueChange = { onVerificationCodeChange(it) },
                 hint = stringResource(R.string.sign_up_verification_code_field_hint),
-                enabled = verificationCodeState !is VerificationCodeState.Valid
+                enabled = isVerificationEnabled
             )
 
             if (verificationCodeState is VerificationCodeState.None || verificationCodeState != VerificationCodeState.Valid) {
@@ -408,7 +415,7 @@ fun SignUpVerificationCodeVerificationStep(
                     containerColor = RebrandKoinTheme.colors.primary500
                 ),
                 shape = KoinTheme.shapes.extraSmall,
-                enabled = verificationCode.isNotBlank() && verificationCodeState != VerificationCodeState.Valid,
+                enabled = verificationCode.isNotBlank() && isVerificationEnabled,
                 contentPadding = PaddingValues(vertical = 6.dp, horizontal = 12.dp),
                 onClick = {
                     checkVerificationCode()
@@ -425,11 +432,10 @@ fun SignUpVerificationCodeVerificationStep(
                 VerificationCodeState.Expired -> stringResource(R.string.sign_up_verification_code_timeout)
                 else -> "" // Not used
             },
-            state = when (verificationCodeState) {
-                VerificationCodeState.Valid -> KoinUserTextFieldAlertState.Success
-                VerificationCodeState.NotValid -> KoinUserTextFieldAlertState.Warning
-                VerificationCodeState.Expired -> KoinUserTextFieldAlertState.Warning
-                else -> KoinUserTextFieldAlertState.Warning // Not used
+            state = if (verificationCodeState is VerificationCodeState.Valid) {
+                KoinUserTextFieldAlertState.Success
+            } else {
+                KoinUserTextFieldAlertState.Warning
             }
         )
     }
@@ -437,8 +443,7 @@ fun SignUpVerificationCodeVerificationStep(
 
 @Composable
 private fun VerificationCodeSentSuccessMessage(
-    remainingCount: Int,
-    totalCount: Int
+    remainingCount: Int
 ) {
     Row {
         KoinUserTextFieldAlert(
@@ -451,8 +456,7 @@ private fun VerificationCodeSentSuccessMessage(
         Text(
             text = stringResource(
                 R.string.sign_up_verification_code_remaining_count,
-                remainingCount,
-                totalCount
+                remainingCount
             ),
             color = RebrandKoinTheme.colors.neutral500,
             style = KoinTheme.typography.regular12
