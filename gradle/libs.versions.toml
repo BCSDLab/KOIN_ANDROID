@@ -55,6 +55,7 @@ krossbow = "9.3.0"
 kspVersion = "2.2.20-2.0.3"
 ktlint = "12.1.2"
 kover = "0.9.11"
+dependencyGuard = "0.5.0"
 sonarqube = "7.5.0.8588"
 spotless = "6.25.0"
 laserNativeEditor = "3.0.4"
@@ -214,6 +215,7 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 android-application = { id = "com.android.application", version.ref = "androidGradle" }
 androidLibrary = { id = "com.android.library", version.ref = "androidGradle" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+dependency-guard = { id = "com.dropbox.dependency-guard", version.ref = "dependencyGuard" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 firebase-appdistribution = { id = "com.google.firebase.appdistribution", version.ref = "firebaseAppdistributionGradle" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseGradle" }

@@ -1,0 +1,141 @@
+name: Dependency Guard
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+concurrency:
+  # Title/body edits use a separate group so they don't cancel an active dependency check.
+  group: dependency-guard-${{ github.event.action == 'edited' && !github.event.changes.base.ref && format('ignored-{0}', github.run_id) || github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Check dependency changes
+    if: github.event.action != 'edited' || github.event.changes.base.ref
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+      changes: ${{ steps.compare.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Compare release dependencies
+        id: compare
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          baseline=koin/dependencies/releaseRuntimeClasspath.txt
+          reference="$RUNNER_TEMP/koin-release-dependencies-base.txt"
+          git cat-file -e "$BASE_SHA^{commit}"
+          if git cat-file -e "$BASE_SHA:$baseline" 2>/dev/null; then
+            git show "$BASE_SHA:$baseline" > "$reference"
+          else
+            git show "HEAD:$baseline" > "$reference"
+          fi
+          test -s "$reference"
+
+          touch local.properties
+          bash ./gradlew :koin:dependencyGuardBaseline --console=plain
+          test -s "$baseline"
+
+          status=0
+          changes="$RUNNER_TEMP/koin-release-dependencies.diff"
+          diff -U0 --label 'PR baseline reference' --label 'Resolved PR dependencies' "$reference" "$baseline" > "$changes" || status=$?
+          case "$status" in
+            0) echo 'changed=false' >> "$GITHUB_OUTPUT" ;;
+            1)
+              cat "$changes"
+              {
+                echo 'changed=true'
+                echo 'changes<<DEPENDENCY_CHANGES'
+                awk 'NR > 2 && /^[+-]/' "$changes"
+                echo 'DEPENDENCY_CHANGES'
+              } >> "$GITHUB_OUTPUT"
+              ;;
+            *) exit "$status" ;;
+          esac
+
+      - name: Validate committed dependency baseline
+        run: |
+          baseline=koin/dependencies/releaseRuntimeClasspath.txt
+          committed="$RUNNER_TEMP/koin-release-dependencies-committed.txt"
+          if ! git show "HEAD:$baseline" > "$committed" ||
+             ! diff -u --label 'Committed PR baseline' --label 'Resolved PR dependencies' "$committed" "$baseline"; then
+            echo "::error file=$baseline::Update the committed baseline with ./gradlew :koin:dependencyGuardBaseline"
+            exit 1
+          fi
+
+  comment:
+    name: Update dependency warning comment
+    needs: detect
+    if: ${{ !cancelled() && needs.detect.outputs.changed != '' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          DEPENDENCIES_CHANGED: ${{ needs.detect.outputs.changed }}
+          DEPENDENCY_CHANGES: ${{ needs.detect.outputs.changes }}
+        with:
+          script: |
+            const issue = { ...context.repo, issue_number: context.payload.pull_request.number };
+            const marker = '<!-- koin-dependency-guard -->';
+            const comments = await github.paginate(github.rest.issues.listComments, issue);
+            const existing = comments.find(comment =>
+              comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(marker)
+            );
+
+            if (process.env.DEPENDENCIES_CHANGED !== 'true') {
+              if (existing) {
+                await github.rest.issues.deleteComment({ ...context.repo, comment_id: existing.id });
+              }
+              return;
+            }
+
+            const versions = new Map();
+            for (const line of process.env.DEPENDENCY_CHANGES.trimEnd().split('\n')) {
+              const separator = line.lastIndexOf(':');
+              const dependency = line.slice(1, separator);
+              const change = versions.get(dependency) ?? {};
+              change[line[0] === '+' ? 'added' : 'removed'] = line.slice(separator + 1);
+              versions.set(dependency, change);
+            }
+            const code = text => `<code>${text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</code>`;
+            const changes = Array.from(versions, ([dependency, { added, removed }]) => {
+              if (added !== undefined && removed !== undefined) {
+                return `- 변경: ${code(dependency)} ${code(removed)} → ${code(added)}`;
+              }
+              return `- ${added !== undefined ? '추가' : '제거'}: ${code(`${dependency}:${added ?? removed}`)}`;
+            });
+            const body = [
+              marker,
+              '⚠️ **의존성 변경이 감지되었습니다.**',
+              '',
+              `다음 의존성이 변경되었습니다.`,
+              '',
+              ...changes,
+              '',
+              '의도한 변경이라면 `./gradlew :koin:dependencyGuardBaseline`으로 기준 파일을 갱신하고 PR에 포함해 주세요.',
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...issue, body });
+            }
