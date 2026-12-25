@@ -11,7 +11,7 @@
 
 ## Focus Areas
 
-- `ActivityBase` — base class for all activities; provides progress dialog, back-press handling, and GA4 screen tracking (requires `screenTitle`)
+- `ActivityBase` — base class used by some legacy activities; provides progress dialog, back-press handling, and GA4 screen tracking (requires `screenTitle`)
 - Base UI helpers and legacy support classes
 - Dispatcher and network qualifiers
 - File, keyboard, dialog, and other shared utilities

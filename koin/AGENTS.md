@@ -4,12 +4,12 @@
 
 ## Keep In Mind
 
-- All activities extend `ActivityBase` (in `core/activity/ActivityBase.kt`), which requires `screenTitle` for GA4 screen tracking and manages progress dialog and back-press handling.
+- For legacy screens already using `ActivityBase`, preserve its `screenTitle` for GA4 screen tracking and its progress-dialog and back-press handling.
 - Use `KoinNavigationDrawerActivity` for drawer-based screens; it owns `MenuState`-driven navigation via Intents.
 - Use `dataBinding<T>()` delegate (from `core/util/ActivityDataBinding.kt`) and call `setContentView(binding.root)` for legacy XML activities.
 - Use `observeLiveData()` for legacy LiveData observation; use `lifecycleScope.launch { repeatOnLifecycle(...) { ... } }` for Flow collection.
 - Use `MenuState.*` sealed objects for drawer navigation state.
-- Embed Compose only for isolated widgets via `ComposeView`.
+- When embedding Compose widgets in an existing XML screen, use `ComposeView`.
 - Keep navigation Intent-based, not Compose Navigation.
 
 ## Focus Areas
