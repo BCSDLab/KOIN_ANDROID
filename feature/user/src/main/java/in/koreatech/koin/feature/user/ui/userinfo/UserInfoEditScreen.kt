@@ -3,6 +3,7 @@ package `in`.koreatech.koin.feature.user.ui.userinfo
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +50,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButtonColors
 import `in`.koreatech.koin.core.designsystem.component.dialog.ChoiceDialog
@@ -80,6 +84,7 @@ import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 import `in`.koreatech.koin.feature.user.rememberGenderList
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -90,6 +95,8 @@ fun UserInfoEditScreen(
     viewModel: UserInfoEditViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.collectAsState()
+    val verificationRestrictedUntil = uiState.verificationRestrictedUntil
+    val lifecycleOwner = LocalLifecycleOwner.current
     val userState = uiState.userState
     val context = LocalContext.current
 
@@ -103,6 +110,16 @@ fun UserInfoEditScreen(
             startTimer = viewModel::startTimer,
             stopTimer = viewModel::stopTimer
         )
+    }
+
+    LaunchedEffect(lifecycleOwner, verificationRestrictedUntil) {
+        if (verificationRestrictedUntil == null) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (SystemClock.elapsedRealtime() < verificationRestrictedUntil) {
+                delay(verificationRestrictedUntil - SystemClock.elapsedRealtime())
+            }
+            viewModel.releaseVerificationRestriction(verificationRestrictedUntil)
+        }
     }
 
     Scaffold(
@@ -192,6 +209,7 @@ fun UserInfoEditScreen(
                 verificationCode = uiState.verificationCode,
                 verificationTimeLeft = uiState.verificationTimeLeft,
                 isPhoneNumberChanged = uiState.isPhoneNumberChanged,
+                isVerificationRequestInProgress = uiState.isVerificationRequestInProgress,
                 isNicknameChanged = uiState.isNicknameChanged,
                 userType = uiState.userType,
                 onLoginIdChange = { viewModel.updateLoginId(it) },
@@ -264,6 +282,7 @@ fun GeneralUserInfo(
     isNicknameChanged: Boolean,
     userType: UserType,
     modifier: Modifier = Modifier,
+    isVerificationRequestInProgress: Boolean = false,
     onLoginIdChange: (String) -> Unit = {},
     onNameChange: (String) -> Unit = {},
     onNicknameChange: (String) -> Unit = {},
@@ -329,6 +348,7 @@ fun GeneralUserInfo(
             verificationCodeState = verificationCodeState,
             verificationTimeLeft = verificationTimeLeft,
             isPhoneNumberChanged = isPhoneNumberChanged,
+            isVerificationRequestInProgress = isVerificationRequestInProgress,
             onPhoneNumberChange = onPhoneNumberChange,
             onRequestVerificationCode = onRequestVerificationCode
         )
@@ -544,6 +564,7 @@ fun UserInfoPhoneNumber(
     verificationCodeState: VerificationCodeState,
     verificationTimeLeft: Int,
     isPhoneNumberChanged: Boolean,
+    isVerificationRequestInProgress: Boolean = false,
     onPhoneNumberChange: (String) -> Unit = {},
     onRequestVerificationCode: () -> Unit = {}
 ) {
@@ -559,7 +580,8 @@ fun UserInfoPhoneNumber(
         ),
         onValueChange = onPhoneNumberChange,
         onButtonAction = onRequestVerificationCode,
-        buttonEnabled = isPhoneNumberChanged &&
+        buttonEnabled = !isVerificationRequestInProgress &&
+            isPhoneNumberChanged &&
             verificationCodeState !is VerificationCodeState.Valid &&
             phoneNumber.isNotBlank() &&
             phoneNumberState !is VerificationMethodState.CountExceeded &&

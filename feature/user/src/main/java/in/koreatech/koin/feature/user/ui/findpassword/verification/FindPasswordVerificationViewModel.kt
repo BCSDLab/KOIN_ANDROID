@@ -1,5 +1,6 @@
 package `in`.koreatech.koin.feature.user.ui.findpassword.verification
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.koreatech.koin.core.util.AccountTimer
@@ -16,6 +17,7 @@ import `in`.koreatech.koin.domain.usecase.user.CheckPhoneExistsUseCase
 import `in`.koreatech.koin.feature.user.model.VerificationCodeState
 import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.hours
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.syntax.simple.intent
 import org.orbitmvi.orbit.syntax.simple.postSideEffect
@@ -52,12 +54,14 @@ class FindPasswordVerificationViewModel @Inject constructor(
             state.verificationCodeState !is VerificationCodeState.Valid
         reduce {
             state.copy(
+                isLoading = false,
                 verificationMethod = phoneNumber,
                 verificationMethodState = VerificationMethodState.None,
                 verificationCode = "",
                 verificationCodeState = VerificationCodeState.None,
                 verificationTimeLeft = 180,
-                verificationSendId = state.verificationSendId + 1
+                verificationSendId = state.verificationSendId + 1,
+                verificationRestrictedUntil = null
             )
         }
         if (wasTimerRunning) postSideEffect(FindPasswordVerificationSideEffect.StopTimer)
@@ -84,28 +88,34 @@ class FindPasswordVerificationViewModel @Inject constructor(
             state.verificationCodeState !is VerificationCodeState.Valid
         reduce {
             state.copy(
+                isLoading = false,
                 isSms = isSms,
                 verificationMethodState = VerificationMethodState.None,
                 verificationCode = "",
                 verificationCodeState = VerificationCodeState.None,
-                verificationSendId = state.verificationSendId + 1
+                verificationTimeLeft = 180,
+                verificationSendId = state.verificationSendId + 1,
+                verificationRestrictedUntil = null
             )
         }
         if (wasTimerRunning) postSideEffect(FindPasswordVerificationSideEffect.StopTimer)
     }
 
     fun checkVerificationMethodExists() = intent {
-        val requestState = state
-        if (requestState.verificationCodeState is VerificationCodeState.Valid ||
-            requestState.verificationMethodState is VerificationMethodState.CountExceeded
-        ) {
-            return@intent
+        var requestState = state
+        var isAcquired = false
+        reduce {
+            requestState = state
+            isAcquired = !state.isLoading &&
+                state.verificationCodeState !is VerificationCodeState.Valid &&
+                state.verificationMethodState !is VerificationMethodState.CountExceeded &&
+                (state.verificationMethodState !is VerificationMethodState.Sent || state.verificationTimeLeft <= 0)
+            if (!isAcquired) return@reduce state
+            state.copy(
+                isLoading = true
+            )
         }
-        if (requestState.verificationMethodState is VerificationMethodState.Sent &&
-            requestState.verificationTimeLeft > 0
-        ) {
-            return@intent
-        }
+        if (!isAcquired) return@intent
         if (requestState.isSms) {
             checkPhoneExistsUseCase(requestState.verificationMethod)
         } else {
@@ -122,6 +132,7 @@ class FindPasswordVerificationViewModel @Inject constructor(
             reduce {
                 if (state.verificationSendId != requestState.verificationSendId) return@reduce state
                 state.copy(
+                    isLoading = false,
                     verificationMethodState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException,
                         is KoinUserException.EmailInvalidException -> VerificationMethodState.WrongFormat
@@ -147,6 +158,7 @@ class FindPasswordVerificationViewModel @Inject constructor(
                 isApplied = state.verificationSendId == sendId
                 if (!isApplied) return@reduce state
                 state.copy(
+                    isLoading = false,
                     verificationMethodState = VerificationMethodState.Sent(
                         remainingCount = it.remainingCount,
                         totalCount = it.totalCount,
@@ -163,6 +175,7 @@ class FindPasswordVerificationViewModel @Inject constructor(
             reduce {
                 if (state.verificationSendId != sendId) return@reduce state
                 state.copy(
+                    isLoading = false,
                     verificationMethodState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException,
                         is KoinUserException.EmailInvalidException -> VerificationMethodState.WrongFormat
@@ -173,6 +186,11 @@ class FindPasswordVerificationViewModel @Inject constructor(
                         is KoinUserException.VerificationCodeRequestCountExceededException -> VerificationMethodState.CountExceeded
 
                         else -> VerificationMethodState.Failed(it.message ?: "")
+                    },
+                    verificationRestrictedUntil = if (it is KoinUserException.VerificationCodeRequestCountExceededException) {
+                        SystemClock.elapsedRealtime() + 24.hours.inWholeMilliseconds
+                    } else {
+                        null
                     }
                 )
             }
@@ -283,6 +301,21 @@ class FindPasswordVerificationViewModel @Inject constructor(
                     postSideEffect(FindPasswordVerificationSideEffect.UnknownError)
                 }
             }
+        }
+    }
+
+    fun releaseVerificationRestriction(restrictedUntil: Long) = intent {
+        reduce {
+            if (state.verificationRestrictedUntil != restrictedUntil ||
+                state.verificationMethodState !is VerificationMethodState.CountExceeded ||
+                SystemClock.elapsedRealtime() < restrictedUntil
+            ) {
+                return@reduce state
+            }
+            state.copy(
+                verificationMethodState = VerificationMethodState.None,
+                verificationRestrictedUntil = null
+            )
         }
     }
 

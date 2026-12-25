@@ -2,6 +2,7 @@ package `in`.koreatech.koin.feature.user.ui.signup.verification
 
 import android.app.Activity
 import android.content.Intent
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -39,6 +40,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import `in`.koreatech.koin.core.analytics.AccountAnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventAction
 import `in`.koreatech.koin.core.analytics.EventCategory
@@ -64,6 +68,7 @@ import `in`.koreatech.koin.feature.user.model.VerificationCodeState
 import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 import `in`.koreatech.koin.feature.user.rememberGenderList
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
+import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -75,6 +80,8 @@ fun SignUpVerification(
     navigateToNextScreen: (name: String, phoneNumber: String, gender: String) -> Unit = { _, _, _ -> }
 ) {
     val uiState by viewModel.collectAsState()
+    val verificationRestrictedUntil = uiState.verificationRestrictedUntil
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     viewModel.collectSideEffect {
         handleSideEffect(
@@ -88,6 +95,16 @@ fun SignUpVerification(
         )
     }
 
+    LaunchedEffect(lifecycleOwner, verificationRestrictedUntil) {
+        if (verificationRestrictedUntil == null) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (SystemClock.elapsedRealtime() < verificationRestrictedUntil) {
+                delay(verificationRestrictedUntil - SystemClock.elapsedRealtime())
+            }
+            viewModel.releaseVerificationRestriction(verificationRestrictedUntil)
+        }
+    }
+
     SignUpVerificationImpl(
         step = uiState.currentStep,
         name = uiState.name,
@@ -98,6 +115,7 @@ fun SignUpVerification(
         verificationCode = uiState.verificationCode,
         verificationCodeState = uiState.verificationCodeState,
         verificationTimeLeft = uiState.verificationTimeLeft,
+        isVerificationRequestInProgress = uiState.isVerificationRequestInProgress,
         enabled = uiState.enabled,
         sessionId = sessionId,
         onNameChange = { viewModel.setName(it) },
@@ -127,6 +145,7 @@ fun SignUpVerificationImpl(
     enabled: Boolean,
     sessionId: String,
     modifier: Modifier = Modifier,
+    isVerificationRequestInProgress: Boolean = false,
     onNameChange: (String) -> Unit = {},
     onGenderChange: (Int) -> Unit = {},
     onPhoneNumberChange: (String) -> Unit = {},
@@ -173,6 +192,7 @@ fun SignUpVerificationImpl(
                 verificationCodeState = verificationCodeState,
                 verificationTimeLeft = verificationTimeLeft,
                 sessionId = sessionId,
+                isVerificationRequestInProgress = isVerificationRequestInProgress,
                 onPhoneNumberChange = onPhoneNumberChange,
                 onVerificationCodeSent = onVerificationCodeSent
             )
@@ -266,6 +286,7 @@ fun SignUpVerificationPhoneNumberStep(
     verificationTimeLeft: Int,
     sessionId: String,
     modifier: Modifier = Modifier,
+    isVerificationRequestInProgress: Boolean = false,
     onPhoneNumberChange: (String) -> Unit = {},
     onVerificationCodeSent: () -> Unit = {}
 ) {
@@ -313,7 +334,8 @@ fun SignUpVerificationPhoneNumberStep(
                 ),
                 shape = KoinTheme.shapes.extraSmall,
                 textStyle = KoinTheme.typography.regular10,
-                enabled = phoneNumber.isNotBlank() &&
+                enabled = !isVerificationRequestInProgress &&
+                    phoneNumber.isNotBlank() &&
                     phoneNumberState !is VerificationMethodState.CountExceeded &&
                     verificationCodeState !is VerificationCodeState.Valid &&
                     (phoneNumberState !is VerificationMethodState.Sent || verificationTimeLeft <= 0),

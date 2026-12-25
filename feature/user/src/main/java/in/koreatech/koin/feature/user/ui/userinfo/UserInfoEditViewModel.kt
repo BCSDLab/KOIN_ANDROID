@@ -1,5 +1,6 @@
 package `in`.koreatech.koin.feature.user.ui.userinfo
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.koreatech.koin.core.analytics.AccountAnalyticsConstant
@@ -23,6 +24,7 @@ import `in`.koreatech.koin.feature.user.model.NicknameState
 import `in`.koreatech.koin.feature.user.model.VerificationCodeState
 import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.hours
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.syntax.simple.blockingIntent
 import org.orbitmvi.orbit.syntax.simple.intent
@@ -165,12 +167,14 @@ class UserInfoEditViewModel @Inject constructor(
             state.verificationCodeState !is VerificationCodeState.Valid
         reduce {
             state.copy(
+                isVerificationRequestInProgress = false,
                 userState = state.userState.copy(phoneNumber = phoneNumber),
                 phoneNumberState = VerificationMethodState.None,
                 verificationCode = "",
                 verificationCodeState = VerificationCodeState.None,
                 verificationTimeLeft = 180,
-                verificationSendId = state.verificationSendId + 1
+                verificationSendId = state.verificationSendId + 1,
+                verificationRestrictedUntil = null
             )
         }
         if (wasTimerRunning) postSideEffect(UserInfoEditSideEffect.StopTimer)
@@ -256,6 +260,7 @@ class UserInfoEditViewModel @Inject constructor(
                 isApplied = state.verificationSendId == sendId
                 if (!isApplied) return@reduce state
                 state.copy(
+                    isVerificationRequestInProgress = false,
                     phoneNumberState = VerificationMethodState.Sent(
                         remainingCount = it.remainingCount,
                         totalCount = it.totalCount,
@@ -272,11 +277,17 @@ class UserInfoEditViewModel @Inject constructor(
             reduce {
                 if (state.verificationSendId != sendId) return@reduce state
                 state.copy(
+                    isVerificationRequestInProgress = false,
                     phoneNumberState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException -> VerificationMethodState.WrongFormat
                         is KoinUserException.PhoneNumberNotFoundException -> VerificationMethodState.NotFound
                         is KoinUserException.VerificationCodeRequestCountExceededException -> VerificationMethodState.CountExceeded
                         else -> VerificationMethodState.Failed(it.message ?: "")
+                    },
+                    verificationRestrictedUntil = if (it is KoinUserException.VerificationCodeRequestCountExceededException) {
+                        SystemClock.elapsedRealtime() + 24.hours.inWholeMilliseconds
+                    } else {
+                        null
                     }
                 )
             }
@@ -327,18 +338,21 @@ class UserInfoEditViewModel @Inject constructor(
     }
 
     fun checkPhoneNumber() = intent {
-        val requestState = state
-        if (!requestState.isPhoneNumberChanged ||
-            requestState.verificationCodeState is VerificationCodeState.Valid ||
-            requestState.phoneNumberState is VerificationMethodState.CountExceeded
-        ) {
-            return@intent
+        var requestState = state
+        var isAcquired = false
+        reduce {
+            requestState = state
+            isAcquired = !state.isVerificationRequestInProgress &&
+                state.isPhoneNumberChanged &&
+                state.verificationCodeState !is VerificationCodeState.Valid &&
+                state.phoneNumberState !is VerificationMethodState.CountExceeded &&
+                (state.phoneNumberState !is VerificationMethodState.Sent || state.verificationTimeLeft <= 0)
+            if (!isAcquired) return@reduce state
+            state.copy(
+                isVerificationRequestInProgress = true
+            )
         }
-        if (requestState.phoneNumberState is VerificationMethodState.Sent &&
-            requestState.verificationTimeLeft > 0
-        ) {
-            return@intent
-        }
+        if (!isAcquired) return@intent
         checkPhoneNumberDuplicateUseCase(requestState.userState.phoneNumber).onSuccess {
             if (state.verificationSendId == requestState.verificationSendId) {
                 requestVerificationCode(requestState.userState.phoneNumber, requestState.verificationSendId)
@@ -347,6 +361,7 @@ class UserInfoEditViewModel @Inject constructor(
             reduce {
                 if (state.verificationSendId != requestState.verificationSendId) return@reduce state
                 state.copy(
+                    isVerificationRequestInProgress = false,
                     phoneNumberState = when (it) {
                         is KoinUserException.PhoneNumberInvalidException -> VerificationMethodState.WrongFormat
                         is KoinUserException.PhoneNumberConflictException -> VerificationMethodState.AlreadySignedUp
@@ -374,7 +389,8 @@ class UserInfoEditViewModel @Inject constructor(
             reduce {
                 state.copy(
                     verificationCodeState = VerificationCodeState.None,
-                    phoneNumberState = VerificationMethodState.None
+                    phoneNumberState = VerificationMethodState.None,
+                    verificationRestrictedUntil = null
                 )
             }
             postSideEffect(UserInfoEditSideEffect.UpdateUserInfoSuccess)
@@ -425,7 +441,8 @@ class UserInfoEditViewModel @Inject constructor(
             reduce {
                 state.copy(
                     verificationCodeState = VerificationCodeState.None,
-                    phoneNumberState = VerificationMethodState.None
+                    phoneNumberState = VerificationMethodState.None,
+                    verificationRestrictedUntil = null
                 )
             }
             postSideEffect(UserInfoEditSideEffect.UpdateUserInfoSuccess)
@@ -472,6 +489,21 @@ class UserInfoEditViewModel @Inject constructor(
             postSideEffect(UserInfoEditSideEffect.WithdrawalSuccess)
         }.onFailure {
             postSideEffect(UserInfoEditSideEffect.WithdrawalError)
+        }
+    }
+
+    fun releaseVerificationRestriction(restrictedUntil: Long) = intent {
+        reduce {
+            if (state.verificationRestrictedUntil != restrictedUntil ||
+                state.phoneNumberState !is VerificationMethodState.CountExceeded ||
+                SystemClock.elapsedRealtime() < restrictedUntil
+            ) {
+                return@reduce state
+            }
+            state.copy(
+                phoneNumberState = VerificationMethodState.None,
+                verificationRestrictedUntil = null
+            )
         }
     }
 
