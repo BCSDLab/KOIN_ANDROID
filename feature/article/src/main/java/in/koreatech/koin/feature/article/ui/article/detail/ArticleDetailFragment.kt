@@ -10,6 +10,10 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -18,6 +22,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.koreatech.koin.core.activity.WebViewActivity
 import `in`.koreatech.koin.core.analytics.BoardAnalyticsConstant
@@ -205,12 +211,14 @@ class ArticleDetailFragment : Fragment() {
                 aiSummaryBinding.textViewArticleSummaryDescription.text =
                     summary.summaryItems.toSummaryString()
             }
+
             AiSummaryStatus.PENDING -> {
                 aiSummaryBinding.textViewArticleSummaryDescription.visibility = View.GONE
                 aiSummaryBinding.textViewArticleSummaryStatus.visibility = View.VISIBLE
                 aiSummaryBinding.textViewArticleSummaryStatus.text =
                     getString(R.string.article_ai_summary_pending)
             }
+
             AiSummaryStatus.UNAVAILABLE -> {
                 aiSummaryBinding.textViewArticleSummaryDescription.visibility = View.GONE
                 aiSummaryBinding.textViewArticleSummaryStatus.visibility = View.VISIBLE
@@ -223,6 +231,35 @@ class ArticleDetailFragment : Fragment() {
     private fun setContent(article: ArticleState) {
         // binding.htmlView.setHtml(article.content)
         binding.webView.apply {
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? {
+                    val url = request.url
+                    if (!url.isHierarchical) return super.shouldInterceptRequest(view, request)
+                    val filename = url.getQueryParameter("fn") ?: url.path
+                    val mimeType = when {
+                        filename?.endsWith(".png", true) == true -> "image/png"
+                        filename?.endsWith(".webp", true) == true -> "image/webp"
+                        filename?.endsWith(".jpg", true) == true || filename?.endsWith(".jpeg", true) == true -> "image/jpeg"
+                        else -> return super.shouldInterceptRequest(view, request)
+                    }
+
+                    val glide = Glide.with(view.context)
+                    val target = glide.downloadOnly()
+                        .load(url)
+                        .diskCacheStrategy(DiskCacheStrategy.DATA)
+                        .submit()
+                    return try {
+                        WebResourceResponse(mimeType, null, target.get().inputStream())
+                    } catch (_: Exception) {
+                        super.shouldInterceptRequest(view, request)
+                    } finally {
+                        glide.clear(target)
+                    }
+                }
+            }
             setOnImageClickListener(requireActivity()) {
                 val dialog =
                     ImageZoomableDialog(requireActivity(), it).apply {
@@ -241,6 +278,7 @@ class ArticleDetailFragment : Fragment() {
                 binding.buttonToPortal.visibility = View.GONE
                 return
             }
+
             LinkType.ARTICLE -> {
                 url = article.url
                 binding.buttonToPortal.visibility = View.VISIBLE
