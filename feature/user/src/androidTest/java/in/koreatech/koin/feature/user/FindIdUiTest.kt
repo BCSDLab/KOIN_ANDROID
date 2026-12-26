@@ -27,7 +27,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.None,
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -45,7 +45,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.None,
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -63,7 +63,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.None,
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -81,7 +81,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.None,
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -99,7 +99,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.None,
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -117,12 +117,143 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.Sent(1, 5, 4),
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
-        composeTestRule.onNodeWithText("05:00").assertIsDisplayed()
-        composeTestRule.onNodeWithText("인증번호가 발송되었습니다.", true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("03:00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("인증번호를 보냈어요.", true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("(오늘 남은 횟수 1회)").assertIsDisplayed()
+    }
+
+    @Test
+    fun `인증번호가_발송된_직후에는_재발송_버튼을_비활성화_한다`() {
+        composeTestRule.setContent {
+            KoinTheme {
+                FindIdVerificationImpl(
+                    isSms = true,
+                    verificationMethod = "01000000000",
+                    verificationMethodState = VerificationMethodState.Sent(4, 5, 1),
+                    verificationCode = "",
+                    verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 180
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("인증번호 재발송").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `유효시간이_1초_남았으면_재발송_버튼을_비활성화_한다`() {
+        composeTestRule.setContent {
+            KoinTheme {
+                FindIdVerificationImpl(
+                    isSms = true,
+                    verificationMethod = "01000000000",
+                    verificationMethodState = VerificationMethodState.Sent(4, 5, 1),
+                    verificationCode = "",
+                    verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 1
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("00:01").assertIsDisplayed()
+        composeTestRule.onNodeWithText("인증번호 재발송").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `유효시간이_만료되면_재발송_버튼을_활성화_한다`() {
+        composeTestRule.setContent {
+            KoinTheme {
+                FindIdVerificationImpl(
+                    isSms = true,
+                    verificationMethod = "01000000000",
+                    verificationMethodState = VerificationMethodState.Sent(4, 5, 1),
+                    verificationCode = "123456",
+                    verificationCodeState = VerificationCodeState.Expired,
+                    verificationTimeLeft = 0
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("00:00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("인증번호 재발송").assertIsEnabled()
+        composeTestRule.onNodeWithText("123456").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `이메일_인증도_유효시간_동안_재발송_버튼을_비활성화_한다`() {
+        composeTestRule.setContent {
+            KoinTheme {
+                FindIdVerificationImpl(
+                    isSms = false,
+                    verificationMethod = "test@koreatech.ac.kr",
+                    verificationMethodState = VerificationMethodState.Sent(4, 5, 1),
+                    verificationCode = "",
+                    verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 100
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("인증번호 재발송").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `인증번호가_일치하면_재발송_버튼을_비활성화_한다`() {
+        composeTestRule.setContent {
+            KoinTheme {
+                FindIdVerificationImpl(
+                    isSms = true,
+                    verificationMethod = "01000000000",
+                    verificationMethodState = VerificationMethodState.Sent(4, 5, 1),
+                    verificationCode = "123456",
+                    verificationCodeState = VerificationCodeState.Valid,
+                    verificationTimeLeft = 0
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("인증번호 재발송").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `남은_발송_횟수가_0회여도_발송된_인증번호는_확인할_수_있다`() {
+        composeTestRule.setContent {
+            KoinTheme {
+                FindIdVerificationImpl(
+                    isSms = true,
+                    verificationMethod = "01000000000",
+                    verificationMethodState = VerificationMethodState.Sent(0, 5, 5),
+                    verificationCode = "123456",
+                    verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 180
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("(오늘 남은 횟수 0회)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("인증번호 확인").assertIsEnabled()
+    }
+
+    @Test
+    fun `유효시간이_0초이면_확인_버튼을_비활성화한다`() {
+        composeTestRule.setContent {
+            KoinTheme {
+                FindIdVerificationImpl(
+                    isSms = true,
+                    verificationMethod = "01000000000",
+                    verificationMethodState = VerificationMethodState.Sent(4, 5, 1),
+                    verificationCode = "123456",
+                    verificationCodeState = VerificationCodeState.None,
+                    verificationTimeLeft = 0
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("인증번호 확인").assertIsNotEnabled()
     }
 
     @Test
@@ -135,7 +266,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.CountExceeded,
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -154,7 +285,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.Sent(1, 5, 4),
                     verificationCode = "",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -172,7 +303,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.Sent(1, 5, 4),
                     verificationCode = "123456",
                     verificationCodeState = VerificationCodeState.None,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -190,7 +321,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.Sent(1, 5, 4),
                     verificationCode = "123456",
                     verificationCodeState = VerificationCodeState.Valid,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -208,7 +339,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.Sent(1, 5, 4),
                     verificationCode = "123456",
                     verificationCodeState = VerificationCodeState.NotValid,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }
@@ -245,7 +376,7 @@ class FindIdUiTest {
                     verificationMethodState = VerificationMethodState.Sent(1, 5, 4),
                     verificationCode = "123456",
                     verificationCodeState = VerificationCodeState.Valid,
-                    verificationTimeLeft = 300
+                    verificationTimeLeft = 180
                 )
             }
         }

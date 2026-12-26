@@ -13,8 +13,8 @@
     <string name="find_id_email_invalid">유효하지 않은 이메일 입니다.</string>
     <string name="find_id_verification_code">인증 번호</string>
     <string name="find_id_verification_code_request_exceeded">1일 발송 한도를 초과했습니다. 24시간 이후 재시도 바랍니다.</string>
-    <string name="find_id_verification_code_sent">인증번호가 발송되었습니다.</string>
-    <string name="find_id_verification_code_remaining_count">(%1$d/%2$d)</string>
+    <string name="find_id_verification_code_sent">인증번호를 보냈어요.</string>
+    <string name="find_id_verification_code_remaining_count">(오늘 남은 횟수 %1$d회)</string>
     <string name="find_id_verification_code_field_hint">인증번호를 입력해주세요.</string>
     <string name="find_id_verification_code_check">인증번호 확인</string>
     <string name="find_id_verification_code_if_not_sent_alert">인증번호 발송이 안 되시나요?</string>
@@ -50,8 +50,8 @@
     <string name="find_password_email_wrong_format">올바른 이메일 양식이 아닙니다. 다시 입력해 주세요.</string>
     <string name="find_password_email_invalid">유효하지 않은 이메일 입니다.</string>
     <string name="find_password_email_code_request_exceeded">1일 발송 한도를 초과했습니다. 24시간 이후 재시도 바랍니다.</string>
-    <string name="find_password_verification_code_sent">인증번호가 발송되었습니다.</string>
-    <string name="find_password_verification_code_remaining_count">(%1$d/%2$d)</string>
+    <string name="find_password_verification_code_sent">인증번호를 보냈어요.</string>
+    <string name="find_password_verification_code_remaining_count">(오늘 남은 횟수 %1$d회)</string>
     <string name="find_password_verification_code_field_hint">인증번호를 입력해주세요.</string>
     <string name="find_password_verification_code_check">인증번호 확인</string>
     <string name="find_password_verification_code_if_not_sent_alert">인증번호 발송이 안 되시나요?</string>
@@ -116,8 +116,8 @@
     <string name="sign_up_phone_number_code_request_exceeded">1일 발송 한도를 초과했습니다. 24시간 이후 재시도 바랍니다.</string>
     <string name="sign_up_verification_code_field_hint">인증번호를 입력해주세요.</string>
     <string name="sign_up_verification_code_check">인증번호 확인</string>
-    <string name="sign_up_verification_code_sent">인증번호가 발송되었습니다.</string>
-    <string name="sign_up_verification_code_remaining_count">(%1$d/%2$d)</string>
+    <string name="sign_up_verification_code_sent">인증번호를 보냈어요.</string>
+    <string name="sign_up_verification_code_remaining_count">(오늘 남은 횟수 %1$d회)</string>
     <string name="sign_up_verification_code_if_not_sent_alert">인증번호 발송이 안 되시나요?</string>
     <string name="sign_up_verification_code_not_sent_inquiry">문의하기</string>
     <string name="sign_up_verification_code_correct">인증번호가 일치합니다.</string>
@@ -191,8 +191,8 @@
 
     <string name="user_info_name_invalid">올바른 양식이 아닙니다. 다시 입력해 주세요.</string>
 
-    <string name="user_info_phone_number_sent">인증번호가 발송되었습니다.</string>
-    <string name="user_info_phone_number_sent_remain_count">남은 횟수 (%1$s/%2$s)</string>
+    <string name="user_info_phone_number_sent">인증번호를 보냈어요.</string>
+    <string name="user_info_phone_number_sent_remain_count">(오늘 남은 횟수 %1$d회)</string>
     <string name="user_info_phone_number_already_signed_up">이미 가입된 전화 번호입니다.</string>
     <string name="user_info_phone_number_limit_exceeded">1일 발송 한도를 초과했습니다. 24시간 이후 재시도 바랍니다.</string>
     <string name="user_info_phone_number_wrong_format">올바른 전화번호 양식이 아닙니다.</string>

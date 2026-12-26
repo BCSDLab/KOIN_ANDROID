@@ -12,12 +12,15 @@ import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 
 data class UserInfoEditState(
     val isLoading: Boolean = false,
+    val isVerificationRequestInProgress: Boolean = false,
     val isMajorDropdownExpanded: Boolean = false,
     val verificationCode: String = "",
     val nicknameState: NicknameState = NicknameState.None,
     val verificationCodeState: VerificationCodeState = VerificationCodeState.None,
     val phoneNumberState: VerificationMethodState = VerificationMethodState.None,
     val verificationTimeLeft: Int = 180,
+    val verificationSendId: Int = 0,
+    val verificationRestrictedUntil: Long? = null,
     val showWithdrawalDialog: Boolean = false,
     val beforeUserState: UserState = UserState(),
     val userState: UserState = UserState(),
