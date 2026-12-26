@@ -2,7 +2,6 @@ package `in`.koreatech.koin.feature.user.ui.signup.verification
 
 import android.app.Activity
 import android.content.Intent
-import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -40,9 +39,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import `in`.koreatech.koin.core.analytics.AccountAnalyticsConstant
 import `in`.koreatech.koin.core.analytics.EventAction
 import `in`.koreatech.koin.core.analytics.EventCategory
@@ -64,11 +60,11 @@ import `in`.koreatech.koin.feature.user.component.KoinUserProgressIndicator
 import `in`.koreatech.koin.feature.user.component.KoinUserSingleChoiceRadioGroup
 import `in`.koreatech.koin.feature.user.component.KoinUserTextFieldAlert
 import `in`.koreatech.koin.feature.user.component.KoinUserTextFieldAlertState
+import `in`.koreatech.koin.feature.user.component.VerificationRestrictionEffect
 import `in`.koreatech.koin.feature.user.model.VerificationCodeState
 import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 import `in`.koreatech.koin.feature.user.rememberGenderList
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
-import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -80,8 +76,6 @@ fun SignUpVerification(
     navigateToNextScreen: (name: String, phoneNumber: String, gender: String) -> Unit = { _, _, _ -> }
 ) {
     val uiState by viewModel.collectAsState()
-    val verificationRestrictedUntil = uiState.verificationRestrictedUntil
-    val lifecycleOwner = LocalLifecycleOwner.current
 
     viewModel.collectSideEffect {
         handleSideEffect(
@@ -95,15 +89,10 @@ fun SignUpVerification(
         )
     }
 
-    LaunchedEffect(lifecycleOwner, verificationRestrictedUntil) {
-        if (verificationRestrictedUntil == null) return@LaunchedEffect
-        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (SystemClock.elapsedRealtime() < verificationRestrictedUntil) {
-                delay(verificationRestrictedUntil - SystemClock.elapsedRealtime())
-            }
-            viewModel.releaseVerificationRestriction(verificationRestrictedUntil)
-        }
-    }
+    VerificationRestrictionEffect(
+        verificationRestrictedUntil = uiState.verificationRestrictedUntil,
+        onRestrictionExpired = viewModel::releaseVerificationRestriction
+    )
 
     SignUpVerificationImpl(
         step = uiState.currentStep,

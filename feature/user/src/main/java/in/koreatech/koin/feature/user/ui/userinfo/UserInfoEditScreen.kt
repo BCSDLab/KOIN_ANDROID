@@ -3,7 +3,6 @@ package `in`.koreatech.koin.feature.user.ui.userinfo
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,9 +49,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButton
 import `in`.koreatech.koin.core.designsystem.component.button.FilledButtonColors
 import `in`.koreatech.koin.core.designsystem.component.dialog.ChoiceDialog
@@ -78,13 +74,13 @@ import `in`.koreatech.koin.feature.user.component.KoinUserTextFieldAlert
 import `in`.koreatech.koin.feature.user.component.KoinUserTextFieldAlertState
 import `in`.koreatech.koin.feature.user.component.KoinUserWithButtonItem
 import `in`.koreatech.koin.feature.user.component.UserInfoHeader
+import `in`.koreatech.koin.feature.user.component.VerificationRestrictionEffect
 import `in`.koreatech.koin.feature.user.model.NicknameState
 import `in`.koreatech.koin.feature.user.model.VerificationCodeState
 import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 import `in`.koreatech.koin.feature.user.rememberGenderList
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -95,8 +91,6 @@ fun UserInfoEditScreen(
     viewModel: UserInfoEditViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.collectAsState()
-    val verificationRestrictedUntil = uiState.verificationRestrictedUntil
-    val lifecycleOwner = LocalLifecycleOwner.current
     val userState = uiState.userState
     val context = LocalContext.current
 
@@ -112,15 +106,10 @@ fun UserInfoEditScreen(
         )
     }
 
-    LaunchedEffect(lifecycleOwner, verificationRestrictedUntil) {
-        if (verificationRestrictedUntil == null) return@LaunchedEffect
-        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (SystemClock.elapsedRealtime() < verificationRestrictedUntil) {
-                delay(verificationRestrictedUntil - SystemClock.elapsedRealtime())
-            }
-            viewModel.releaseVerificationRestriction(verificationRestrictedUntil)
-        }
-    }
+    VerificationRestrictionEffect(
+        verificationRestrictedUntil = uiState.verificationRestrictedUntil,
+        onRestrictionExpired = viewModel::releaseVerificationRestriction
+    )
 
     Scaffold(
         snackbarHost = { KoinSnackbarHost(hostState = snackbarHostState) },
