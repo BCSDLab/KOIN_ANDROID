@@ -168,7 +168,7 @@ fun SettingScreen(
                 )
                 SettingItem(
                     text = stringResource(R.string.setting_item_language),
-                    trailingText = stringResource(state.language.toNameRes()),
+                    trailingText = state.language?.let { stringResource(it.toNameRes()) },
                     showArrow = true,
                     dividerColor = RebrandKoinTheme.colors.neutral200,
                     onClick = onLanguageClick

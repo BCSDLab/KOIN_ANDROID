@@ -22,7 +22,8 @@ import kotlinx.collections.immutable.toImmutableList
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LanguageSettingScreen(
-    selectedLanguage: AppLanguage,
+    selectedLanguage: AppLanguage?,
+    enabled: Boolean,
     onLanguageSelected: (AppLanguage) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -54,6 +55,7 @@ fun LanguageSettingScreen(
                 LanguageItem(
                     name = stringResource(language.toNameRes()),
                     selected = language == selectedLanguage,
+                    enabled = enabled,
                     onClick = { onLanguageSelected(language) }
                 )
             }

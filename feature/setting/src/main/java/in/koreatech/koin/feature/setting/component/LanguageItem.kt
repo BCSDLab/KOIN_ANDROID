@@ -24,6 +24,7 @@ fun LanguageItem(
     name: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit = {}
 ) {
     Row(
@@ -32,6 +33,7 @@ fun LanguageItem(
             .background(RebrandKoinTheme.colors.neutral0)
             .selectable(
                 selected = selected,
+                enabled = enabled,
                 role = Role.RadioButton,
                 onClick = onClick
             )

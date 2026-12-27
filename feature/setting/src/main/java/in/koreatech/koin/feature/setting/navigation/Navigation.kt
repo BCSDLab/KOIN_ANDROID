@@ -92,6 +92,7 @@ fun NavGraphBuilder.koinSettingGraph(
 
         LanguageSettingScreen(
             selectedLanguage = state.language,
+            enabled = state.isLanguageSelectable,
             onLanguageSelected = viewModel::onLanguageSelected,
             onBackClick = { navController.popBackStack() }
         )

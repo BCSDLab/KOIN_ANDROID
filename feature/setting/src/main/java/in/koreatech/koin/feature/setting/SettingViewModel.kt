@@ -9,6 +9,7 @@ import `in`.koreatech.koin.domain.usecase.user.GetUserInfoUseCase
 import `in`.koreatech.koin.domain.usecase.version.GetLatestVersionUseCase
 import `in`.koreatech.koin.feature.setting.model.VersionState
 import javax.inject.Inject
+import kotlinx.coroutines.sync.Mutex
 import org.orbitmvi.orbit.ContainerHost
 import org.orbitmvi.orbit.syntax.simple.intent
 import org.orbitmvi.orbit.syntax.simple.reduce
@@ -25,6 +26,8 @@ class SettingViewModel @Inject constructor(
 
     override val container = container<SettingState, Nothing>(SettingState())
 
+    private val languageUpdateMutex = Mutex()
+
     init {
         // The login state is fetched on ON_RESUME in koinSettingGraph, which also runs on first open.
         fetchVersion()
@@ -40,15 +43,22 @@ class SettingViewModel @Inject constructor(
     }
 
     fun onLanguageSelected(language: AppLanguage) = intent {
-        val previousLanguage = state.language
-        if (previousLanguage == language) return@intent
+        if (!languageUpdateMutex.tryLock()) return@intent
 
-        reduce { state.copy(language = language) }
-        setAppLanguageUseCase(language)
-            .onFailure {
-                Timber.e(it)
-                reduce { state.copy(language = previousLanguage) }
-            }
+        try {
+            val savedLanguage = state.language
+            if (savedLanguage == null || savedLanguage == language) return@intent
+
+            reduce { state.copy(language = language, isLanguageUpdating = true) }
+            setAppLanguageUseCase(language)
+                .onFailure {
+                    Timber.e(it)
+                    reduce { state.copy(language = savedLanguage) }
+                }
+            reduce { state.copy(isLanguageUpdating = false) }
+        } finally {
+            languageUpdateMutex.unlock()
+        }
     }
 
     private fun fetchVersion() = intent {
@@ -73,6 +83,9 @@ class SettingViewModel @Inject constructor(
     private fun fetchLanguage() = intent {
         getAppLanguageUseCase()
             .onSuccess { language -> reduce { state.copy(language = language) } }
-            .onFailure { Timber.e(it) }
+            .onFailure {
+                Timber.e(it)
+                reduce { state.copy(language = AppLanguage.Default) }
+            }
     }
 }
