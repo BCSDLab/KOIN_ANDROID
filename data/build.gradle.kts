@@ -41,6 +41,7 @@ dependencies {
 
     // Dependency - androidx
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 

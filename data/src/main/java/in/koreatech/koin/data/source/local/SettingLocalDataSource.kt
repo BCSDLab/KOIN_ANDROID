@@ -13,12 +13,4 @@ class SettingLocalDataSource @Inject constructor(
     suspend fun setDeveloperSettingValue(key: String, value: Boolean) {
         settingDataStore.setDeveloperSettingValue(key, value)
     }
-
-    suspend fun getAppLanguageTag(): String? {
-        return settingDataStore.getAppLanguageTag()
-    }
-
-    suspend fun setAppLanguageTag(languageTag: String) {
-        settingDataStore.setAppLanguageTag(languageTag)
-    }
 }
