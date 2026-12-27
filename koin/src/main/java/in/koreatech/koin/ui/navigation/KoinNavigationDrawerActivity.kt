@@ -49,6 +49,7 @@ import `in`.koreatech.koin.feature.club.ui.ClubActivity
 import `in`.koreatech.koin.feature.dining.ui.DiningActivity
 import `in`.koreatech.koin.feature.land.LandActivity
 import `in`.koreatech.koin.feature.lostandfound.ui.LostAndFoundActivity
+import `in`.koreatech.koin.feature.setting.SettingActivity
 import `in`.koreatech.koin.feature.store.StoreActivity
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
 import `in`.koreatech.koin.feature.user.ui.signup.SignUpActivity
@@ -56,7 +57,6 @@ import `in`.koreatech.koin.ui.main.activity.MainActivity
 import `in`.koreatech.koin.ui.navigation.state.MenuState
 import `in`.koreatech.koin.ui.navigation.viewmodel.KoinNavigationDrawerViewModel
 import `in`.koreatech.koin.ui.operating.OperatingInfoActivity
-import `in`.koreatech.koin.ui.setting.SettingActivity
 import `in`.koreatech.koin.util.ext.addDrawerListener
 import `in`.koreatech.koin.util.ext.closeDrawer
 import `in`.koreatech.koin.util.ext.isDrawerOpened

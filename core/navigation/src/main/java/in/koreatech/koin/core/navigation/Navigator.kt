@@ -96,4 +96,30 @@ interface Navigator {
     fun navigateToDepartmentInfo(
         context: Context
     ): Intent
+
+    fun navigateToUserInfo(
+        context: Context
+    ): Intent
+
+    /** Result code [in.koreatech.koin.core.navigation.utils.RESULT_PASSWORD_CHANGED] is set when the password was changed. */
+    fun navigateToChangePassword(
+        context: Context
+    ): Intent
+
+    fun navigateToTerm(
+        context: Context,
+        termType: TermType
+    ): Intent
+
+    fun navigateToOpenSourceLicense(
+        context: Context
+    ): Intent
+
+    fun navigateToDeveloperSetting(
+        context: Context
+    ): Intent
+
+    fun navigateToContact(
+        context: Context
+    ): Intent
 }

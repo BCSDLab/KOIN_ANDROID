@@ -153,6 +153,7 @@ dependencies {
     implementation(projects.feature.category)
     implementation(projects.feature.department)
     implementation(projects.feature.land)
+    implementation(projects.feature.setting)
 
     implementation(libs.guava)
 
