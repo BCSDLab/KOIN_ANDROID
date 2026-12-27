@@ -3,11 +3,13 @@ package `in`.koreatech.koin.feature.setting.notification
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -17,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,6 +75,14 @@ fun NotificationSettingScreen(
             }
         }
     }
+    val isToggleReady = !isPermissionGranted || state.isSubscriptionsLoaded
+    val isSubscribeEnabled: (SubscribesType) -> Boolean = remember(isToggleReady, state.pendingSubscribes) {
+        { type -> isToggleReady && type !in state.pendingSubscribes }
+    }
+    val isDetailEnabled: (SubscribesDetailType) -> Boolean =
+        remember(isToggleReady, state.pendingDetailSubscribes) {
+            { type -> isToggleReady && type !in state.pendingDetailSubscribes }
+        }
     val onDetailToggle: (SubscribesDetailType, Boolean) -> Unit =
         remember(isPermissionGranted, viewModel, mealLogNames) {
             { type, enabled ->
@@ -99,6 +110,18 @@ fun NotificationSettingScreen(
             )
         }
     ) { paddingValues ->
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = RebrandKoinTheme.colors.primary500)
+            }
+            return@Scaffold
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -109,6 +132,7 @@ fun NotificationSettingScreen(
                 title = stringResource(R.string.setting_notification_marketing_title),
                 description = stringResource(R.string.setting_notification_marketing_description),
                 checked = isPermissionGranted && SubscribesType.MARKETING in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.MARKETING),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.MARKETING, it) }
             )
 
@@ -118,22 +142,26 @@ fun NotificationSettingScreen(
                 title = stringResource(R.string.setting_notification_dining_sold_out_title),
                 description = stringResource(R.string.setting_notification_dining_sold_out_description),
                 checked = isSoldOutChecked,
+                enabled = isSubscribeEnabled(SubscribesType.DINING_SOLD_OUT),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.DINING_SOLD_OUT, it) }
             )
             if (isSoldOutChecked) {
                 NotificationSubToggleItem(
                     title = stringResource(R.string.setting_notification_breakfast),
                     checked = SubscribesDetailType.BREAKFAST in state.detailSubscribes,
+                    enabled = isDetailEnabled(SubscribesDetailType.BREAKFAST),
                     onCheckedChange = { onDetailToggle(SubscribesDetailType.BREAKFAST, it) }
                 )
                 NotificationSubToggleItem(
                     title = stringResource(R.string.setting_notification_lunch),
                     checked = SubscribesDetailType.LUNCH in state.detailSubscribes,
+                    enabled = isDetailEnabled(SubscribesDetailType.LUNCH),
                     onCheckedChange = { onDetailToggle(SubscribesDetailType.LUNCH, it) }
                 )
                 NotificationSubToggleItem(
                     title = stringResource(R.string.setting_notification_dinner),
                     checked = SubscribesDetailType.DINNER in state.detailSubscribes,
+                    enabled = isDetailEnabled(SubscribesDetailType.DINNER),
                     onCheckedChange = { onDetailToggle(SubscribesDetailType.DINNER, it) }
                 )
             }
@@ -141,6 +169,7 @@ fun NotificationSettingScreen(
                 title = stringResource(R.string.setting_notification_dining_image_upload_title),
                 description = stringResource(R.string.setting_notification_dining_image_upload_description),
                 checked = isPermissionGranted && SubscribesType.DINING_IMAGE_UPLOAD in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.DINING_IMAGE_UPLOAD),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.DINING_IMAGE_UPLOAD, it) }
             )
 
@@ -149,18 +178,21 @@ fun NotificationSettingScreen(
                 title = stringResource(R.string.setting_notification_article_keyword_title),
                 description = stringResource(R.string.setting_notification_article_keyword_description),
                 checked = isPermissionGranted && SubscribesType.ARTICLE_KEYWORD in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.ARTICLE_KEYWORD),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.ARTICLE_KEYWORD, it) }
             )
             NotificationToggleItem(
                 title = stringResource(R.string.setting_notification_lost_item_keyword_title),
                 description = stringResource(R.string.setting_notification_lost_item_keyword_description),
                 checked = isPermissionGranted && SubscribesType.LOST_ITEM_KEYWORD in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.LOST_ITEM_KEYWORD),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.LOST_ITEM_KEYWORD, it) }
             )
             NotificationToggleItem(
                 title = stringResource(R.string.setting_notification_chat_title),
                 description = stringResource(R.string.setting_notification_chat_description),
                 checked = isPermissionGranted && SubscribesType.LOST_ITEM_CHAT in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.LOST_ITEM_CHAT),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.LOST_ITEM_CHAT, it) }
             )
 
@@ -169,12 +201,14 @@ fun NotificationSettingScreen(
                 title = stringResource(R.string.setting_notification_shop_event_title),
                 description = stringResource(R.string.setting_notification_shop_event_description),
                 checked = isPermissionGranted && SubscribesType.SHOP_EVENT in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.SHOP_EVENT),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.SHOP_EVENT, it) }
             )
             NotificationToggleItem(
                 title = stringResource(R.string.setting_notification_review_prompt_title),
                 description = stringResource(R.string.setting_notification_review_prompt_description),
                 checked = isPermissionGranted && SubscribesType.REVIEW_PROMPT in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.REVIEW_PROMPT),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.REVIEW_PROMPT, it) }
             )
 
@@ -183,6 +217,7 @@ fun NotificationSettingScreen(
                 title = stringResource(R.string.setting_notification_callvan_title),
                 description = stringResource(R.string.setting_notification_callvan_description),
                 checked = isPermissionGranted && SubscribesType.CALLVAN in state.subscribes,
+                enabled = isSubscribeEnabled(SubscribesType.CALLVAN),
                 onCheckedChange = { onSubscriptionToggle(SubscribesType.CALLVAN, it) }
             )
         }

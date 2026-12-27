@@ -9,6 +9,7 @@ import `in`.koreatech.koin.domain.usecase.notification.DeleteNotificationSubscri
 import `in`.koreatech.koin.domain.usecase.notification.GetNotificationPermissionInfoUseCase
 import `in`.koreatech.koin.domain.usecase.notification.UpdateNotificationSubscriptionDetailUseCase
 import `in`.koreatech.koin.domain.usecase.notification.UpdateNotificationSubscriptionUseCase
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableSet
@@ -29,40 +30,75 @@ class NotificationSettingViewModel @Inject constructor(
 
     override val container = container<NotificationSettingState, Nothing>(NotificationSettingState())
 
+    private val inFlightSubscribes = ConcurrentHashMap.newKeySet<SubscribesType>()
+    private val inFlightDetailSubscribes = ConcurrentHashMap.newKeySet<SubscribesDetailType>()
+
     fun onPermissionChecked(isGranted: Boolean) = intent {
         reduce { state.copy(isPermissionGranted = isGranted) }
-        if (isGranted) fetchSubscriptions()
+        if (isGranted) {
+            fetchSubscriptions()
+        } else {
+            reduce { state.copy(isLoading = false) }
+        }
     }
 
     fun onSubscriptionToggle(type: SubscribesType, enabled: Boolean) = intent {
-        reduce {
-            state.copy(subscribes = state.subscribes.withToggled(type, enabled))
-        }
+        if (!state.isSubscriptionsLoaded || !inFlightSubscribes.add(type)) return@intent
 
-        val result = if (enabled) {
-            updateNotificationSubscriptionUseCase(type)
-        } else {
-            deleteNotificationSubscriptionUseCase(type)
-        }
-        result.onFailure {
-            Timber.e(it)
-            reduce { state.copy(subscribes = state.subscribes.withToggled(type, !enabled)) }
+        try {
+            reduce {
+                state.copy(
+                    subscribes = state.subscribes.withToggled(type, enabled),
+                    pendingSubscribes = state.pendingSubscribes.withToggled(type, true)
+                )
+            }
+
+            val result = if (enabled) {
+                updateNotificationSubscriptionUseCase(type)
+            } else {
+                deleteNotificationSubscriptionUseCase(type)
+            }
+            result.onFailure { Timber.e(it) }
+            reduce {
+                state.copy(
+                    subscribes = if (result.isFailure) state.subscribes.withToggled(type, !enabled) else state.subscribes,
+                    pendingSubscribes = state.pendingSubscribes.withToggled(type, false)
+                )
+            }
+        } finally {
+            inFlightSubscribes.remove(type)
         }
     }
 
     fun onDetailSubscriptionToggle(type: SubscribesDetailType, enabled: Boolean) = intent {
-        reduce {
-            state.copy(detailSubscribes = state.detailSubscribes.withToggled(type, enabled))
-        }
+        if (!state.isSubscriptionsLoaded || !inFlightDetailSubscribes.add(type)) return@intent
 
-        val result = if (enabled) {
-            updateNotificationSubscriptionDetailUseCase(type)
-        } else {
-            deleteNotificationSubscriptionDetailUseCase(type)
-        }
-        result.onFailure {
-            Timber.e(it)
-            reduce { state.copy(detailSubscribes = state.detailSubscribes.withToggled(type, !enabled)) }
+        try {
+            reduce {
+                state.copy(
+                    detailSubscribes = state.detailSubscribes.withToggled(type, enabled),
+                    pendingDetailSubscribes = state.pendingDetailSubscribes.withToggled(type, true)
+                )
+            }
+
+            val result = if (enabled) {
+                updateNotificationSubscriptionDetailUseCase(type)
+            } else {
+                deleteNotificationSubscriptionDetailUseCase(type)
+            }
+            result.onFailure { Timber.e(it) }
+            reduce {
+                state.copy(
+                    detailSubscribes = if (result.isFailure) {
+                        state.detailSubscribes.withToggled(type, !enabled)
+                    } else {
+                        state.detailSubscribes
+                    },
+                    pendingDetailSubscribes = state.pendingDetailSubscribes.withToggled(type, false)
+                )
+            }
+        } finally {
+            inFlightDetailSubscribes.remove(type)
         }
     }
 
@@ -75,6 +111,8 @@ class NotificationSettingViewModel @Inject constructor(
             .onSuccess { info ->
                 reduce {
                     state.copy(
+                        isLoading = false,
+                        isSubscriptionsLoaded = true,
                         subscribes = info.subscribes
                             .filter { it.isPermit }
                             .map { it.type }
@@ -87,6 +125,9 @@ class NotificationSettingViewModel @Inject constructor(
                     )
                 }
             }
-            .onFailure { Timber.e(it) }
+            .onFailure {
+                Timber.e(it)
+                reduce { state.copy(isLoading = false) }
+            }
     }
 }
