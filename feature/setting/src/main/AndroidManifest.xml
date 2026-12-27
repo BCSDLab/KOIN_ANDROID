@@ -7,6 +7,10 @@
             android:exported="false"
             android:label="@string/setting_appbar_title"
             android:theme="@style/KAPTheme.NoActionBar" />
+        <activity
+            android:name=".notification.NotificationActivity"
+            android:exported="false"
+            android:theme="@style/KAPTheme.NoActionBar" />
     </application>
 
 </manifest>

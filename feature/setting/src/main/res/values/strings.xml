@@ -21,6 +21,40 @@
     <string name="setting_language_appbar_title">언어 설정</string>
 
     <string name="setting_analytics_password_change_attempt" translatable="false">정보수정 시도</string>
+    <string name="setting_analytics_meal_breakfast" translatable="false">아침</string>
+    <string name="setting_analytics_meal_lunch" translatable="false">점심</string>
+    <string name="setting_analytics_meal_dinner" translatable="false">저녁</string>
+
+    <string name="setting_notification_appbar_title">알림 설정</string>
+    <string name="setting_notification_section_dining">식단</string>
+    <string name="setting_notification_section_board">게시판</string>
+    <string name="setting_notification_section_shop">주변 상점</string>
+    <string name="setting_notification_section_callvan">콜밴팟</string>
+    <string name="setting_notification_marketing_title">마케팅 정보 수신 동의</string>
+    <string name="setting_notification_marketing_description">마케팅 정보 수신 동의/해제</string>
+    <string name="setting_notification_dining_sold_out_title">품절 알림</string>
+    <string name="setting_notification_dining_sold_out_description">식단이 품절되면 알림을 받아요.</string>
+    <string name="setting_notification_breakfast">아침 식단</string>
+    <string name="setting_notification_lunch">점심 식단</string>
+    <string name="setting_notification_dinner">저녁 식단</string>
+    <string name="setting_notification_dining_image_upload_title">식단사진 업로드 알림</string>
+    <string name="setting_notification_dining_image_upload_description">식단 사진이 업로드되면 알림을 받아요.</string>
+    <string name="setting_notification_article_keyword_title">공지사항 키워드 알림</string>
+    <string name="setting_notification_article_keyword_description">키워드가 포함된 글이 게시되면 알림을 받아요.</string>
+    <string name="setting_notification_lost_item_keyword_title">분실물 키워드 알림</string>
+    <string name="setting_notification_lost_item_keyword_description">키워드가 포함된 분실물 게시글의 알림을 받아요.</string>
+    <string name="setting_notification_chat_title">쪽지 알림</string>
+    <string name="setting_notification_chat_description">쪽지가 도착하면 알림을 받아요.</string>
+    <string name="setting_notification_shop_event_title">이벤트 알림</string>
+    <string name="setting_notification_shop_event_description">모든 주변 상점의 이벤트 알림을 받아요.</string>
+    <string name="setting_notification_review_prompt_title">리뷰 작성 요청 알림</string>
+    <string name="setting_notification_review_prompt_description">주문 시 리뷰 작성 요청 알림을 받아요.</string>
+    <string name="setting_notification_callvan_title">콜밴팟 알림</string>
+    <string name="setting_notification_callvan_description">모든 콜밴팟의 알림을 받아요.</string>
+    <string name="setting_notification_permission_dialog_title">알림 권한이 꺼져 있어요.</string>
+    <string name="setting_notification_permission_dialog_message">알림을 받으시려면 기기의 알림 권한이 필요해요.\n설정 화면으로 이동하시겠어요?</string>
+    <string name="setting_notification_permission_dialog_negative">취소</string>
+    <string name="setting_notification_permission_dialog_positive">설정 이동</string>
 
     <string name="setting_language_korean" translatable="false">한국어</string>
     <string name="setting_language_english" translatable="false">English</string>
