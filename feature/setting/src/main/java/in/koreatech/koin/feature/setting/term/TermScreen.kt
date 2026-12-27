@@ -24,6 +24,7 @@ import `in`.koreatech.koin.feature.setting.component.SettingSectionTitle
 import `in`.koreatech.koin.feature.setting.component.TermContentItem
 import `in`.koreatech.koin.feature.setting.component.TermHeaderItem
 import `in`.koreatech.koin.feature.setting.component.TermIndexItem
+import `in`.koreatech.koin.feature.setting.component.TermScrollToTopButton
 import `in`.koreatech.koin.feature.setting.model.toNameRes
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.compose.collectAsState
@@ -58,9 +59,16 @@ fun TermScreen(
         }
     }
 
+    val onScrollToTopClick: () -> Unit = remember(listState) {
+        { scope.launch { listState.animateScrollToItem(0) } }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = RebrandKoinTheme.colors.neutral0,
+        floatingActionButton = {
+            TermScrollToTopButton(onClick = onScrollToTopClick)
+        },
         topBar = {
             KoinTopAppBar2(
                 title = {
@@ -82,7 +90,7 @@ fun TermScreen(
 
             LazyColumn(state = listState) {
                 item(key = "header") {
-                    TermHeaderItem(text = termName)
+                    TermHeaderItem(text = state.header.orEmpty())
                 }
                 itemsIndexed(
                     items = state.articles,

@@ -6,6 +6,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 data class TermState(
     val termType: TermType? = null,
+    val header: String? = null,
     val articles: ImmutableList<TermArticleUi> = persistentListOf()
 )
 

@@ -48,7 +48,7 @@ class TermViewModel @Inject constructor(
                 val articles = term.articles
                     .map { TermArticleUi(title = it.article, body = it.content.joinToString(separator = "\n")) }
                     .toImmutableList()
-                reduce { state.copy(articles = articles) }
+                reduce { state.copy(header = term.header, articles = articles) }
             }
             .onFailure {
                 Timber.e(it)
