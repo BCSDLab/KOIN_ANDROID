@@ -18,6 +18,7 @@ import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_DOMAIN_TYPE
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_ROOM_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_POST_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_RECRUITMENT_ID
+import `in`.koreatech.koin.core.navigation.utils.EXTRA_TERM_TYPE
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_URL
 import `in`.koreatech.koin.core.navigation.utils.buildDeepLinkIntent
 import `in`.koreatech.koin.core.navigation.utils.buildIntent
@@ -31,6 +32,7 @@ import `in`.koreatech.koin.feature.land.LandActivity
 import `in`.koreatech.koin.feature.lostandfound.ui.LostAndFoundActivity
 import `in`.koreatech.koin.feature.recruitment.ui.RecruitmentActivity
 import `in`.koreatech.koin.feature.setting.notification.NotificationActivity
+import `in`.koreatech.koin.feature.setting.term.TermActivity
 import `in`.koreatech.koin.feature.store.StoreActivity
 import `in`.koreatech.koin.feature.user.ui.changepassword.ChangePasswordActivity
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
@@ -40,7 +42,6 @@ import `in`.koreatech.koin.ui.main.activity.MainActivity
 import `in`.koreatech.koin.ui.operating.OperatingInfoActivity
 import `in`.koreatech.koin.ui.scheme.SchemeActivity
 import `in`.koreatech.koin.ui.splash.SplashActivity
-import `in`.koreatech.koin.ui.term.TermActivity
 import `in`.koreatech.koin.ui.timetablev2.TimetableActivity
 import `in`.koreatech.koin.ui.unibus.UnibusActivity
 import javax.inject.Inject
@@ -230,13 +231,8 @@ class NavigatorImpl @Inject constructor() : Navigator {
     }
 
     override fun navigateToTerm(context: Context, termType: TermType): Intent {
-        val term = when (termType) {
-            TermType.PRIVACY_POLICY -> TermActivity.TERM_PRIVACY_POLICY
-            TermType.KOIN -> TermActivity.TERM_KOIN
-            TermType.MARKETING -> TermActivity.TERM_MARKETING
-        }
         return Intent(context, TermActivity::class.java).apply {
-            putExtra(TermActivity.KEY_TERM, term)
+            putExtra(EXTRA_TERM_TYPE, termType.name)
         }
     }
 
