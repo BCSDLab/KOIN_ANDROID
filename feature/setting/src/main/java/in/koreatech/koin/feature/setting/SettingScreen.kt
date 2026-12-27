@@ -30,8 +30,8 @@ import `in`.koreatech.koin.core.analytics.EventLogger
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbar
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarDefaults
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHost
+import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.snackbar.KoinSnackbarResult
-import `in`.koreatech.koin.core.designsystem.component.snackbar.rememberKoinSnackbarHostState
 import `in`.koreatech.koin.core.designsystem.component.topbar.KoinTopAppBar2
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.setting.component.SettingItem
@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 @Suppress("LongParameterList", "LongMethod")
 fun SettingScreen(
     state: SettingState,
+    snackbarHostState: KoinSnackbarHostState,
     onBackClick: () -> Unit,
     onProfileClick: () -> Unit,
     onChangePasswordClick: () -> Unit,
@@ -62,7 +63,6 @@ fun SettingScreen(
 ) {
     val scope = rememberCoroutineScope()
     val currentOnLoginClick by rememberUpdatedState(onLoginClick)
-    val snackbarHostState = rememberKoinSnackbarHostState()
     val loginMessage = stringResource(R.string.setting_snackbar_login)
     val loginActionLabel = stringResource(R.string.setting_snackbar_login_action)
     val passwordChangeLogValue = stringResource(R.string.setting_analytics_password_change_attempt)
