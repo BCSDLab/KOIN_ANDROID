@@ -52,7 +52,8 @@ fun TermScreen(
     }
 
     val termName = state.termType?.let { stringResource(it.toNameRes()) }.orEmpty()
-    val contentStartIndex = state.articles.size + HEADER_COUNT
+    val headerCount = if (state.header != null) HEADER_COUNT else 0
+    val contentStartIndex = headerCount + state.articles.size
     val onIndexClick: (Int) -> Unit = remember(contentStartIndex, listState) {
         { index ->
             scope.launch { listState.animateScrollToItem(contentStartIndex + index) }
@@ -89,8 +90,10 @@ fun TermScreen(
             SettingSectionTitle(text = termName)
 
             LazyColumn(state = listState) {
-                item(key = "header") {
-                    TermHeaderItem(text = state.header.orEmpty())
+                state.header?.let { header ->
+                    item(key = "header") {
+                        TermHeaderItem(text = header)
+                    }
                 }
                 itemsIndexed(
                     items = state.articles,

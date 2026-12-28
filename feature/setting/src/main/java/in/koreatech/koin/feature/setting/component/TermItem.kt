@@ -31,6 +31,10 @@ private val IndexPadding = PaddingValues(horizontal = 48.dp, vertical = 8.dp)
 private val ContentTitlePadding = PaddingValues(horizontal = 24.dp, vertical = 4.dp)
 private val ContentBodyPadding = PaddingValues(horizontal = 26.dp, vertical = 16.dp)
 
+// Scaffold already adds a 16dp margin around the FAB; these extras bring it to the old screen's 24dp / 38dp.
+private val ScrollToTopButtonEndPadding = 8.dp
+private val ScrollToTopButtonBottomPadding = 22.dp
+
 @Composable
 fun TermScrollToTopButton(
     onClick: () -> Unit,
@@ -38,7 +42,7 @@ fun TermScrollToTopButton(
 ) {
     Box(
         modifier = modifier
-            .padding(end = 8.dp, bottom = 22.dp)
+            .padding(end = ScrollToTopButtonEndPadding, bottom = ScrollToTopButtonBottomPadding)
             .size(40.dp)
             .clip(CircleShape)
             .background(RebrandKoinTheme.colors.neutral0)
