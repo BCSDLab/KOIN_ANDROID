@@ -6,38 +6,32 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 
 internal fun Project.configureAndroidLibrary(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
 ) {
-    (commonExtension as? LibraryExtension)?.let {
-        it.defaultConfig.targetSdk = 36
-    }
+    if (commonExtension is LibraryExtension) {
+        commonExtension.apply {
+            compileSdk = 36
 
-    commonExtension.apply {
-        (this as? LibraryExtension)?.let {
-            it.defaultConfig.targetSdk = 36
-        }
+            defaultConfig {
+                minSdk = 28
 
-        compileSdk = 36
-
-        defaultConfig {
-            minSdk = 28
-
-            testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        }
-
-        compileOptions {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
-        }
-
-        buildTypes {
-            create("qa") {
-                matchingFallbacks += listOf("debug")
+                testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             }
-        }
 
-        packagingOptions {
-            resources.excludes += "DebugProbesKt.bin"
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
+
+            buildTypes {
+                create("qa") {
+                    matchingFallbacks += listOf("debug")
+                }
+            }
+
+            packagingOptions {
+                resources.excludes += "DebugProbesKt.bin"
+            }
         }
     }
 }

@@ -209,7 +209,7 @@ tasks.named<Delete>("clean") {
 }
 tasks.register("installGitHooks") {
     doLast {
-        exec {
+        providers.exec {
             commandLine("git", "config", "core.hooksPath", ".githooks")
         }
         println("Git hooks installed!")

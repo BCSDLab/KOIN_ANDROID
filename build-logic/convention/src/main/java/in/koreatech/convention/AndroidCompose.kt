@@ -1,22 +1,26 @@
 package `in`.koreatech.convention
 
+import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 
 
 internal fun Project.configureAndroidCompose(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
 ) {
-    commonExtension.apply {
-        buildFeatures.compose = true
-        buildFeatures {
-            compose = true
-        }
+    if (commonExtension is ApplicationExtension) {
+        commonExtension.apply {
+            buildFeatures.compose = true
+            buildFeatures {
+                compose = true
+                buildConfig = true
+            }
 
-        packagingOptions {
-            resources {
-                excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            packagingOptions {
+                resources {
+                    excludes += "/META-INF/{AL2.0,LGPL2.1}"
+                }
             }
         }
     }
