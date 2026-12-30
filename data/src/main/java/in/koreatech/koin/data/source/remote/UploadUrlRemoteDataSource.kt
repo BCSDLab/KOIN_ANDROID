@@ -8,10 +8,9 @@ import javax.inject.Inject
 class UploadUrlRemoteDataSource @Inject constructor(
     private val uploadUrl: UploadUrlApi
 ) {
-    suspend fun postUploadMarketUrl(uploadUrlRequest: UploadUrlRequest): UploadUrlResponse =
-        uploadUrl.postUploadMarketUrl(
-            uploadUrlRequest
-        )
+    suspend fun postUploadMarketUrl(uploadUrlRequest: UploadUrlRequest): UploadUrlResponse = uploadUrl.postUploadMarketUrl(
+        uploadUrlRequest
+    )
 
     suspend fun postUploadUrlV2(domain: String, uploadUrlRequest: UploadUrlRequest): UploadUrlResponse = uploadUrl.postUploadUrlV2(domain, uploadUrlRequest)
 }

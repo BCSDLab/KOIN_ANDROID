@@ -8,7 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class GetNotificationsFlowUseCase @Inject constructor(
     private val notificationRepository: NotificationRepository
 ) {
-    operator fun invoke(): Flow<List<Notification>> {
-        return notificationRepository.getNotificationsFlowFromLocal()
-    }
+    operator fun invoke(): Flow<List<Notification>> = notificationRepository.getNotificationsFlowFromLocal()
 }

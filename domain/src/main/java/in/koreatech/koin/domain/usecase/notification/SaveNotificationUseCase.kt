@@ -15,16 +15,14 @@ class SaveNotificationUseCase @Inject constructor(
         originUrl: String,
         isRead: Boolean = false,
         datetime: LocalDateTime = LocalDateTime.now()
-    ): Result<Unit> {
-        return notificationRepository.insertNotificationToLocal(
-            notification = Notification(
-                type = type,
-                title = title,
-                content = content,
-                datetime = datetime,
-                originUrl = originUrl,
-                isRead = isRead
-            )
+    ): Result<Unit> = notificationRepository.insertNotificationToLocal(
+        notification = Notification(
+            type = type,
+            title = title,
+            content = content,
+            datetime = datetime,
+            originUrl = originUrl,
+            isRead = isRead
         )
-    }
+    )
 }

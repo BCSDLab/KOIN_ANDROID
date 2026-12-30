@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CancelClubLikeUseCase @Inject constructor(
     private val clubRepository: ClubRepository
 ) {
-    suspend operator fun invoke(clubId: Int): Result<Unit> {
-        return clubRepository.cancelClubLike(clubId)
-    }
+    suspend operator fun invoke(clubId: Int): Result<Unit> = clubRepository.cancelClubLike(clubId)
 }

@@ -14,13 +14,9 @@ internal object PlaceTypeNavType : NavType<PlaceType>(
     override fun get(
         bundle: Bundle,
         key: String
-    ): PlaceType {
-        return BundleCompat.getSerializable(bundle, key, PlaceType::class.java)!!
-    }
+    ): PlaceType = BundleCompat.getSerializable(bundle, key, PlaceType::class.java)!!
 
-    override fun parseValue(value: String): PlaceType {
-        return Json.decodeFromString<PlaceType>(value)
-    }
+    override fun parseValue(value: String): PlaceType = Json.decodeFromString<PlaceType>(value)
 
     override fun put(
         bundle: Bundle,
@@ -30,7 +26,5 @@ internal object PlaceTypeNavType : NavType<PlaceType>(
         bundle.putSerializable(key, value)
     }
 
-    override fun serializeAsValue(value: PlaceType): String {
-        return Uri.encode(Json.encodeToString(value))
-    }
+    override fun serializeAsValue(value: PlaceType): String = Uri.encode(Json.encodeToString(value))
 }

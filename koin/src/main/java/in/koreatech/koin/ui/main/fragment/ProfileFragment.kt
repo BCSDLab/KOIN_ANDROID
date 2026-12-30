@@ -21,22 +21,20 @@ class ProfileFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                RebrandKoinTheme {
-                    ProfileScreen(
-                        onNavigateToSetting = {
-                            startActivity(Intent(requireContext(), SettingActivity::class.java))
-                        },
-                        onNavigateToNotification = {
-                            findNavController().navigate(R.id.notification)
-                        },
-                        onRequestLogout = {
-                        }
-                    )
-                }
+    ): View = ComposeView(requireContext()).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        setContent {
+            RebrandKoinTheme {
+                ProfileScreen(
+                    onNavigateToSetting = {
+                        startActivity(Intent(requireContext(), SettingActivity::class.java))
+                    },
+                    onNavigateToNotification = {
+                        findNavController().navigate(R.id.notification)
+                    },
+                    onRequestLogout = {
+                    }
+                )
             }
         }
     }

@@ -6,7 +6,5 @@ import javax.inject.Inject
 class GetDeveloperSettingUseCase @Inject constructor(
     private val settingRepository: SettingRepository
 ) {
-    suspend operator fun invoke(key: String): Boolean {
-        return settingRepository.getDeveloperSettingValue(key)
-    }
+    suspend operator fun invoke(key: String): Boolean = settingRepository.getDeveloperSettingValue(key)
 }

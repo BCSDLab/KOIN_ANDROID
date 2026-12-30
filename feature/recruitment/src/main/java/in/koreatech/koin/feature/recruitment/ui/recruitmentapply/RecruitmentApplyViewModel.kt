@@ -38,7 +38,8 @@ class RecruitmentApplyViewModel @Inject constructor(
     private val getTeamRecruitmentProfileUseCase: GetTeamRecruitmentProfileUseCase,
     private val getUserInfoUseCase: GetUserInfoUseCase,
     private val getDeptNamesUseCase: GetDeptNamesUseCase
-) : ViewModel(), ContainerHost<RecruitmentApplyState, RecruitmentApplySideEffect> {
+) : ViewModel(),
+    ContainerHost<RecruitmentApplyState, RecruitmentApplySideEffect> {
 
     private val arguments = savedStateHandle.toRoute<RecruitmentNavType.RecruitmentApply>(
         typeMap = mapOf(

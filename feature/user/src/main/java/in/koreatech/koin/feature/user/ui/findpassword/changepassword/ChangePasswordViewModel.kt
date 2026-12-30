@@ -20,7 +20,8 @@ class ChangePasswordViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val resetPasswordBySms: ResetPasswordBySms,
     private val resetPasswordByEmail: ResetPasswordByEmail
-) : ViewModel(), ContainerHost<ChangePasswordState, ChangePasswordSideEffect> {
+) : ViewModel(),
+    ContainerHost<ChangePasswordState, ChangePasswordSideEffect> {
     override val container = container<ChangePasswordState, ChangePasswordSideEffect>(
         initialState = ChangePasswordState(),
         savedStateHandle = savedStateHandle

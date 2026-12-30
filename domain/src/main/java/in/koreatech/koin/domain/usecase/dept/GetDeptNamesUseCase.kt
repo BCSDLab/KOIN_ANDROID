@@ -6,7 +6,5 @@ import javax.inject.Inject
 class GetDeptNamesUseCase @Inject constructor(
     private val deptRepository: DeptRepository
 ) {
-    suspend operator fun invoke(): List<String> {
-        return deptRepository.getDeptNames()
-    }
+    suspend operator fun invoke(): List<String> = deptRepository.getDeptNames()
 }

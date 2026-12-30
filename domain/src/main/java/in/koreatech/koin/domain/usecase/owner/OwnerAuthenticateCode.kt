@@ -11,14 +11,12 @@ class OwnerAuthenticateCode @Inject constructor(
     suspend operator fun invoke(
         email: String,
         authCode: String
-    ): Result<ChangePasswordContinuationState> {
-        return when (authCode) {
-            "" -> Result.failure(ChangePasswordExceptionState.ToastNullAuthCode)
-            else ->
-                ownerChangePasswordRepository.authenticateCode(
-                    email = email,
-                    authCode = authCode
-                ).map { ChangePasswordContinuationState.ChangePasswordScreenNavigated }
-        }
+    ): Result<ChangePasswordContinuationState> = when (authCode) {
+        "" -> Result.failure(ChangePasswordExceptionState.ToastNullAuthCode)
+        else ->
+            ownerChangePasswordRepository.authenticateCode(
+                email = email,
+                authCode = authCode
+            ).map { ChangePasswordContinuationState.ChangePasswordScreenNavigated }
     }
 }

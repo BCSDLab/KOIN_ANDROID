@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CheckNicknameDuplicateUseCase @Inject constructor(
     private val signupRepository: SignupRepository
 ) {
-    suspend operator fun invoke(username: String): Result<Unit> {
-        return signupRepository.isUsernameDuplicatedV2(username)
-    }
+    suspend operator fun invoke(username: String): Result<Unit> = signupRepository.isUsernameDuplicatedV2(username)
 }

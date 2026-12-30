@@ -13,13 +13,11 @@ import kotlinx.coroutines.flow.map
 class SettingDataStore @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
-    suspend fun getDeveloperSettingValue(key: String): Boolean {
-        return dataStore.data.catch {
-            emit(emptyPreferences())
-        }.map { preferences ->
-            preferences[booleanPreferencesKey(key)] ?: false
-        }.first()
-    }
+    suspend fun getDeveloperSettingValue(key: String): Boolean = dataStore.data.catch {
+        emit(emptyPreferences())
+    }.map { preferences ->
+        preferences[booleanPreferencesKey(key)] ?: false
+    }.first()
 
     suspend fun setDeveloperSettingValue(key: String, value: Boolean) {
         dataStore.edit { preferences ->

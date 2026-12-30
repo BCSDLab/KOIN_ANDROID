@@ -29,11 +29,11 @@ class ArticleDetailViewModel @AssistedInject constructor(
 ) : BaseViewModel() {
     val article: StateFlow<ArticleState> = fetchArticleV2UseCase(articleId, navigatedBoardId)
         .onStart {
-            _isLoading.value = true
+            mutableIsLoading.value = true
         }.map {
             it.toArticleState()
         }.onEach {
-            _isLoading.value = false
+            mutableIsLoading.value = false
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -72,7 +72,7 @@ class ArticleDetailViewModel @AssistedInject constructor(
         )
 
     fun setIsLoading(isLoading: Boolean) {
-        _isLoading.value = isLoading
+        mutableIsLoading.value = isLoading
     }
 
     @AssistedFactory
@@ -90,12 +90,8 @@ class ArticleDetailViewModel @AssistedInject constructor(
             assistedFactory: Factory,
             article: Int,
             boardId: Int
-        ): ViewModelProvider.Factory {
-            return object : ViewModelProvider.Factory {
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return assistedFactory.create(article, boardId) as T
-                }
-            }
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = assistedFactory.create(article, boardId) as T
         }
     }
 }

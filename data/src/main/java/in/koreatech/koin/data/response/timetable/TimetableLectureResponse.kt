@@ -9,43 +9,51 @@ data class TimetableLectureResponse(
     val id: Int,
     @SerializedName("lecture_id")
     val lectureId: Int?,
-    @SerializedName("regular_number") // "38"
+    // "38"
+    @SerializedName("regular_number")
     val regularNumber: String?,
-    @SerializedName("code") // "ARB244"
+    // "ARB244"
+    @SerializedName("code")
     val code: String?,
-    @SerializedName("design_score") // "0"
+    // "0"
+    @SerializedName("design_score")
     val designScore: String?,
     @SerializedName("class_infos")
     val classInfos: List<TimetableLectureClassInfoResponse>,
     @SerializedName("memo")
     val memo: String?,
-    @SerializedName("grades") // "3"
+    // "3"
+    @SerializedName("grades")
     val grades: String?,
-    @SerializedName("class_title") // "한국사"
+    // "한국사"
+    @SerializedName("class_title")
     val classTitle: String?,
-    @SerializedName("lecture_class") // "01"
+    // "01"
+    @SerializedName("lecture_class")
     val lectureClass: String?,
-    @SerializedName("target") // "디자 1 건축"
+    // "디자 1 건축"
+    @SerializedName("target")
     val target: String?,
-    @SerializedName("professor") // "이돈우"
+    // "이돈우"
+    @SerializedName("professor")
     val professor: String?,
-    @SerializedName("department") // "디자인ㆍ건축공학부"
+    // "디자인ㆍ건축공학부"
+    @SerializedName("department")
     val department: String?
 ) {
-    fun toTimetableLecture() =
-        TimetableLecture(
-            id = id,
-            lectureId = lectureId ?: 0,
-            regularNumber = regularNumber.orEmpty(),
-            code = code.orEmpty(),
-            designScore = designScore.orEmpty(),
-            classInfos = classInfos.map { it.toTimetableLectureClassInfo() },
-            memo = memo.orEmpty(),
-            grades = grades.orEmpty(),
-            classTitle = classTitle.orEmpty(),
-            lectureClass = lectureClass.orEmpty(),
-            target = target.orEmpty(),
-            professor = professor.orEmpty(),
-            department = department.orEmpty()
-        )
+    fun toTimetableLecture() = TimetableLecture(
+        id = id,
+        lectureId = lectureId ?: 0,
+        regularNumber = regularNumber.orEmpty(),
+        code = code.orEmpty(),
+        designScore = designScore.orEmpty(),
+        classInfos = classInfos.map { it.toTimetableLectureClassInfo() },
+        memo = memo.orEmpty(),
+        grades = grades.orEmpty(),
+        classTitle = classTitle.orEmpty(),
+        lectureClass = lectureClass.orEmpty(),
+        target = target.orEmpty(),
+        professor = professor.orEmpty(),
+        department = department.orEmpty()
+    )
 }

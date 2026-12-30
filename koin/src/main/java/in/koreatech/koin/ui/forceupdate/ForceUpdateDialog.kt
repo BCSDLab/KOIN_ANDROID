@@ -10,10 +10,11 @@ import `in`.koreatech.koin.core.analytics.ForceUpdateAnalyticsConstant
 import `in`.koreatech.koin.databinding.DialogForceUpdateBinding
 import `in`.koreatech.koin.util.ext.navigateToPlayStore
 
-class ForceUpdateDialog : BaseDialogFragment<DialogForceUpdateBinding>(
-    R.layout.dialog_force_update,
-    DialogForceUpdateBinding::inflate
-) {
+class ForceUpdateDialog :
+    BaseDialogFragment<DialogForceUpdateBinding>(
+        R.layout.dialog_force_update,
+        DialogForceUpdateBinding::inflate
+    ) {
     companion object {
         const val TAG = "ForceUpdateDialog"
 

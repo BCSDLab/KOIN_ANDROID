@@ -8,6 +8,5 @@ import javax.inject.Inject
 class GetChatRoomsUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(domainType: ChatDomainType? = null): Result<List<ChatRoomInfo>> =
-        chatRepository.getChatRooms(domainType)
+    suspend operator fun invoke(domainType: ChatDomainType? = null): Result<List<ChatRoomInfo>> = chatRepository.getChatRooms(domainType)
 }

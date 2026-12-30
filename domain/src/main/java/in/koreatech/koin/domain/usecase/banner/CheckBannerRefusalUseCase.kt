@@ -8,9 +8,7 @@ import javax.inject.Inject
 class CheckBannerRefusalUseCase @Inject constructor(
     private val bannerRepository: BannerRepository
 ) {
-    suspend operator fun invoke(): Boolean {
-        return bannerRepository.getBannerRefusalDate().let {
-            LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE).toInt() - it < 7
-        }
+    suspend operator fun invoke(): Boolean = bannerRepository.getBannerRefusalDate().let {
+        LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE).toInt() - it < 7
     }
 }

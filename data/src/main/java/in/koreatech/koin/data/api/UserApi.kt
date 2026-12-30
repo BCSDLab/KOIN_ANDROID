@@ -142,11 +142,13 @@ interface UserApi {
 
     @POST("users/id/find/email")
     suspend fun findIdByEmail(
-        @Body emailVerifyRequest: EmailVerifyRequest // Find id use same DTO with email verification
+        // Find id use same DTO with email verification
+        @Body emailVerifyRequest: EmailVerifyRequest
     ): LoginIdResponse
 
     @POST("users/id/find/sms")
     suspend fun findIdBySms(
-        @Body smsVerifyRequest: SmsVerifyRequest // Find id use same DTO with sms verification
+        // Find id use same DTO with sms verification
+        @Body smsVerifyRequest: SmsVerifyRequest
     ): LoginIdResponse
 }

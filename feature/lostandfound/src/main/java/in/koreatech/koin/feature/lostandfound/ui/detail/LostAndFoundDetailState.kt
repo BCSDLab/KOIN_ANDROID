@@ -68,20 +68,18 @@ private fun ArticleLostAndFound.ArticleLostAndFoundOrganization.toOrganization()
     location = location
 )
 
-internal fun ArticleLostAndFound.toLoadedDetail(): LostAndFoundDetailState.LoadState.Loaded {
-    return LostAndFoundDetailState.LoadState.Loaded(
-        lostOrFound = LostOrFoundType.entries.find { it.name == type } ?: LostOrFoundType.FOUND,
-        id = id,
-        category = LostItemCategory.safeValueOf(category),
-        foundPlace = foundPlace,
-        foundDate = LocalDate.parse(foundDate),
-        content = content ?: "",
-        author = author,
-        images = images?.mapNotNull { Uri.parse(it.imageUrl).takeIf { uri -> URLUtil.isValidUrl(uri.toString()) } },
-        registeredAt = LocalDate.parse(registeredAt),
-        updatedAt = updatedAt,
-        organization = organization?.toOrganization(),
-        isMine = isMine,
-        isFound = isFound
-    )
-}
+internal fun ArticleLostAndFound.toLoadedDetail(): LostAndFoundDetailState.LoadState.Loaded = LostAndFoundDetailState.LoadState.Loaded(
+    lostOrFound = LostOrFoundType.entries.find { it.name == type } ?: LostOrFoundType.FOUND,
+    id = id,
+    category = LostItemCategory.safeValueOf(category),
+    foundPlace = foundPlace,
+    foundDate = LocalDate.parse(foundDate),
+    content = content ?: "",
+    author = author,
+    images = images?.mapNotNull { Uri.parse(it.imageUrl).takeIf { uri -> URLUtil.isValidUrl(uri.toString()) } },
+    registeredAt = LocalDate.parse(registeredAt),
+    updatedAt = updatedAt,
+    organization = organization?.toOrganization(),
+    isMine = isMine,
+    isFound = isFound
+)

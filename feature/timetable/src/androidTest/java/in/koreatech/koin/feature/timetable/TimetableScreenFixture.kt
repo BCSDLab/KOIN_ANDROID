@@ -80,8 +80,7 @@ abstract class TimetableScreenFixture {
     protected var afterCustom: TimetableLectures? = null
     protected var afterRemoval: TimetableLectures? = null
 
-    protected fun schedule(frameId: Int, vararg rows: TimetableLecture) =
-        TimetableLectures(timetableFrameId = frameId, timetable = rows.toList(), grades = 0, totalGrades = 0)
+    protected fun schedule(frameId: Int, vararg rows: TimetableLecture) = TimetableLectures(timetableFrameId = frameId, timetable = rows.toList(), grades = 0, totalGrades = 0)
 
     @OptIn(ExperimentalMaterialApi::class)
     protected fun show(

@@ -22,7 +22,8 @@ private const val APPLICANTS_PAGE_SIZE = 20
 class ApplicantManagementViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getApplicantsUseCase: GetApplicantsUseCase
-) : ViewModel(), ContainerHost<ApplicantManagementState, ApplicantManagementSideEffect> {
+) : ViewModel(),
+    ContainerHost<ApplicantManagementState, ApplicantManagementSideEffect> {
 
     private val postId = savedStateHandle.toRoute<RecruitmentNavType.ApplicantManagement>().postId
 

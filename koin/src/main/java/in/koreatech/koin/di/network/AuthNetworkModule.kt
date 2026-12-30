@@ -64,18 +64,16 @@ object AuthNetworkModule {
     @Auth
     @Provides
     @Singleton
-    fun provideAuthInterceptor(tokenLocalDataSource: TokenLocalDataSource): Interceptor {
-        return Interceptor { chain: Interceptor.Chain ->
-            runBlocking {
-                val accessToken = tokenLocalDataSource.getAccessToken() ?: ""
-                val historyId = tokenLocalDataSource.getAccessHistoryId() ?: ""
-                val newRequest: Request =
-                    chain.request().newBuilder()
-                        .addHeader("Authorization", "Bearer $accessToken")
-                        .addHeader("access_history_id", historyId)
-                        .build()
-                chain.proceed(newRequest)
-            }
+    fun provideAuthInterceptor(tokenLocalDataSource: TokenLocalDataSource): Interceptor = Interceptor { chain: Interceptor.Chain ->
+        runBlocking {
+            val accessToken = tokenLocalDataSource.getAccessToken() ?: ""
+            val historyId = tokenLocalDataSource.getAccessHistoryId() ?: ""
+            val newRequest: Request =
+                chain.request().newBuilder()
+                    .addHeader("Authorization", "Bearer $accessToken")
+                    .addHeader("access_history_id", historyId)
+                    .build()
+            chain.proceed(newRequest)
         }
     }
 
@@ -105,18 +103,16 @@ object AuthNetworkModule {
         @UserAgent userAgentInterceptor: Interceptor,
         @Auth authInterceptor: Interceptor,
         @Refresh refreshInterceptor: Authenticator
-    ): OkHttpClient {
-        return OkHttpClient.Builder().apply {
-            connectTimeout(10, TimeUnit.SECONDS)
-            readTimeout(30, TimeUnit.SECONDS)
-            writeTimeout(15, TimeUnit.SECONDS)
-            addInterceptor(httpLoggingInterceptor)
-            addInterceptor(authInterceptor)
-            addInterceptor(inspectionInterceptor)
-            authenticator(refreshInterceptor)
-            addInterceptor(userAgentInterceptor)
-        }.build()
-    }
+    ): OkHttpClient = OkHttpClient.Builder().apply {
+        connectTimeout(10, TimeUnit.SECONDS)
+        readTimeout(30, TimeUnit.SECONDS)
+        writeTimeout(15, TimeUnit.SECONDS)
+        addInterceptor(httpLoggingInterceptor)
+        addInterceptor(authInterceptor)
+        addInterceptor(inspectionInterceptor)
+        authenticator(refreshInterceptor)
+        addInterceptor(userAgentInterceptor)
+    }.build()
 
     @Auth
     @Provides
@@ -124,86 +120,60 @@ object AuthNetworkModule {
     fun provideAuthRetrofit(
         @ServerUrl baseUrl: String,
         @Auth okHttpClient: OkHttpClient
-    ): Retrofit {
-        return Retrofit.Builder()
-            .client(okHttpClient)
-            .baseUrl(baseUrl)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
+    ): Retrofit = Retrofit.Builder()
+        .client(okHttpClient)
+        .baseUrl(baseUrl)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
 
     // Auth retrofit instances below
     @Provides
     @Singleton
-    fun provideUserAuthApi(@Auth retrofit: Retrofit): UserAuthApi {
-        return retrofit.create(UserAuthApi::class.java)
-    }
+    fun provideUserAuthApi(@Auth retrofit: Retrofit): UserAuthApi = retrofit.create(UserAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideUploadUrlApi(@Auth retrofit: Retrofit): UploadUrlApi {
-        return retrofit.create(UploadUrlApi::class.java)
-    }
+    fun provideUploadUrlApi(@Auth retrofit: Retrofit): UploadUrlApi = retrofit.create(UploadUrlApi::class.java)
 
     @Provides
     @Singleton
-    fun provideArticleAuthApi(@Auth retrofit: Retrofit): ArticleAuthApi {
-        return retrofit.create(ArticleAuthApi::class.java)
-    }
+    fun provideArticleAuthApi(@Auth retrofit: Retrofit): ArticleAuthApi = retrofit.create(ArticleAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideTimetableAuthApi(@Auth retrofit: Retrofit): TimetableAuthApi {
-        return retrofit.create(TimetableAuthApi::class.java)
-    }
+    fun provideTimetableAuthApi(@Auth retrofit: Retrofit): TimetableAuthApi = retrofit.create(TimetableAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideChatAuthApi(@Auth retrofit: Retrofit): ChatAuthApi {
-        return retrofit.create(ChatAuthApi::class.java)
-    }
+    fun provideChatAuthApi(@Auth retrofit: Retrofit): ChatAuthApi = retrofit.create(ChatAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideClubAuthApi(@Auth retrofit: Retrofit): ClubAuthApi {
-        return retrofit.create(ClubAuthApi::class.java)
-    }
+    fun provideClubAuthApi(@Auth retrofit: Retrofit): ClubAuthApi = retrofit.create(ClubAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideStoreAuthApi(@Auth retrofit: Retrofit): StoreAuthApi {
-        return retrofit.create(StoreAuthApi::class.java)
-    }
+    fun provideStoreAuthApi(@Auth retrofit: Retrofit): StoreAuthApi = retrofit.create(StoreAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideCartAuthApi(@Auth retrofit: Retrofit): CartAuthApi {
-        return retrofit.create(CartAuthApi::class.java)
-    }
+    fun provideCartAuthApi(@Auth retrofit: Retrofit): CartAuthApi = retrofit.create(CartAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideCallvanAuthApi(@Auth retrofit: Retrofit): CallvanAuthApi {
-        return retrofit.create(CallvanAuthApi::class.java)
-    }
+    fun provideCallvanAuthApi(@Auth retrofit: Retrofit): CallvanAuthApi = retrofit.create(CallvanAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideRecruitmentChatAuthApi(@Auth retrofit: Retrofit): RecruitmentChatAuthApi {
-        return retrofit.create(RecruitmentChatAuthApi::class.java)
-    }
+    fun provideRecruitmentChatAuthApi(@Auth retrofit: Retrofit): RecruitmentChatAuthApi = retrofit.create(RecruitmentChatAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideRecruitmentAuthApi(@Auth retrofit: Retrofit): RecruitmentAuthApi {
-        return retrofit.create(RecruitmentAuthApi::class.java)
-    }
+    fun provideRecruitmentAuthApi(@Auth retrofit: Retrofit): RecruitmentAuthApi = retrofit.create(RecruitmentAuthApi::class.java)
 
     @Provides
     @Singleton
-    fun provideDiningAuthApi(@Auth retrofit: Retrofit): DiningAuthApi {
-        return retrofit.create(DiningAuthApi::class.java)
-    }
+    fun provideDiningAuthApi(@Auth retrofit: Retrofit): DiningAuthApi = retrofit.create(DiningAuthApi::class.java)
 }
 
 @Module
@@ -222,34 +192,28 @@ object PreSignedUrlNetworkModule {
     fun provideOwnerAuthOkHttpClient(
         httpLoggingInterceptor: HttpLoggingInterceptor,
         @PreSignedUserAgent userAgentInterceptor: Interceptor
-    ): OkHttpClient {
-        return OkHttpClient.Builder().apply {
-            connectTimeout(10, TimeUnit.SECONDS)
-            readTimeout(30, TimeUnit.SECONDS)
-            writeTimeout(15, TimeUnit.SECONDS)
-            addInterceptor(httpLoggingInterceptor)
-            addInterceptor(userAgentInterceptor)
-        }.build()
-    }
+    ): OkHttpClient = OkHttpClient.Builder().apply {
+        connectTimeout(10, TimeUnit.SECONDS)
+        readTimeout(30, TimeUnit.SECONDS)
+        writeTimeout(15, TimeUnit.SECONDS)
+        addInterceptor(httpLoggingInterceptor)
+        addInterceptor(userAgentInterceptor)
+    }.build()
 
     @Provides
     @Singleton
     @PreSignedUrl
-    fun providePreSignedUrlRetrofit(): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://kap-test.s3.ap-northeast-2.amazonaws.com/")
-            .client(
-                OkHttpClient.Builder().addInterceptor(
-                    HttpLoggingInterceptor().apply {
-                        level = HttpLoggingInterceptor.Level.HEADERS
-                    }
-                ).build()
+    fun providePreSignedUrlRetrofit(): Retrofit = Retrofit.Builder()
+        .baseUrl("https://kap-test.s3.ap-northeast-2.amazonaws.com/")
+        .client(
+            OkHttpClient.Builder().addInterceptor(
+                HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.HEADERS
+                }
             ).build()
-    }
+        ).build()
 
     @Provides
     @Singleton
-    fun provideUploadUrlApi(@PreSignedUrl retrofit: Retrofit): PreSignedUrlApi {
-        return retrofit.create(PreSignedUrlApi::class.java)
-    }
+    fun provideUploadUrlApi(@PreSignedUrl retrofit: Retrofit): PreSignedUrlApi = retrofit.create(PreSignedUrlApi::class.java)
 }

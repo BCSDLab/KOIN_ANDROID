@@ -72,7 +72,5 @@ class NetworkConnectivityServiceImpl @Inject constructor(
         return latestStatus
     }
 
-    override fun isConnected(): Boolean {
-        return getLatestStatus() == NetworkStatus.Connected
-    }
+    override fun isConnected(): Boolean = getLatestStatus() == NetworkStatus.Connected
 }

@@ -31,29 +31,25 @@ fun WebView.setOnImageClickListener(
 }
 
 // 이미지 클릭 시 ImageHandler의 onImageClick 함수 호출
-private fun String.addImageClickScript(): String {
-    return "<script type=\"text/javascript\">\n" +
-        "        function setupImageClickListener() {\n" +
-        "            var images = document.getElementsByTagName('img');\n" +
-        "            for (var i = 0; i < images.length; i++) {\n" +
-        "                images[i].onclick = function() {\n" +
-        "                    ${ImageHandler::class.java.simpleName}.${ImageHandler::onImageClick.name}(this.src);\n" +
-        "                };\n" +
-        "            }\n" +
-        "        }\n" +
-        "\n" +
-        "        window.onload = setupImageClickListener;\n" +
-        "    </script>" + this
-}
+private fun String.addImageClickScript(): String = "<script type=\"text/javascript\">\n" +
+    "        function setupImageClickListener() {\n" +
+    "            var images = document.getElementsByTagName('img');\n" +
+    "            for (var i = 0; i < images.length; i++) {\n" +
+    "                images[i].onclick = function() {\n" +
+    "                    ${ImageHandler::class.java.simpleName}.${ImageHandler::onImageClick.name}(this.src);\n" +
+    "                };\n" +
+    "            }\n" +
+    "        }\n" +
+    "\n" +
+    "        window.onload = setupImageClickListener;\n" +
+    "    </script>" + this
 
 // 이미지가 화면 크기를 넘어가지 않도록
-private fun String.addImageWidthStyle(): String {
-    return "<style>\n" +
-        "        img {\n" +
-        "            max-width: 100%;\n" +
-        "        }\n" +
-        "    </style>" + this
-}
+private fun String.addImageWidthStyle(): String = "<style>\n" +
+    "        img {\n" +
+    "            max-width: 100%;\n" +
+    "        }\n" +
+    "    </style>" + this
 
 private class ImageHandler(
     private val activity: Activity,

@@ -9,7 +9,5 @@ class VerifyEmailCodeUseCase @Inject constructor(
     suspend operator fun invoke(
         email: String,
         verificationCode: String
-    ): Result<Unit> {
-        return userRepository.verifyEmailCode(email, verificationCode)
-    }
+    ): Result<Unit> = userRepository.verifyEmailCode(email, verificationCode)
 }

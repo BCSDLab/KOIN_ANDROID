@@ -15,16 +15,14 @@ class ModifyMenuUseCase @Inject constructor(
         menuName: String,
         menuOptionPrice: List<StoreMenuOptionPrice>,
         menuSinglePrice: String
-    ): Result<Unit> {
-        return ownerRegisterRepository.storeMenuModify(
-            menuId = menuId,
-            menuCategoryId = menuCategoryId,
-            description = description,
-            menuImageUrlList = menuImageUrlList,
-            isSingle = menuOptionPrice.isEmpty(),
-            menuName = menuName,
-            menuOptionPrice = menuOptionPrice,
-            menuSinglePrice = menuSinglePrice
-        )
-    }
+    ): Result<Unit> = ownerRegisterRepository.storeMenuModify(
+        menuId = menuId,
+        menuCategoryId = menuCategoryId,
+        description = description,
+        menuImageUrlList = menuImageUrlList,
+        isSingle = menuOptionPrice.isEmpty(),
+        menuName = menuName,
+        menuOptionPrice = menuOptionPrice,
+        menuSinglePrice = menuSinglePrice
+    )
 }

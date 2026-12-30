@@ -12,11 +12,10 @@ class ApplyTeamRecruitmentUseCase @Inject constructor(
         roleId: Int?,
         motivation: String,
         availability: String
-    ): Result<TeamRecruitmentApplication> =
-        recruitmentRepository.applyTeamRecruitment(
-            recruitmentId = recruitmentId,
-            roleId = roleId,
-            motivation = motivation,
-            availability = availability
-        )
+    ): Result<TeamRecruitmentApplication> = recruitmentRepository.applyTeamRecruitment(
+        recruitmentId = recruitmentId,
+        roleId = roleId,
+        motivation = motivation,
+        availability = availability
+    )
 }

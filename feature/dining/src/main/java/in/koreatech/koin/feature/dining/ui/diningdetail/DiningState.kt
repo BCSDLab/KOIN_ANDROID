@@ -33,11 +33,10 @@ data class DiningReportState(
         get() = imageUrl != null && diningPlace != null
 }
 
-internal fun DiningWithOperationTime.isOperating(): Boolean =
-    startTime.isNotBlank() &&
-        endTime.isNotBlank() &&
-        TimeUtil.compareWithCurrentTime(startTime) < 0 &&
-        TimeUtil.compareWithCurrentTime(endTime) > 0
+internal fun DiningWithOperationTime.isOperating(): Boolean = startTime.isNotBlank() &&
+    endTime.isNotBlank() &&
+    TimeUtil.compareWithCurrentTime(startTime) < 0 &&
+    TimeUtil.compareWithCurrentTime(endTime) > 0
 
 internal fun List<DiningWithOperationTime>.getOperatingPlaces(): List<DiningPlace> {
     val currentType = DiningUtil.getCurrentType().let {

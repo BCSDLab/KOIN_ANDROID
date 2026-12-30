@@ -15,22 +15,20 @@ class OwnerChangePasswordUseCase @Inject constructor(
         email: String,
         password: String,
         passwordChanged: String
-    ): Result<ChangePasswordContinuationState> {
-        return try {
-            when {
-                email.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullEmail)
-                password.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPassword)
-                password.isNotValidPassword() -> Result.failure(ChangePasswordExceptionState.ToastIsNotPasswordForm)
-                passwordChanged.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPasswordChecked)
-                password != passwordChanged -> Result.failure(ChangePasswordExceptionState.NotCoincidePassword)
-                else ->
-                    ownerChangePasswordRepository.changePassword(
-                        email = email,
-                        password = password.toSHA256()
-                    ).map { ChangePasswordContinuationState.PasswordChangeFinished }
-            }
-        } catch (t: CancellationException) {
-            throw t
+    ): Result<ChangePasswordContinuationState> = try {
+        when {
+            email.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullEmail)
+            password.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPassword)
+            password.isNotValidPassword() -> Result.failure(ChangePasswordExceptionState.ToastIsNotPasswordForm)
+            passwordChanged.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPasswordChecked)
+            password != passwordChanged -> Result.failure(ChangePasswordExceptionState.NotCoincidePassword)
+            else ->
+                ownerChangePasswordRepository.changePassword(
+                    email = email,
+                    password = password.toSHA256()
+                ).map { ChangePasswordContinuationState.PasswordChangeFinished }
         }
+    } catch (t: CancellationException) {
+        throw t
     }
 }

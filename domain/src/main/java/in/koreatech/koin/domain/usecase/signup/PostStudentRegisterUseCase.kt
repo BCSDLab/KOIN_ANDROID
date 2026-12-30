@@ -16,17 +16,15 @@ class PostStudentRegisterUseCase @Inject constructor(
         gender: String,
         email: String,
         nickname: String
-    ): Result<Unit> {
-        return signupRepository.postStudentRegister(
-            name = name,
-            phoneNumber = phoneNumber,
-            loginId = loginId,
-            password = password,
-            department = department,
-            studentNumber = studentNumber,
-            gender = gender,
-            email = email,
-            nickname = nickname
-        )
-    }
+    ): Result<Unit> = signupRepository.postStudentRegister(
+        name = name,
+        phoneNumber = phoneNumber,
+        loginId = loginId,
+        password = password,
+        department = department,
+        studentNumber = studentNumber,
+        gender = gender,
+        email = email,
+        nickname = nickname
+    )
 }

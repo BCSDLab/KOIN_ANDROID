@@ -11,9 +11,7 @@ object EventUtils {
         prevScrollRatio: Float,
         currentScrollRatio: Float,
         threshold: Float = SCROLL_THRESHOLD
-    ): Boolean {
-        return prevScrollRatio < threshold && currentScrollRatio >= threshold
-    }
+    ): Boolean = prevScrollRatio < threshold && currentScrollRatio >= threshold
 
     fun getElapsedTimeAndReset(): Double {
         val time = SystemClock.elapsedRealtime() - startTime + elapsedTime
@@ -21,9 +19,7 @@ object EventUtils {
         return time / 1000.0
     }
 
-    fun getElapsedTime(): Double {
-        return (SystemClock.elapsedRealtime() - startTime + elapsedTime) / 1000.0
-    }
+    fun getElapsedTime(): Double = (SystemClock.elapsedRealtime() - startTime + elapsedTime) / 1000.0
 
     private fun reset() {
         startTime = SystemClock.elapsedRealtime()

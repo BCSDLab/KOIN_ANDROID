@@ -41,11 +41,9 @@ data class MessagingNotification(
         return notificationMessage
     }
 
-    private fun newStyle(context: Context): NotificationCompat.MessagingStyle {
-        return NotificationCompat.MessagingStyle(
-            Person.Builder()
-                .setName(context.getString(R.string.notification_user_name))
-                .build()
-        ).setGroupConversation(false)
-    }
+    private fun newStyle(context: Context): NotificationCompat.MessagingStyle = NotificationCompat.MessagingStyle(
+        Person.Builder()
+            .setName(context.getString(R.string.notification_user_name))
+            .build()
+    ).setGroupConversation(false)
 }

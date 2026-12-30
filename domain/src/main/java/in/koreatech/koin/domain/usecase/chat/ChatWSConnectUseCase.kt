@@ -6,7 +6,5 @@ import javax.inject.Inject
 class ChatWSConnectUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(): Result<Unit> {
-        return chatRepository.connectWS()
-    }
+    suspend operator fun invoke(): Result<Unit> = chatRepository.connectWS()
 }

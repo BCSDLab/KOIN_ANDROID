@@ -52,51 +52,37 @@ import kotlinx.serialization.json.Json
 object RemoteDataSourceModule {
     @Provides
     @Singleton
-    fun provideNotificationRemoteDataSource(userAuthApi: UserAuthApi): NotificationRemoteDataSource {
-        return NotificationRemoteDataSource(userAuthApi)
-    }
+    fun provideNotificationRemoteDataSource(userAuthApi: UserAuthApi): NotificationRemoteDataSource = NotificationRemoteDataSource(userAuthApi)
 
     @Provides
     @Singleton
     fun provideUserRemoteDataSource(
         userApi: UserApi,
         userAuthApi: UserAuthApi
-    ): UserRemoteDataSource {
-        return UserRemoteDataSource(userApi, userAuthApi)
-    }
+    ): UserRemoteDataSource = UserRemoteDataSource(userApi, userAuthApi)
 
     @Provides
     @Singleton
     fun provideOwnerRemoteDataSource(
         ownerApi: OwnerApi,
         ownerAuthApi: OwnerAuthApi
-    ): OwnerRemoteDataSource {
-        return OwnerRemoteDataSource(ownerApi, ownerAuthApi)
-    }
+    ): OwnerRemoteDataSource = OwnerRemoteDataSource(ownerApi, ownerAuthApi)
 
     @Provides
     @Singleton
-    fun provideUploadUrlRemoteDataSource(uploadUrlApi: UploadUrlApi): UploadUrlRemoteDataSource {
-        return UploadUrlRemoteDataSource(uploadUrlApi)
-    }
+    fun provideUploadUrlRemoteDataSource(uploadUrlApi: UploadUrlApi): UploadUrlRemoteDataSource = UploadUrlRemoteDataSource(uploadUrlApi)
 
     @Provides
     @Singleton
-    fun provideVersionRemoteDataSource(versionApi: VersionApi): VersionRemoteDataSource {
-        return VersionRemoteDataSource(versionApi)
-    }
+    fun provideVersionRemoteDataSource(versionApi: VersionApi): VersionRemoteDataSource = VersionRemoteDataSource(versionApi)
 
     @Provides
     @Singleton
-    fun provideDeptRemoteDataSource(deptApi: DeptApi): DeptRemoteDataSource {
-        return DeptRemoteDataSource(deptApi)
-    }
+    fun provideDeptRemoteDataSource(deptApi: DeptApi): DeptRemoteDataSource = DeptRemoteDataSource(deptApi)
 
     @Provides
     @Singleton
-    fun provideDiningRemoteDataSource(diningApi: DiningApi, diningAuthApi: DiningAuthApi): DiningRemoteDataSource {
-        return DiningRemoteDataSource(diningApi, diningAuthApi)
-    }
+    fun provideDiningRemoteDataSource(diningApi: DiningApi, diningAuthApi: DiningAuthApi): DiningRemoteDataSource = DiningRemoteDataSource(diningApi, diningAuthApi)
 
     @Provides
     @Singleton
@@ -104,45 +90,33 @@ object RemoteDataSourceModule {
         storeApi: StoreApi,
         storeAuthApi: StoreAuthApi,
         userAuthApi: UserAuthApi
-    ): StoreRemoteDataSource {
-        return StoreRemoteDataSource(storeApi, storeAuthApi, userAuthApi)
-    }
+    ): StoreRemoteDataSource = StoreRemoteDataSource(storeApi, storeAuthApi, userAuthApi)
 
     @Provides
     @Singleton
-    fun provideLandRemoteDataSource(landApi: LandApi): LandRemoteDataSource {
-        return LandRemoteDataSource(landApi)
-    }
+    fun provideLandRemoteDataSource(landApi: LandApi): LandRemoteDataSource = LandRemoteDataSource(landApi)
 
     @Provides
     @Singleton
-    fun providePreSignedUrlRemoteDataSource(preSignedUrlApi: PreSignedUrlApi): PreSignedUrlRemoteDataSource {
-        return PreSignedUrlRemoteDataSource(preSignedUrlApi)
-    }
+    fun providePreSignedUrlRemoteDataSource(preSignedUrlApi: PreSignedUrlApi): PreSignedUrlRemoteDataSource = PreSignedUrlRemoteDataSource(preSignedUrlApi)
 
     @Provides
     @Singleton
     fun provideArticleRemoteDataSource(
         articleApi: ArticleApi,
         articleAuthApi: ArticleAuthApi
-    ): ArticleRemoteDataSource {
-        return ArticleRemoteDataSource(articleApi, articleAuthApi)
-    }
+    ): ArticleRemoteDataSource = ArticleRemoteDataSource(articleApi, articleAuthApi)
 
     @Provides
     @Singleton
-    fun provideCoopShopRemoteDataSource(coopShopApi: CoopShopApi): CoopShopRemoteDataSource {
-        return CoopShopRemoteDataSource(coopShopApi)
-    }
+    fun provideCoopShopRemoteDataSource(coopShopApi: CoopShopApi): CoopShopRemoteDataSource = CoopShopRemoteDataSource(coopShopApi)
 
     @Provides
     @Singleton
     fun provideTimetableRemoteDataSource(
         timetableApi: TimetableApi,
         timetableAuthApi: TimetableAuthApi
-    ): TimetableRemoteDataSource {
-        return TimetableRemoteDataSource(timetableApi, timetableAuthApi)
-    }
+    ): TimetableRemoteDataSource = TimetableRemoteDataSource(timetableApi, timetableAuthApi)
 
     @Provides
     @Singleton
@@ -151,24 +125,18 @@ object RemoteDataSourceModule {
         chatAuthApi: ChatAuthApi,
         koinStomp: KoinStomp,
         json: Json
-    ): ChatRemoteDataSource {
-        return ChatRemoteDataSource(chatApi, chatAuthApi, koinStomp, json)
-    }
+    ): ChatRemoteDataSource = ChatRemoteDataSource(chatApi, chatAuthApi, koinStomp, json)
 
     @Provides
     @Singleton
     fun provideBannerRemoteDataSource(
         bannerApi: BannerApi
-    ): BannerRemoteDataSource {
-        return BannerRemoteDataSource(bannerApi)
-    }
+    ): BannerRemoteDataSource = BannerRemoteDataSource(bannerApi)
 
     @Provides
     @Singleton
     fun provideClubRemoteDataSource(
         clubApi: ClubApi,
         clubAuthApi: ClubAuthApi
-    ): ClubRemoteDataSource {
-        return ClubRemoteDataSource(clubApi, clubAuthApi)
-    }
+    ): ClubRemoteDataSource = ClubRemoteDataSource(clubApi, clubAuthApi)
 }

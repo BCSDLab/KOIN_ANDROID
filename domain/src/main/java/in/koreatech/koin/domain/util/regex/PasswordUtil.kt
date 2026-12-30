@@ -28,26 +28,16 @@ class PasswordUtil {
         return ""
     }
 
-    fun generateSHA256(message: String): String {
-        return PasswordUtil().hashString(message, "SHA-256")
-    }
+    fun generateSHA256(message: String): String = PasswordUtil().hashString(message, "SHA-256")
 
     // 비밀번호가 사용 가능한지 체크하는 메서드, 특수문자 1개 이상, 6~18
-    fun isPasswordValidate(password: String): Boolean {
-        return PASSWORD_REGEX.matcher(password).matches()
-    }
+    fun isPasswordValidate(password: String): Boolean = PASSWORD_REGEX.matcher(password).matches()
 
-    fun isContainAlphabet(password: String): Boolean {
-        return CONTAIN_ALPHABET_REGEX.matcher(password).matches()
-    }
+    fun isContainAlphabet(password: String): Boolean = CONTAIN_ALPHABET_REGEX.matcher(password).matches()
 
-    fun isContainNumber(password: String): Boolean {
-        return CONTAIN_NUMBER_REGEX.matcher(password).matches()
-    }
+    fun isContainNumber(password: String): Boolean = CONTAIN_NUMBER_REGEX.matcher(password).matches()
 
-    fun isContainSymbol(password: String): Boolean {
-        return CONTAIN_SYMBOL_REGEX.matcher(password).matches()
-    }
+    fun isContainSymbol(password: String): Boolean = CONTAIN_SYMBOL_REGEX.matcher(password).matches()
 
     companion object {
         private const val FILTER_PASSWORD = """^(?=.*[a-zA-Z])(?=.*[`₩~!@#$%<>^&*()\-=+_?:;"',.{}|\[\]/\\])(?=.*[0-9]).{6,18}${'$'}"""

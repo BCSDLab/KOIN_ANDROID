@@ -7,7 +7,5 @@ import javax.inject.Inject
 class AddCartItemUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(cartAdd: CartAdd): Result<Unit> {
-        return storeRepository.addCartItem(cartAdd)
-    }
+    suspend operator fun invoke(cartAdd: CartAdd): Result<Unit> = storeRepository.addCartItem(cartAdd)
 }

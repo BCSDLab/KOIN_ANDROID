@@ -16,16 +16,14 @@ class OwnerEmailRegisterUseCase @Inject constructor(
         phoneNumber: String,
         shopId: Int?,
         shopName: String
-    ): Result<Unit> {
-        return ownerRegisterRepository.ownerEmailRegister(
-            attachments,
-            companyNumber,
-            email,
-            name,
-            password,
-            phoneNumber,
-            shopId,
-            shopName
-        )
-    }
+    ): Result<Unit> = ownerRegisterRepository.ownerEmailRegister(
+        attachments,
+        companyNumber,
+        email,
+        name,
+        password,
+        phoneNumber,
+        shopId,
+        shopName
+    )
 }

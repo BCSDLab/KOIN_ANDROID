@@ -8,9 +8,7 @@ import javax.inject.Inject
 class GetStoreReviewUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(shopId: Int): Result<StoreReview> {
-        return suspendRunCatching {
-            storeRepository.getStoreReviews(shopId)
-        }
+    suspend operator fun invoke(shopId: Int): Result<StoreReview> = suspendRunCatching {
+        storeRepository.getStoreReviews(shopId)
     }
 }

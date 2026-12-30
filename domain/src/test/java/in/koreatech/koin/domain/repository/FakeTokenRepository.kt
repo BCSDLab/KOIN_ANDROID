@@ -16,13 +16,9 @@ class FakeTokenRepository : TokenRepository {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getAccessToken(): String? {
-        return accessToken
-    }
+    override suspend fun getAccessToken(): String? = accessToken
 
-    override suspend fun getRefreshToken(): String? {
-        return refreshToken
-    }
+    override suspend fun getRefreshToken(): String? = refreshToken
 
     override suspend fun getAccessHistoryId(): String? {
         TODO("Not yet implemented")

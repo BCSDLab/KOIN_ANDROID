@@ -8,11 +8,9 @@ import javax.inject.Inject
 class AddSemesterUseCase @Inject constructor(
     private val timetableRepository: TimetableRepository
 ) {
-    suspend operator fun invoke(semester: String): Result<TimetableFrame> {
-        return timetableRepository.postTimetableFrame(
-            TimetableFrameCreateQuery(
-                semester = semester
-            )
+    suspend operator fun invoke(semester: String): Result<TimetableFrame> = timetableRepository.postTimetableFrame(
+        TimetableFrameCreateQuery(
+            semester = semester
         )
-    }
+    )
 }

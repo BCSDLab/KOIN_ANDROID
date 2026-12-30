@@ -15,17 +15,15 @@ class OwnerSignupRequestEmailVerificationUseCase @Inject constructor(
         passwordConfirm: String,
         isAgreedPrivacyTerms: Boolean,
         isAgreedKoinTerms: Boolean
-    ): Result<SignupContinuationState> {
-        return when {
-            email.isNotValidEmail() -> Result.success(SignupContinuationState.EmailInvalid)
-            password.isNotValidPassword() -> Result.success(SignupContinuationState.PasswordInvalid)
-            password != passwordConfirm -> Result.success(SignupContinuationState.PasswordNotMatching)
-            !isAgreedPrivacyTerms -> Result.success(SignupContinuationState.PrivacyTermsNotAgreed)
-            !isAgreedKoinTerms -> Result.success(SignupContinuationState.KoinTermsNotAgreed)
-            else ->
-                ownerSignupRepository.requestEmailVerification(
-                    email = email
-                ).map { SignupContinuationState.EmailValidationRequested }
-        }
+    ): Result<SignupContinuationState> = when {
+        email.isNotValidEmail() -> Result.success(SignupContinuationState.EmailInvalid)
+        password.isNotValidPassword() -> Result.success(SignupContinuationState.PasswordInvalid)
+        password != passwordConfirm -> Result.success(SignupContinuationState.PasswordNotMatching)
+        !isAgreedPrivacyTerms -> Result.success(SignupContinuationState.PrivacyTermsNotAgreed)
+        !isAgreedKoinTerms -> Result.success(SignupContinuationState.KoinTermsNotAgreed)
+        else ->
+            ownerSignupRepository.requestEmailVerification(
+                email = email
+            ).map { SignupContinuationState.EmailValidationRequested }
     }
 }

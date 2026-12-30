@@ -7,9 +7,7 @@ import javax.inject.Inject
 class CacheLocalDataSource @Inject constructor(
     val cacheMetadataDao: CacheMetadataDao
 ) {
-    suspend fun getCachedTime(cacheKey: String): Long? {
-        return cacheMetadataDao.getUpdatedTime(cacheKey)
-    }
+    suspend fun getCachedTime(cacheKey: String): Long? = cacheMetadataDao.getUpdatedTime(cacheKey)
 
     suspend fun updateCachedTime(cacheKey: String) {
         cacheMetadataDao.insert(

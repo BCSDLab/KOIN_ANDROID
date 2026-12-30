@@ -16,12 +16,10 @@ data class HtmlElement(
     val styles: Map<CssAttribute, String> = emptyMap()
 ) : Parcelable
 
-fun HtmlModel.toHtmlElement(): HtmlElement {
-    return HtmlElement(
-        tag = tag,
-        content = content,
-        attributes = attributes,
-        children = children.map { it.toHtmlElement() },
-        styles = styles
-    )
-}
+fun HtmlModel.toHtmlElement(): HtmlElement = HtmlElement(
+    tag = tag,
+    content = content,
+    attributes = attributes,
+    children = children.map { it.toHtmlElement() },
+    styles = styles
+)

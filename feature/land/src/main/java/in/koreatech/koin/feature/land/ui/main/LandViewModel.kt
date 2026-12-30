@@ -18,7 +18,8 @@ import org.orbitmvi.orbit.viewmodel.container
 @HiltViewModel
 internal class LandViewModel @Inject constructor(
     private val getLandListUseCase: GetLandListUseCase
-) : ViewModel(), ContainerHost<LandState, LandSideEffect> {
+) : ViewModel(),
+    ContainerHost<LandState, LandSideEffect> {
     override val container = container<LandState, LandSideEffect>(LandState(loadState = LandState.LoadState.Loading)) {
         getLandListUseCase()
             .onSuccess { lands ->

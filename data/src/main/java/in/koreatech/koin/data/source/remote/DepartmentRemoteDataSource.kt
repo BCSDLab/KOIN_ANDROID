@@ -8,9 +8,7 @@ import javax.inject.Inject
 class DepartmentRemoteDataSource @Inject constructor(
     private val departmentApi: DepartmentApi
 ) {
-    suspend fun getDepartmentContacts(keyword: String?): DepartmentContactsResponse =
-        departmentApi.getDepartmentContacts(keyword)
+    suspend fun getDepartmentContacts(keyword: String?): DepartmentContactsResponse = departmentApi.getDepartmentContacts(keyword)
 
-    suspend fun getDepartmentContactsByCategory(category: String, keyword: String?): DepartmentContactsByCategoryResponse =
-        departmentApi.getDepartmentContactsByCategory(category, keyword)
+    suspend fun getDepartmentContactsByCategory(category: String, keyword: String?): DepartmentContactsByCategoryResponse = departmentApi.getDepartmentContactsByCategory(category, keyword)
 }

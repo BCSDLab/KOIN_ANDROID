@@ -9,11 +9,9 @@ import javax.inject.Inject
 class RecruitmentChatRemoteDataSource @Inject constructor(
     private val recruitmentChatAuthApi: RecruitmentChatAuthApi
 ) {
-    suspend fun getChatRoom(recruitmentId: Int, chatRoomId: Int): RecruitmentChatRoomResponse =
-        recruitmentChatAuthApi.getChatRoom(recruitmentId, chatRoomId)
+    suspend fun getChatRoom(recruitmentId: Int, chatRoomId: Int): RecruitmentChatRoomResponse = recruitmentChatAuthApi.getChatRoom(recruitmentId, chatRoomId)
 
-    suspend fun createOrGetDirectChatRoom(recruitmentId: Int, applicationId: Int): RecruitmentChatRoomResponse =
-        recruitmentChatAuthApi.createOrGetDirectChatRoom(recruitmentId, applicationId)
+    suspend fun createOrGetDirectChatRoom(recruitmentId: Int, applicationId: Int): RecruitmentChatRoomResponse = recruitmentChatAuthApi.createOrGetDirectChatRoom(recruitmentId, applicationId)
 
     suspend fun getMessages(
         recruitmentId: Int,

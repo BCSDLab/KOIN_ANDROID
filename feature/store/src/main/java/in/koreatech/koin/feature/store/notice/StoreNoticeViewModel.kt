@@ -24,7 +24,8 @@ class StoreNoticeViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getShopEventsUseCase: GetShopEventsUseCase,
     private val getStoreWithMenuUseCase: GetStoreWithMenuUseCase
-) : ViewModel(), ContainerHost<StoreNoticeListState, Unit> {
+) : ViewModel(),
+    ContainerHost<StoreNoticeListState, Unit> {
 
     override val container = container<StoreNoticeListState, Unit>(StoreNoticeListState()) {
         val storeId = checkNotNull(savedStateHandle.get<Int>(STORE_ID))

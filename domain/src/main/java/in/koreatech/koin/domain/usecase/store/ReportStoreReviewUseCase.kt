@@ -19,17 +19,15 @@ class ReportStoreReviewUseCase @Inject constructor(
         isPrivate: Boolean?,
         isEtc: Boolean?,
         etcReason: String
-    ): Result<StoreReviewState> {
-        return when {
-            !(isNotRelation == true || isSpam == true || isAbuse == true || isPrivate == true || isEtc == true)
-            -> Result.failure(StoreReviewExceptionState.ToastNullCheckBox)
+    ): Result<StoreReviewState> = when {
+        !(isNotRelation == true || isSpam == true || isAbuse == true || isPrivate == true || isEtc == true)
+        -> Result.failure(StoreReviewExceptionState.ToastNullCheckBox)
 
-            (isEtc == true && etcReason.isEmpty()) -> Result.failure(StoreReviewExceptionState.ToastNullEtcReason)
+        (isEtc == true && etcReason.isEmpty()) -> Result.failure(StoreReviewExceptionState.ToastNullEtcReason)
 
-            else ->
-                storeRepository.reportReview(storeId, reviewId, reportList).map {
-                    StoreReviewState.ReportComplete
-                }
-        }
+        else ->
+            storeRepository.reportReview(storeId, reviewId, reportList).map {
+                StoreReviewState.ReportComplete
+            }
     }
 }

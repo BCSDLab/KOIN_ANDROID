@@ -12,6 +12,5 @@ class GetMyAppliedRecruitmentsUseCase @Inject constructor(
         sort: String = "LATEST_DESC",
         page: Int = 1,
         limit: Int = 10
-    ): Result<MyAppliedRecruitments> =
-        recruitmentRepository.getMyAppliedRecruitments(statuses, sort, page, limit)
+    ): Result<MyAppliedRecruitments> = recruitmentRepository.getMyAppliedRecruitments(statuses, sort, page, limit)
 }

@@ -11,6 +11,7 @@ internal fun Project.configureAndroidLibrary(
     if (commonExtension is LibraryExtension) {
         commonExtension.apply {
             compileSdk = 36
+            buildFeatures.buildConfig = true
 
             defaultConfig {
                 minSdk = 28

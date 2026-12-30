@@ -34,7 +34,5 @@ object OnboardingLocalDataSourceModule {
     @Singleton
     fun provideOnboardingManager(
         @ApplicationContext context: Context
-    ): OnboardingLocalDataSource {
-        return OnboardingLocalDataSource(context.onboardingDataStore)
-    }
+    ): OnboardingLocalDataSource = OnboardingLocalDataSource(context.onboardingDataStore)
 }

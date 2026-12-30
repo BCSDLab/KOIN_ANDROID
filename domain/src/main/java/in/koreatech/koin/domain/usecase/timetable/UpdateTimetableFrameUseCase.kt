@@ -18,13 +18,11 @@ class UpdateTimetableFrameUseCase @Inject constructor(
         id: Int,
         name: String,
         isMain: Boolean
-    ): Result<TimetableFrame> {
-        return timetableRepository.putTimetableFrame(
-            id,
-            TimetableFrameQuery(
-                timetableName = name,
-                isMain = isMain
-            )
+    ): Result<TimetableFrame> = timetableRepository.putTimetableFrame(
+        id,
+        TimetableFrameQuery(
+            timetableName = name,
+            isMain = isMain
         )
-    }
+    )
 }

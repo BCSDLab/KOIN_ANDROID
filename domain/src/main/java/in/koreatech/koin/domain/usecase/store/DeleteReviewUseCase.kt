@@ -9,7 +9,5 @@ class DeleteReviewUseCase @Inject constructor(
     suspend operator fun invoke(
         reviewId: Int,
         storeId: Int
-    ): Result<Unit> {
-        return storeRepository.deleteReview(reviewId, storeId)
-    }
+    ): Result<Unit> = storeRepository.deleteReview(reviewId, storeId)
 }

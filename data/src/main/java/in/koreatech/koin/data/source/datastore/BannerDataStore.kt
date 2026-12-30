@@ -13,13 +13,11 @@ import kotlinx.coroutines.flow.map
 class BannerDataStore @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
-    suspend fun getBannerRefusalDate(): Int {
-        return dataStore.data.catch {
-            emit(emptyPreferences())
-        }.map { preferences ->
-            preferences[KEY_BANNER_REFUSAL_DATE] ?: 0
-        }.first()
-    }
+    suspend fun getBannerRefusalDate(): Int = dataStore.data.catch {
+        emit(emptyPreferences())
+    }.map { preferences ->
+        preferences[KEY_BANNER_REFUSAL_DATE] ?: 0
+    }.first()
 
     suspend fun saveBannerRefusalDate(date: Int) {
         dataStore.edit { preferences ->

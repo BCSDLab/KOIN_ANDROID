@@ -19,20 +19,18 @@ class CreateClubUseCase @Inject constructor(
         phoneNumber: String,
         role: String,
         isLikeHidden: Boolean
-    ): Result<Unit> {
-        return clubRepository.createClub(
-            name = name,
-            imageUrl = imageUrl,
-            clubManagers = clubManagers,
-            clubCategoryId = clubCategoryId,
-            location = location,
-            description = description.ifEmpty { null },
-            instagram = instagram.ifEmpty { null },
-            googleForm = googleForm.ifEmpty { null },
-            openChat = openChat.ifEmpty { null },
-            phoneNumber = phoneNumber,
-            role = role,
-            isLikeHidden = isLikeHidden
-        )
-    }
+    ): Result<Unit> = clubRepository.createClub(
+        name = name,
+        imageUrl = imageUrl,
+        clubManagers = clubManagers,
+        clubCategoryId = clubCategoryId,
+        location = location,
+        description = description.ifEmpty { null },
+        instagram = instagram.ifEmpty { null },
+        googleForm = googleForm.ifEmpty { null },
+        openChat = openChat.ifEmpty { null },
+        phoneNumber = phoneNumber,
+        role = role,
+        isLikeHidden = isLikeHidden
+    )
 }

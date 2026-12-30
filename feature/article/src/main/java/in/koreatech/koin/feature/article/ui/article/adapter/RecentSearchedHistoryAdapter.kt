@@ -43,13 +43,9 @@ class RecentSearchedHistoryAdapter(
     companion object {
         private val diffUtil =
             object : DiffUtil.ItemCallback<String>() {
-                override fun areItemsTheSame(oldItem: String, newItem: String): Boolean {
-                    return oldItem == newItem
-                }
+                override fun areItemsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
 
-                override fun areContentsTheSame(oldItem: String, newItem: String): Boolean {
-                    return oldItem == newItem
-                }
+                override fun areContentsTheSame(oldItem: String, newItem: String): Boolean = oldItem == newItem
             }
     }
 }

@@ -7,45 +7,54 @@ import `in`.koreatech.koin.domain.model.timetable.response.Lecture
 data class LectureResponse(
     @SerializedName("id")
     val id: Int,
-    @SerializedName("code") // "HRD011"
+    // "HRD011"
+    @SerializedName("code")
     val code: String?,
-    @SerializedName("name") // "직업능력개발훈련평가"
+    // "직업능력개발훈련평가"
+    @SerializedName("name")
     val name: String?,
-    @SerializedName("grades") // "2"
+    // "2"
+    @SerializedName("grades")
     val grades: String?,
-    @SerializedName("lecture_class") // "01"
+    // "01"
+    @SerializedName("lecture_class")
     val lectureClass: String?,
-    @SerializedName("regular_number") // "40"
+    // "40"
+    @SerializedName("regular_number")
     val regularNumber: String?,
-    @SerializedName("department") // "HRD학과"
+    // "HRD학과"
+    @SerializedName("department")
     val department: String?,
-    @SerializedName("target") // "기공3"
+    // "기공3"
+    @SerializedName("target")
     val target: String?,
-    @SerializedName("professor") // "홍길동"
+    // "홍길동"
+    @SerializedName("professor")
     val professor: String?,
-    @SerializedName("is_english") // "0" : fasle / "1" : true
+    // "0" : false / "1" : true
+    @SerializedName("is_english")
     val isEnglish: String?,
-    @SerializedName("design_score") // "0"
+    // "0"
+    @SerializedName("design_score")
     val designScore: String?,
-    @SerializedName("is_elearning") //
+    @SerializedName("is_elearning")
     val isElearning: String?,
     @SerializedName("class_time")
     val classTime: List<Int>
 ) {
-    fun toLecture() =
-        Lecture(
-            id = id,
-            code = code.orEmpty(),
-            name = name.orEmpty(),
-            grades = grades.orEmpty(),
-            lectureClass = lectureClass.orEmpty(),
-            regularNumber = regularNumber.orEmpty(),
-            department = department.orEmpty(),
-            target = target.orEmpty(),
-            professor = professor.orEmpty(),
-            isEnglish = isEnglish.orEmpty(),
-            designScore = designScore.orEmpty(),
-            isElearning = isElearning.orEmpty(),
-            classTime = classTime
-        )
+    fun toLecture() = Lecture(
+        id = id,
+        code = code.orEmpty(),
+        name = name.orEmpty(),
+        grades = grades.orEmpty(),
+        lectureClass = lectureClass.orEmpty(),
+        regularNumber = regularNumber.orEmpty(),
+        department = department.orEmpty(),
+        target = target.orEmpty(),
+        professor = professor.orEmpty(),
+        isEnglish = isEnglish.orEmpty(),
+        designScore = designScore.orEmpty(),
+        isElearning = isElearning.orEmpty(),
+        classTime = classTime
+    )
 }

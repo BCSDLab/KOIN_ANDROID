@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CheckPhoneNumberDuplicateUseCase @Inject constructor(
     private val signupRepository: SignupRepository
 ) {
-    suspend operator fun invoke(phoneNumber: String): Result<Unit> {
-        return signupRepository.isPhoneDuplicated(phoneNumber)
-    }
+    suspend operator fun invoke(phoneNumber: String): Result<Unit> = signupRepository.isPhoneDuplicated(phoneNumber)
 }

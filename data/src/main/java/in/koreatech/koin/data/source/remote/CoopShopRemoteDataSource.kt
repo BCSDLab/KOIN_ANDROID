@@ -8,11 +8,7 @@ import javax.inject.Inject
 class CoopShopRemoteDataSource @Inject constructor(
     private val coopShopApi: CoopShopApi
 ) {
-    suspend fun getCoopShopAll(): CoopShopAllResponse {
-        return coopShopApi.getCoopShopAll()
-    }
+    suspend fun getCoopShopAll(): CoopShopAllResponse = coopShopApi.getCoopShopAll()
 
-    suspend fun getCoopShopById(id: Int): CoopShopResponse {
-        return coopShopApi.getCoopShopById(id)
-    }
+    suspend fun getCoopShopById(id: Int): CoopShopResponse = coopShopApi.getCoopShopById(id)
 }

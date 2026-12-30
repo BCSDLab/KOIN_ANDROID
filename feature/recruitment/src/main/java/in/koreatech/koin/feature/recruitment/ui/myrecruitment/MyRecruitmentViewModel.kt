@@ -28,7 +28,8 @@ class MyRecruitmentViewModel @Inject constructor(
     private val getMyRecruitmentPostsUseCase: GetMyRecruitmentPostsUseCase,
     private val closeRecruitmentPostUseCase: CloseRecruitmentPostUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<MyRecruitmentState, MyRecruitmentSideEffect> {
+) : ViewModel(),
+    ContainerHost<MyRecruitmentState, MyRecruitmentSideEffect> {
 
     override val container: Container<MyRecruitmentState, MyRecruitmentSideEffect> =
         container(MyRecruitmentState())

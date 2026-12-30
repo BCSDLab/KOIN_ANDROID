@@ -38,7 +38,8 @@ class ShoppingCartViewModel @Inject constructor(
     private val deleteCartMenuItemUseCase: DeleteCartMenuItemUseCase,
     private val resetCartUseCase: ResetCartUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<CartState, Unit> {
+) : ViewModel(),
+    ContainerHost<CartState, Unit> {
     override val container =
         container<CartState, Unit>(CartState())
 

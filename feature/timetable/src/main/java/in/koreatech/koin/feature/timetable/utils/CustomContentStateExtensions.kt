@@ -41,35 +41,31 @@ internal fun CustomContentState.permuteDuplicationLecture(): List<CustomExtraCon
 }
 
 // 직접 강의 추가 시, 기존 강의와 중복 검증
-internal fun CustomContentState.duplicationByTimeTableEvents(events: List<TimetableEvent>): TimetableEvent? {
-    return events.firstOrNull { event ->
-        data.any { content -> duplicateWithTimetableEvent(event, content) }
-    }
+internal fun CustomContentState.duplicationByTimeTableEvents(events: List<TimetableEvent>): TimetableEvent? = events.firstOrNull { event ->
+    data.any { content -> duplicateWithTimetableEvent(event, content) }
 }
 
 private fun duplicate(
     content: CustomExtraContentState,
     otherContent: CustomExtraContentState
-): Boolean =
-    content.dayOfWeek == otherContent.dayOfWeek &&
-        timeRangesOverlap(
-            content.startTime,
-            content.endTime,
-            otherContent.startTime,
-            otherContent.endTime
-        )
+): Boolean = content.dayOfWeek == otherContent.dayOfWeek &&
+    timeRangesOverlap(
+        content.startTime,
+        content.endTime,
+        otherContent.startTime,
+        otherContent.endTime
+    )
 
 private fun duplicateWithTimetableEvent(
     event: TimetableEvent,
     content: CustomExtraContentState
-): Boolean =
-    event.dayOfWeek == content.dayOfWeek &&
-        timeRangesOverlap(
-            event.start,
-            event.end,
-            content.startTime,
-            content.endTime
-        )
+): Boolean = event.dayOfWeek == content.dayOfWeek &&
+    timeRangesOverlap(
+        event.start,
+        event.end,
+        content.startTime,
+        content.endTime
+    )
 
 private fun timeRangesOverlap(
     start: LocalTime,

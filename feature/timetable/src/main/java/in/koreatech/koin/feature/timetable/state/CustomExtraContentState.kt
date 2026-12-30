@@ -16,16 +16,15 @@ data class CustomExtraContentState(
     val isError: Boolean = false,
     val isPlaceError: Boolean = false
 ) {
-    fun toTimetableEvent() =
-        TimetableEvent(
-            id = 0,
-            lectureId = 0,
-            name = "",
-            color = TimetableColor(Color.White, Color.White),
-            dayOfWeek = dayOfWeek,
-            start = startTime,
-            end = endTime
-        )
+    fun toTimetableEvent() = TimetableEvent(
+        id = 0,
+        lectureId = 0,
+        name = "",
+        color = TimetableColor(Color.White, Color.White),
+        dayOfWeek = dayOfWeek,
+        start = startTime,
+        end = endTime
+    )
 
     fun toClassTime(): List<Int> {
         val classTimes = mutableListOf<Int>()

@@ -101,8 +101,7 @@ class RecruitmentRemoteDataSource @Inject constructor(
         if (!response.isSuccessful) throw HttpException(response)
     }
 
-    suspend fun getTeamRecruitmentProfile(): TeamRecruitmentProfileResponse =
-        recruitmentAuthApi.getTeamRecruitmentProfile()
+    suspend fun getTeamRecruitmentProfile(): TeamRecruitmentProfileResponse = recruitmentAuthApi.getTeamRecruitmentProfile()
 
     suspend fun saveTeamRecruitmentProfile(
         request: TeamRecruitmentProfileRequest

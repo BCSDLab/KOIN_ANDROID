@@ -12,7 +12,5 @@ class GetClubsUseCase @Inject constructor(
         sortType: String = "NONE",
         isRecruiting: Boolean = false,
         query: String = ""
-    ): Result<Clubs> {
-        return clubRepository.getClubs(categoryId, sortType, isRecruiting, query)
-    }
+    ): Result<Clubs> = clubRepository.getClubs(categoryId, sortType, isRecruiting, query)
 }

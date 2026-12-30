@@ -16,8 +16,7 @@ import kotlin.reflect.KProperty
 class ActivityDataBindingProperty<T : ViewDataBinding>(
     @LayoutRes private val layoutId: Int? = null,
     private val rootView: ViewGroup? = null
-) :
-    ReadOnlyProperty<ComponentActivity, T> {
+) : ReadOnlyProperty<ComponentActivity, T> {
     private var binding: T? = null
 
     override fun getValue(
@@ -62,14 +61,11 @@ class ActivityDataBindingProperty<T : ViewDataBinding>(
     }
 }
 
-private fun Activity.getContentView() =
-    checkNotNull(findViewById<ViewGroup>(android.R.id.content).getChildAt(0)) {
-        throw IllegalAccessException("You should call setContentView before using binding property or use Activity secondary constructor.")
-    }
+private fun Activity.getContentView() = checkNotNull(findViewById<ViewGroup>(android.R.id.content).getChildAt(0)) {
+    throw IllegalAccessException("You should call setContentView before using binding property or use Activity secondary constructor.")
+}
 
 @Suppress("unused")
 inline fun <reified T : ViewDataBinding> ComponentActivity.dataBinding(
     @LayoutRes layoutId: Int? = null
-): ReadOnlyProperty<AppCompatActivity, T> {
-    return ActivityDataBindingProperty(layoutId)
-}
+): ReadOnlyProperty<AppCompatActivity, T> = ActivityDataBindingProperty(layoutId)
