@@ -211,7 +211,7 @@ tasks.register("installGitHooks") {
     doLast {
         providers.exec {
             commandLine("git", "config", "core.hooksPath", ".githooks")
-        }
+        }.result.get().assertNormalExitValue()
         println("Git hooks installed!")
     }
 }

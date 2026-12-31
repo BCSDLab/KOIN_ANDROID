@@ -9,13 +9,11 @@ import org.gradle.kotlin.dsl.dependencies
 internal fun Project.configureAndroidCompose(
     commonExtension: CommonExtension,
 ) {
+    commonExtension.buildFeatures.compose = true
+
     if (commonExtension is ApplicationExtension) {
         commonExtension.apply {
-            buildFeatures.compose = true
-            buildFeatures {
-                compose = true
-                buildConfig = true
-            }
+            buildFeatures.buildConfig = true
 
             packagingOptions {
                 resources {
