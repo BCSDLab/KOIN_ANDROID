@@ -27,32 +27,31 @@ enum class FilledButtonType {
 
 @Composable
 @Stable
-private fun buttonStyleByType(type: FilledButtonType): ButtonColors =
-    when (type) {
-        FilledButtonType.Normal ->
-            ButtonColors(
-                containerColor = RebrandKoinTheme.colors.primary500,
-                contentColor = RebrandKoinTheme.colors.neutral0,
-                disabledContainerColor = RebrandKoinTheme.colors.neutral300,
-                disabledContentColor = RebrandKoinTheme.colors.neutral600
-            )
+private fun buttonStyleByType(type: FilledButtonType): ButtonColors = when (type) {
+    FilledButtonType.Normal ->
+        ButtonColors(
+            containerColor = RebrandKoinTheme.colors.primary500,
+            contentColor = RebrandKoinTheme.colors.neutral0,
+            disabledContainerColor = RebrandKoinTheme.colors.neutral300,
+            disabledContentColor = RebrandKoinTheme.colors.neutral600
+        )
 
-        FilledButtonType.Danger ->
-            ButtonColors(
-                containerColor = RebrandKoinTheme.colors.danger700,
-                contentColor = RebrandKoinTheme.colors.neutral0,
-                disabledContainerColor = RebrandKoinTheme.colors.neutral300,
-                disabledContentColor = RebrandKoinTheme.colors.neutral600
-            )
+    FilledButtonType.Danger ->
+        ButtonColors(
+            containerColor = RebrandKoinTheme.colors.danger700,
+            contentColor = RebrandKoinTheme.colors.neutral0,
+            disabledContainerColor = RebrandKoinTheme.colors.neutral300,
+            disabledContentColor = RebrandKoinTheme.colors.neutral600
+        )
 
-        FilledButtonType.Neutral ->
-            ButtonColors(
-                containerColor = RebrandKoinTheme.colors.neutral300,
-                contentColor = RebrandKoinTheme.colors.neutral0,
-                disabledContainerColor = RebrandKoinTheme.colors.neutral300,
-                disabledContentColor = RebrandKoinTheme.colors.neutral600
-            )
-    }
+    FilledButtonType.Neutral ->
+        ButtonColors(
+            containerColor = RebrandKoinTheme.colors.neutral300,
+            contentColor = RebrandKoinTheme.colors.neutral0,
+            disabledContainerColor = RebrandKoinTheme.colors.neutral300,
+            disabledContentColor = RebrandKoinTheme.colors.neutral600
+        )
+}
 
 @Composable
 fun FilledTextButton(

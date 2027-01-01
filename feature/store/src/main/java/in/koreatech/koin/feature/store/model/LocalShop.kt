@@ -34,36 +34,32 @@ data class LocalShop(
     ) : Parcelable
 }
 
-internal fun Shop.toLocalShop(): LocalShop {
-    return LocalShop(
-        shopId = shopId,
-        orderableShopId = orderableShopId,
-        name = name,
-        filterBadgeList = listOfNotNull(
-            if (isTakeoutAvailable) FilterBadge.PICKUP_AVAILABLE else null,
-            if (isDeliveryAvailable) FilterBadge.DELIVERY_AVAILABLE else null,
-            if (serviceEvent) FilterBadge.SERVICE else null
-        ).toImmutableList(),
-        minimumOrderAmount = minimumOrderAmount,
-        ratingAverage = ratingAverage,
-        reviewCount = reviewCount,
-        minimumDeliveryTip = minimumDeliveryTip,
-        maximumDeliveryTip = maximumDeliveryTip,
-        isOpen = isOpen,
-        categoryIds = categoryIds,
-        images = images.map {
-            it.imageUrl
-        }.toImmutableList(),
-        thumbnail = images.firstOrNull { it.isThumbnail }?.imageUrl ?: "",
-        openStatus = openStatus
-    )
-}
+internal fun Shop.toLocalShop(): LocalShop = LocalShop(
+    shopId = shopId,
+    orderableShopId = orderableShopId,
+    name = name,
+    filterBadgeList = listOfNotNull(
+        if (isTakeoutAvailable) FilterBadge.PICKUP_AVAILABLE else null,
+        if (isDeliveryAvailable) FilterBadge.DELIVERY_AVAILABLE else null,
+        if (serviceEvent) FilterBadge.SERVICE else null
+    ).toImmutableList(),
+    minimumOrderAmount = minimumOrderAmount,
+    ratingAverage = ratingAverage,
+    reviewCount = reviewCount,
+    minimumDeliveryTip = minimumDeliveryTip,
+    maximumDeliveryTip = maximumDeliveryTip,
+    isOpen = isOpen,
+    categoryIds = categoryIds,
+    images = images.map {
+        it.imageUrl
+    }.toImmutableList(),
+    thumbnail = images.firstOrNull { it.isThumbnail }?.imageUrl ?: "",
+    openStatus = openStatus
+)
 
-internal fun Shop.OrderStoreShopsOpen.toLocalOrderStoreShopsOpen(): LocalShop.LocalOrderStoreShopsOpen {
-    return LocalShop.LocalOrderStoreShopsOpen(
-        dayOfWeek = dayOfWeek,
-        closed = closed,
-        openTime = openTime,
-        closeTime = closeTime
-    )
-}
+internal fun Shop.OrderStoreShopsOpen.toLocalOrderStoreShopsOpen(): LocalShop.LocalOrderStoreShopsOpen = LocalShop.LocalOrderStoreShopsOpen(
+    dayOfWeek = dayOfWeek,
+    closed = closed,
+    openTime = openTime,
+    closeTime = closeTime
+)

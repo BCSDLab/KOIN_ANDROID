@@ -31,7 +31,8 @@ class ReviewAddViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val writeReviewUseCase: WriteReviewUseCase,
     private val uploadImageUseCase: UploadImageUseCase
-) : ViewModel(), ContainerHost<ReviewAddState, ReviewAddSideEffect> {
+) : ViewModel(),
+    ContainerHost<ReviewAddState, ReviewAddSideEffect> {
     override val container = container<ReviewAddState, ReviewAddSideEffect>(
         ReviewAddState()
     ) {

@@ -28,44 +28,36 @@ data class LocalShopMenuOptionGroup(
     ) : Parcelable
 }
 
-fun ShopMenu.ShopMenuOptionGroup.toLocalShopMenuOptionGroup(): LocalShopMenuOptionGroup {
-    return LocalShopMenuOptionGroup(
-        id = id,
-        name = name,
-        description = description,
-        isRequired = isRequired,
-        minSelect = minSelect,
-        maxSelect = maxSelect,
-        options = options.map { it.toLocalShopMenuOption() }
-    )
-}
+fun ShopMenu.ShopMenuOptionGroup.toLocalShopMenuOptionGroup(): LocalShopMenuOptionGroup = LocalShopMenuOptionGroup(
+    id = id,
+    name = name,
+    description = description,
+    isRequired = isRequired,
+    minSelect = minSelect,
+    maxSelect = maxSelect,
+    options = options.map { it.toLocalShopMenuOption() }
+)
 
-fun ShopMenuPrice.toLocalShopMenuOption(): LocalShopMenuOptionGroup.LocalShopMenuOption {
-    return LocalShopMenuOptionGroup.LocalShopMenuOption(
-        id = id,
-        name = name ?: "",
-        price = price,
-        optionSelected = false
-    )
-}
+fun ShopMenuPrice.toLocalShopMenuOption(): LocalShopMenuOptionGroup.LocalShopMenuOption = LocalShopMenuOptionGroup.LocalShopMenuOption(
+    id = id,
+    name = name ?: "",
+    price = price,
+    optionSelected = false
+)
 
-fun CartItemEdit.CartItemEditOptionGroup.toLocalShopMenuOptionGroup(): LocalShopMenuOptionGroup {
-    return LocalShopMenuOptionGroup(
-        id = id,
-        name = name,
-        description = description,
-        isRequired = isRequired,
-        minSelect = minSelect,
-        maxSelect = maxSelect,
-        options = options.map { it.toLocalShopMenuOption() }
-    )
-}
+fun CartItemEdit.CartItemEditOptionGroup.toLocalShopMenuOptionGroup(): LocalShopMenuOptionGroup = LocalShopMenuOptionGroup(
+    id = id,
+    name = name,
+    description = description,
+    isRequired = isRequired,
+    minSelect = minSelect,
+    maxSelect = maxSelect,
+    options = options.map { it.toLocalShopMenuOption() }
+)
 
-fun CartItemEdit.CartItemEditPrice.toLocalShopMenuOption(): LocalShopMenuOptionGroup.LocalShopMenuOption {
-    return LocalShopMenuOptionGroup.LocalShopMenuOption(
-        id = id,
-        name = name ?: "",
-        price = price,
-        optionSelected = isSelected
-    )
-}
+fun CartItemEdit.CartItemEditPrice.toLocalShopMenuOption(): LocalShopMenuOptionGroup.LocalShopMenuOption = LocalShopMenuOptionGroup.LocalShopMenuOption(
+    id = id,
+    name = name ?: "",
+    price = price,
+    optionSelected = isSelected
+)

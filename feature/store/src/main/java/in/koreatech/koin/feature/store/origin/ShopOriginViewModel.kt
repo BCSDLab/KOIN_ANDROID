@@ -33,7 +33,8 @@ class ShopOriginViewModel @Inject constructor(
     private val getOrderShopOriginInfoUseCase: GetOrderShopOriginInfoUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase,
     private val getStoreWithMenuV2UseCase: GetStoreWithMenuV2UseCase
-) : ViewModel(), ContainerHost<ShopOriginState, Unit> {
+) : ViewModel(),
+    ContainerHost<ShopOriginState, Unit> {
     override val container = container<ShopOriginState, Unit>(ShopOriginState()) {
         val storeId = savedStateHandle.get<Int>(STORE_ID)
         val isOrderableShop = savedStateHandle.get<Boolean>(IS_ORDERABLE_SHOP) ?: true

@@ -18,22 +18,19 @@ data class ShuttleTimetableState(
     /**
      * 등교 하교 시간표가 모두 있는 경우에만 탭 표시
      */
-    fun showTabs(): Boolean {
-        return routeType == ShuttleBusOperationType.WEEKDAY && routeInfo.size == 2
-    }
+    fun showTabs(): Boolean = routeType == ShuttleBusOperationType.WEEKDAY && routeInfo.size == 2
 }
 
-fun ShuttleTimetable.toShuttleTimetableState() =
-    ShuttleTimetableState(
-        region = region,
-        routeType =
-        when (routeType) {
-            CIRCULATION -> ShuttleBusOperationType.CIRCULATION
-            WEEKEND -> ShuttleBusOperationType.WEEKEND
-            else -> ShuttleBusOperationType.WEEKDAY
-        },
-        routeName = routeName,
-        subTitle = subTitle,
-        nodeInfo = nodeInfo.map { it.toShuttleTimetableNodeInfoState() },
-        routeInfo = routeInfo.map { it.toShuttleTimetableRouteInfoState() }
-    )
+fun ShuttleTimetable.toShuttleTimetableState() = ShuttleTimetableState(
+    region = region,
+    routeType =
+    when (routeType) {
+        CIRCULATION -> ShuttleBusOperationType.CIRCULATION
+        WEEKEND -> ShuttleBusOperationType.WEEKEND
+        else -> ShuttleBusOperationType.WEEKDAY
+    },
+    routeName = routeName,
+    subTitle = subTitle,
+    nodeInfo = nodeInfo.map { it.toShuttleTimetableNodeInfoState() },
+    routeInfo = routeInfo.map { it.toShuttleTimetableRouteInfoState() }
+)

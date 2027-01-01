@@ -15,23 +15,21 @@ class UserLoginUseCase @Inject constructor(
     suspend operator fun invoke(
         email: String,
         password: String
-    ): Result<Unit> {
-        return suspendRunCatching {
-            val authToken = userRepository.getToken(email, password.toSHA256()).getOrThrow()
-            tokenRepository.saveAccessToken(authToken.token)
-            tokenRepository.saveRefreshToken(authToken.refreshToken)
-            when (UserType.valueOf(authToken.userType!!)) {
-                UserType.COUNCIL, UserType.STUDENT -> {
-                    userRepository.fetchStudentUserInfo()
-                }
+    ): Result<Unit> = suspendRunCatching {
+        val authToken = userRepository.getToken(email, password.toSHA256()).getOrThrow()
+        tokenRepository.saveAccessToken(authToken.token)
+        tokenRepository.saveRefreshToken(authToken.refreshToken)
+        when (UserType.valueOf(authToken.userType!!)) {
+            UserType.COUNCIL, UserType.STUDENT -> {
+                userRepository.fetchStudentUserInfo()
+            }
 
-                UserType.GENERAL -> {
-                    userRepository.fetchGeneralUserInfo()
-                }
+            UserType.GENERAL -> {
+                userRepository.fetchGeneralUserInfo()
+            }
 
-                UserType.ANONYMOUS -> {
-                    // Do nothing
-                }
+            UserType.ANONYMOUS -> {
+                // Do nothing
             }
         }
     }

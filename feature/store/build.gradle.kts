@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.koin.feature)
     alias(libs.plugins.koin.hilt)
     alias(libs.plugins.koin.library.orbit)
-    alias(libs.plugins.koin.library.paparazzi)
     alias(libs.plugins.kotlinx.serialization)
 }
 
@@ -70,6 +69,8 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     debugImplementation(libs.bundles.compose.debug.test)
+    androidTestImplementation(libs.androidx.test.ext.junit.ktx)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4.android)
     androidTestImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 

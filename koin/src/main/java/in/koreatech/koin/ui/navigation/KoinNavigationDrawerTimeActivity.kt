@@ -14,9 +14,7 @@ abstract class KoinNavigationDrawerTimeActivity : KoinNavigationDrawerActivity()
         return time / 1000.0
     }
 
-    fun getElapsedTime(): Double {
-        return (SystemClock.elapsedRealtime() - startTime + elapsedTime) / 1000.0
-    }
+    fun getElapsedTime(): Double = (SystemClock.elapsedRealtime() - startTime + elapsedTime) / 1000.0
 
     private fun reset() {
         startTime = SystemClock.elapsedRealtime()

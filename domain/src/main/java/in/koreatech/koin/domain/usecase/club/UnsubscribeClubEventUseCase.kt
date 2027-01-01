@@ -9,7 +9,5 @@ class UnsubscribeClubEventUseCase @Inject constructor(
     suspend operator fun invoke(
         clubId: Int,
         eventId: Int
-    ): Result<Unit> {
-        return clubRepository.unsubscribeClubEvent(clubId, eventId)
-    }
+    ): Result<Unit> = clubRepository.unsubscribeClubEvent(clubId, eventId)
 }

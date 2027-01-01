@@ -11,14 +11,12 @@ class AuthenticateSmsCodeUseCase @Inject constructor(
     suspend operator fun invoke(
         phoneNumber: String,
         authCode: String
-    ): Result<ChangePasswordContinuationState> {
-        return when (authCode) {
-            "" -> Result.failure(ChangePasswordExceptionState.ToastNullAuthCode)
-            else ->
-                ownerChangePasswordRepository.authenticateSmsCode(
-                    phoneNumber = phoneNumber,
-                    authCode = authCode
-                ).map { ChangePasswordContinuationState.ChangePasswordScreenNavigated }
-        }
+    ): Result<ChangePasswordContinuationState> = when (authCode) {
+        "" -> Result.failure(ChangePasswordExceptionState.ToastNullAuthCode)
+        else ->
+            ownerChangePasswordRepository.authenticateSmsCode(
+                phoneNumber = phoneNumber,
+                authCode = authCode
+            ).map { ChangePasswordContinuationState.ChangePasswordScreenNavigated }
     }
 }

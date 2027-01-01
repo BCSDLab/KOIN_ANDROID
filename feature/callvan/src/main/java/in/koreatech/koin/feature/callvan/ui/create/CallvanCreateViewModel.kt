@@ -28,7 +28,8 @@ import org.orbitmvi.orbit.viewmodel.container
 class CallvanCreateViewModel @Inject constructor(
     private val createCallvanPostUseCase: CreateCallvanPostUseCase,
     private val getCallvanRestrictionUseCase: GetCallvanRestrictionUseCase
-) : ViewModel(), ContainerHost<CallvanCreateState, CallvanCreateSideEffect> {
+) : ViewModel(),
+    ContainerHost<CallvanCreateState, CallvanCreateSideEffect> {
 
     override val container: Container<CallvanCreateState, CallvanCreateSideEffect> = container(
         CallvanCreateState()

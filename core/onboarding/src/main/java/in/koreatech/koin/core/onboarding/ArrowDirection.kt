@@ -9,12 +9,10 @@ enum class ArrowDirection {
     RIGHT
     ;
 
-    fun toArrowOrientation(): ArrowOrientation {
-        return when (this) {
-            BOTTOM -> ArrowOrientation.BOTTOM
-            TOP -> ArrowOrientation.TOP
-            LEFT -> ArrowOrientation.START
-            RIGHT -> ArrowOrientation.END
-        }
+    fun toArrowOrientation(): ArrowOrientation = when (this) {
+        BOTTOM -> ArrowOrientation.BOTTOM
+        TOP -> ArrowOrientation.TOP
+        LEFT -> ArrowOrientation.START
+        RIGHT -> ArrowOrientation.END
     }
 }

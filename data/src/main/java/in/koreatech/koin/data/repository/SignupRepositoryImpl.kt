@@ -26,29 +26,17 @@ class SignupRepositoryImpl @Inject constructor(
     private val userRemoteDataSource: UserRemoteDataSource,
     private val signupTermsLocalDataSource: SignupTermsLocalDataSource
 ) : SignupRepository {
-    override suspend fun getPrivacyTermText(): String {
-        return signupTermsLocalDataSource.getPrivacyTermText()
-    }
+    override suspend fun getPrivacyTermText(): String = signupTermsLocalDataSource.getPrivacyTermText()
 
-    override suspend fun getKoinTermText(): String {
-        return signupTermsLocalDataSource.getKoinTermText()
-    }
+    override suspend fun getKoinTermText(): String = signupTermsLocalDataSource.getKoinTermText()
 
-    override suspend fun getMarketingTermText(): String {
-        return signupTermsLocalDataSource.getMarketingTermText()
-    }
+    override suspend fun getMarketingTermText(): String = signupTermsLocalDataSource.getMarketingTermText()
 
-    override suspend fun getPrivacyTerm(): Term {
-        return signupTermsLocalDataSource.getPrivacyTerm().toTerm()
-    }
+    override suspend fun getPrivacyTerm(): Term = signupTermsLocalDataSource.getPrivacyTerm().toTerm()
 
-    override suspend fun getKoinTerm(): Term {
-        return signupTermsLocalDataSource.getKoinTerms().toTerm()
-    }
+    override suspend fun getKoinTerm(): Term = signupTermsLocalDataSource.getKoinTerms().toTerm()
 
-    override suspend fun getMarketingTerm(): Term {
-        return signupTermsLocalDataSource.getMarketingTerms().toTerm()
-    }
+    override suspend fun getMarketingTerm(): Term = signupTermsLocalDataSource.getMarketingTerms().toTerm()
 
     override suspend fun requestEmailVerification(
         portalAccount: String,
@@ -60,49 +48,43 @@ class SignupRepositoryImpl @Inject constructor(
         password: String,
         phoneNumber: String?,
         studentNumber: String?
-    ): Result<Unit> {
-        return try {
-            userRemoteDataSource.sendRegisterEmail(
-                StudentInfoRequest(
-                    email = portalAccount,
-                    gender = gender.toInt(),
-                    isGraduated = isGraduated?.toBoolean(),
-                    major = major,
-                    name = name,
-                    nickName = nickName,
-                    password = password.toSHA256(),
-                    phoneNumber = phoneNumber?.toPhoneNumber(),
-                    studentNumber = studentNumber
-                )
+    ): Result<Unit> = try {
+        userRemoteDataSource.sendRegisterEmail(
+            StudentInfoRequest(
+                email = portalAccount,
+                gender = gender.toInt(),
+                isGraduated = isGraduated?.toBoolean(),
+                major = major,
+                name = name,
+                nickName = nickName,
+                password = password.toSHA256(),
+                phoneNumber = phoneNumber?.toPhoneNumber(),
+                studentNumber = studentNumber
             )
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            if (e.code() == 409) {
-                Result.failure(SignupAlreadySentEmailException())
-            } else {
-                Result.failure(Throwable(e.getErrorResponse()?.message ?: ""))
-            }
-        } catch (t: Throwable) {
-            Result.failure(t)
+        )
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        if (e.code() == 409) {
+            Result.failure(SignupAlreadySentEmailException())
+        } else {
+            Result.failure(Throwable(e.getErrorResponse()?.message ?: ""))
         }
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 
-    override suspend fun isUsernameDuplicatedV2(nickname: String): Result<Unit> {
-        return suspendRunCatching {
-            userRemoteDataSource.checkNicknameV2(nickname)
-        }.mapHttpFailure {
-            on(400) throws KoinUserException.NicknameInvalidException()
-            on(409) throws KoinUserException.NicknameConflictException()
-        }
+    override suspend fun isUsernameDuplicatedV2(nickname: String): Result<Unit> = suspendRunCatching {
+        userRemoteDataSource.checkNicknameV2(nickname)
+    }.mapHttpFailure {
+        on(400) throws KoinUserException.NicknameInvalidException()
+        on(409) throws KoinUserException.NicknameConflictException()
     }
 
-    override suspend fun isPhoneDuplicated(phone: String): Result<Unit> {
-        return suspendRunCatching {
-            userRemoteDataSource.checkPhoneNumberDuplicate(phone)
-        }.mapHttpFailure {
-            on(400) throws KoinUserException.PhoneNumberInvalidException()
-            on(409) throws KoinUserException.PhoneNumberConflictException()
-        }
+    override suspend fun isPhoneDuplicated(phone: String): Result<Unit> = suspendRunCatching {
+        userRemoteDataSource.checkPhoneNumberDuplicate(phone)
+    }.mapHttpFailure {
+        on(400) throws KoinUserException.PhoneNumberInvalidException()
+        on(409) throws KoinUserException.PhoneNumberConflictException()
     }
 
     override suspend fun postStudentRegister(
@@ -115,43 +97,37 @@ class SignupRepositoryImpl @Inject constructor(
         gender: String,
         email: String,
         nickname: String
-    ): Result<Unit> {
-        return try {
-            userRemoteDataSource.postStudentRegister(
-                StudentInfoRequestV2(
-                    name = name,
-                    phoneNumber = phoneNumber,
-                    loginId = loginId,
-                    password = password.toSHA256(),
-                    department = department,
-                    studentNumber = studentNumber,
-                    gender = gender,
-                    email = email.ifBlank { null },
-                    nickname = nickname.ifBlank { null }
-                )
+    ): Result<Unit> = try {
+        userRemoteDataSource.postStudentRegister(
+            StudentInfoRequestV2(
+                name = name,
+                phoneNumber = phoneNumber,
+                loginId = loginId,
+                password = password.toSHA256(),
+                department = department,
+                studentNumber = studentNumber,
+                gender = gender,
+                email = email.ifBlank { null },
+                nickname = nickname.ifBlank { null }
             )
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            Result.failure(e)
-        }
+        )
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        Result.failure(e)
     }
 
-    override suspend fun isLoginIdDuplicated(loginId: String): Result<Unit> {
-        return suspendRunCatching {
-            userRemoteDataSource.checkLoginId(loginId)
-        }.mapHttpFailure {
-            on(400) throws KoinUserException.LoginIdInvalidException()
-            on(409) throws KoinUserException.LoginIdConflictException()
-        }
+    override suspend fun isLoginIdDuplicated(loginId: String): Result<Unit> = suspendRunCatching {
+        userRemoteDataSource.checkLoginId(loginId)
+    }.mapHttpFailure {
+        on(400) throws KoinUserException.LoginIdInvalidException()
+        on(409) throws KoinUserException.LoginIdConflictException()
     }
 
-    override suspend fun isEmailDuplicated(email: String): Result<Unit> {
-        return suspendRunCatching {
-            userRemoteDataSource.checkEmail(email)
-        }.mapHttpFailure {
-            on(400) throws KoinUserException.EmailInvalidException()
-            on(409) throws KoinUserException.EmailConflictException()
-        }
+    override suspend fun isEmailDuplicated(email: String): Result<Unit> = suspendRunCatching {
+        userRemoteDataSource.checkEmail(email)
+    }.mapHttpFailure {
+        on(400) throws KoinUserException.EmailInvalidException()
+        on(409) throws KoinUserException.EmailConflictException()
     }
 
     override suspend fun postGeneralRegister(
@@ -162,22 +138,20 @@ class SignupRepositoryImpl @Inject constructor(
         gender: String,
         email: String,
         nickname: String
-    ): Result<Unit> {
-        return try {
-            userRemoteDataSource.postGeneralRegister(
-                GeneralInfoRequest(
-                    name = name,
-                    phoneNumber = phoneNumber,
-                    loginId = loginId,
-                    password = password.toSHA256(),
-                    gender = gender,
-                    email = email.ifBlank { null },
-                    nickname = nickname.ifBlank { null }
-                )
+    ): Result<Unit> = try {
+        userRemoteDataSource.postGeneralRegister(
+            GeneralInfoRequest(
+                name = name,
+                phoneNumber = phoneNumber,
+                loginId = loginId,
+                password = password.toSHA256(),
+                gender = gender,
+                email = email.ifBlank { null },
+                nickname = nickname.ifBlank { null }
             )
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            Result.failure(e)
-        }
+        )
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        Result.failure(e)
     }
 }

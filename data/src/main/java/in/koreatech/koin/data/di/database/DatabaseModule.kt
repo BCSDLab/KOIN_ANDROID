@@ -25,59 +25,41 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(
         @ApplicationContext context: Context
-    ): AppDatabase {
-        return Room.databaseBuilder(
-            context,
-            AppDatabase::class.java,
-            "koin_database"
-        ).addMigrations(AppDatabase.MIGRATION_2_3).build()
-    }
+    ): AppDatabase = Room.databaseBuilder(
+        context,
+        AppDatabase::class.java,
+        "koin_database"
+    ).addMigrations(AppDatabase.MIGRATION_2_3).build()
 
     @Provides
     @Singleton
-    fun provideCacheMetadataDao(appDatabase: AppDatabase): CacheMetadataDao {
-        return appDatabase.cacheMetadataDao()
-    }
+    fun provideCacheMetadataDao(appDatabase: AppDatabase): CacheMetadataDao = appDatabase.cacheMetadataDao()
 
     @Provides
     @Singleton
-    fun provideStoreCategoriesDao(appDatabase: AppDatabase): StoreCategoriesDao {
-        return appDatabase.storeCategoriesDao()
-    }
+    fun provideStoreCategoriesDao(appDatabase: AppDatabase): StoreCategoriesDao = appDatabase.storeCategoriesDao()
 
     @Provides
     @Singleton
-    fun provideAbTestDao(appDatabase: AppDatabase): ABTestDao {
-        return appDatabase.abTestDao()
-    }
+    fun provideAbTestDao(appDatabase: AppDatabase): ABTestDao = appDatabase.abTestDao()
 
     @Provides
     @Singleton
-    fun provideNotificationDao(appDatabase: AppDatabase): NotificationDao {
-        return appDatabase.notificationDao()
-    }
+    fun provideNotificationDao(appDatabase: AppDatabase): NotificationDao = appDatabase.notificationDao()
 
     @Provides
     @Singleton
-    fun provideWeatherDao(appDatabase: AppDatabase): WeatherDao {
-        return appDatabase.weatherDao()
-    }
+    fun provideWeatherDao(appDatabase: AppDatabase): WeatherDao = appDatabase.weatherDao()
 
     @Provides
     @Singleton
-    fun provideDiningDao(appDatabase: AppDatabase): DiningDao {
-        return appDatabase.diningDao()
-    }
+    fun provideDiningDao(appDatabase: AppDatabase): DiningDao = appDatabase.diningDao()
 
     @Provides
     @Singleton
-    fun provideCoopShopDao(appDatabase: AppDatabase): CoopShopDao {
-        return appDatabase.coopShopDao()
-    }
+    fun provideCoopShopDao(appDatabase: AppDatabase): CoopShopDao = appDatabase.coopShopDao()
 
     @Provides
     @Singleton
-    fun provideBusDao(appDatabase: AppDatabase): BusDao {
-        return appDatabase.busDao()
-    }
+    fun provideBusDao(appDatabase: AppDatabase): BusDao = appDatabase.busDao()
 }

@@ -10,10 +10,8 @@ class UpdateNotificationReadByIdUseCase @Inject constructor(
     suspend operator fun invoke(
         id: Int,
         isRead: Boolean
-    ): Result<Notification> {
-        return notificationRepository.updateNotificationReadById(
-            id = id,
-            isRead = isRead
-        )
-    }
+    ): Result<Notification> = notificationRepository.updateNotificationReadById(
+        id = id,
+        isRead = isRead
+    )
 }

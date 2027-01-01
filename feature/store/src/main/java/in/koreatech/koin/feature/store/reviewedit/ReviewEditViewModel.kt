@@ -30,7 +30,8 @@ class ReviewEditViewModel @Inject constructor(
     private val searchReviewUseCase: SearchReviewUseCase,
     private val modifyReviewUseCase: ModifyReviewUseCase,
     private val uploadImageUseCase: UploadImageUseCase
-) : ViewModel(), ContainerHost<ReviewEditState, ReviewEditSideEffect> {
+) : ViewModel(),
+    ContainerHost<ReviewEditState, ReviewEditSideEffect> {
     override val container = container<ReviewEditState, ReviewEditSideEffect>(
         ReviewEditState()
     ) {

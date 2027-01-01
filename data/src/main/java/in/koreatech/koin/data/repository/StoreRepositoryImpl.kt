@@ -136,29 +136,17 @@ class StoreRepositoryImpl @Inject constructor(
         }.map { it.toStoreCategories() }
     }
 
-    override suspend fun getStoreWithMenu(storeId: Int): StoreWithMenu {
-        return storeRemoteDataSource.getStoreMenu(storeId).toStoreWithMenu()
-    }
+    override suspend fun getStoreWithMenu(storeId: Int): StoreWithMenu = storeRemoteDataSource.getStoreMenu(storeId).toStoreWithMenu()
 
-    override suspend fun getStoreWithMenuV2(storeId: Int): StoreWithMenuV2 {
-        return storeRemoteDataSource.getStoreMenuV2(storeId).toStoreWithMenuV2()
-    }
+    override suspend fun getStoreWithMenuV2(storeId: Int): StoreWithMenuV2 = storeRemoteDataSource.getStoreMenuV2(storeId).toStoreWithMenuV2()
 
-    override suspend fun getStoreMenuCategory(storeId: Int): List<StoreMenuCategory> {
-        return storeRemoteDataSource.getStoreMenuCategory(storeId).toCategory()
-    }
+    override suspend fun getStoreMenuCategory(storeId: Int): List<StoreMenuCategory> = storeRemoteDataSource.getStoreMenuCategory(storeId).toCategory()
 
-    override suspend fun getShopMenus(storeId: Int): StoreMenu {
-        return storeRemoteDataSource.getShopMenus(storeId).toStoreMenu()
-    }
+    override suspend fun getShopMenus(storeId: Int): StoreMenu = storeRemoteDataSource.getShopMenus(storeId).toStoreMenu()
 
-    override suspend fun getShopEvents(storeId: Int): ShopEvents {
-        return storeRemoteDataSource.getShopEvents(storeId).toStoreDetailEvents()
-    }
+    override suspend fun getShopEvents(storeId: Int): ShopEvents = storeRemoteDataSource.getShopEvents(storeId).toStoreDetailEvents()
 
-    override suspend fun getStoreReviews(storeId: Int): StoreReview {
-        return storeRemoteDataSource.getStoreReviews(storeId).toStoreReview()
-    }
+    override suspend fun getStoreReviews(storeId: Int): StoreReview = storeRemoteDataSource.getStoreReviews(storeId).toStoreReview()
 
     override suspend fun invalidateStores() {
         stores = null
@@ -182,13 +170,11 @@ class StoreRepositoryImpl @Inject constructor(
     override suspend fun deleteReview(
         reviewId: Int,
         shopId: Int
-    ): Result<Unit> {
-        return try {
-            storeRemoteDataSource.deleteReview(reviewId, shopId)
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    ): Result<Unit> = try {
+        storeRemoteDataSource.deleteReview(reviewId, shopId)
+        Result.success(Unit)
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     override suspend fun modifyReview(
@@ -208,29 +194,25 @@ class StoreRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun searchReview(reviewId: Int, shopId: Int): ReviewDetail {
-        return storeRemoteDataSource.searchReview(reviewId, shopId).toReviewDetail()
-    }
+    override suspend fun searchReview(reviewId: Int, shopId: Int): ReviewDetail = storeRemoteDataSource.searchReview(reviewId, shopId).toReviewDetail()
 
     override suspend fun reportReview(
         storeId: Int?,
         reviewId: Int?,
         reportList: List<StoreReport>?
-    ): Result<Unit> {
-        return try {
-            if (storeId != null && reviewId != null && reportList != null) {
-                storeRemoteDataSource.postReviewReports(
-                    storeId,
-                    reviewId,
-                    reportList
-                )
-            }
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            Result.failure(e)
-        } catch (e: Exception) {
-            Result.failure(e)
+    ): Result<Unit> = try {
+        if (storeId != null && reviewId != null && reportList != null) {
+            storeRemoteDataSource.postReviewReports(
+                storeId,
+                reviewId,
+                reportList
+            )
         }
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        Result.failure(e)
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     override suspend fun getStoreBenefitShopList(uid: Int): StoreBenefit {
@@ -239,234 +221,182 @@ class StoreRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getStoreBenefitCategories(): BenefitCategoryList {
-        return storeRemoteDataSource.getStoreBenefitCategories().toStoreBenefitCategory()
-    }
+    override suspend fun getStoreBenefitCategories(): BenefitCategoryList = storeRemoteDataSource.getStoreBenefitCategories().toStoreBenefitCategory()
 
-    override suspend fun getShopSearchRelatedList(query: String): ShopSearchRelatedList {
-        return storeRemoteDataSource.getShopSearchRelated(query).toShopSearchRelatedList()
-    }
+    override suspend fun getShopSearchRelatedList(query: String): ShopSearchRelatedList = storeRemoteDataSource.getShopSearchRelated(query).toShopSearchRelatedList()
 
-    override suspend fun getShopSearchRelatedListV2(keyword: String): Result<OrderableShopSearchRelated> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getShopSearchRelatedV2(keyword).toOrderableShopSearchRelated()
-        }.mapHttpFailure { }
-    }
+    override suspend fun getShopSearchRelatedListV2(keyword: String): Result<OrderableShopSearchRelated> = suspendRunCatching {
+        storeRemoteDataSource.getShopSearchRelatedV2(keyword).toOrderableShopSearchRelated()
+    }.mapHttpFailure { }
 
     override suspend fun getOrderableShops(
         sorter: String?,
         filter: List<String>,
         categoryFilter: Int?,
         minimumOrderAmount: Int?
-    ): Result<List<Shop>> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShops(sorter, filter, categoryFilter, minimumOrderAmount).map { it.toShop() }
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.ShopNotFoundException()
+    ): Result<List<Shop>> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShops(sorter, filter, categoryFilter, minimumOrderAmount).map { it.toShop() }
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.ShopNotFoundException()
+    }
+
+    override suspend fun getNearbyShops(): Result<List<Shop>> = suspendRunCatching {
+        storeLocalDataSource.getCachedNearbyShops()?.map { it.toShop() } ?: storeRemoteDataSource.getNearbyShops().shops.also {
+            storeLocalDataSource.setCachedNearbyShops(it)
+        }.map {
+            it.toShop()
         }
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.ShopNotFoundException()
     }
 
-    override suspend fun getNearbyShops(): Result<List<Shop>> {
-        return suspendRunCatching {
-            storeLocalDataSource.getCachedNearbyShops()?.map { it.toShop() } ?: storeRemoteDataSource.getNearbyShops().shops.also {
-                storeLocalDataSource.setCachedNearbyShops(it)
-            }.map {
-                it.toShop()
-            }
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.ShopNotFoundException()
-        }
+    override suspend fun getOrderableShopSummary(shopId: Int): Result<ShopSummary> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShopSummary(shopId).toShopSummary()
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.ShopNotFoundException()
     }
 
-    override suspend fun getOrderableShopSummary(shopId: Int): Result<ShopSummary> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShopSummary(shopId).toShopSummary()
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.ShopNotFoundException()
-        }
+    override suspend fun getOrderableShopDetail(shopId: Int): Result<ShopDetail> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShopDetail(shopId).toShopDetail()
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.ShopNotFoundException()
     }
 
-    override suspend fun getOrderableShopDetail(shopId: Int): Result<ShopDetail> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShopDetail(shopId).toShopDetail()
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.ShopNotFoundException()
-        }
+    override suspend fun getOrderableShopDelivery(shopId: Int): Result<ShopDeliveryAvailable> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShopDelivery(shopId).toShopDeliveryAvailable()
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.ShopNotFoundException()
     }
 
-    override suspend fun getOrderableShopDelivery(shopId: Int): Result<ShopDeliveryAvailable> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShopDelivery(shopId).toShopDeliveryAvailable()
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.ShopNotFoundException()
-        }
+    override suspend fun getOrderableShopMenus(shopId: Int): Result<List<ShopMenus>> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShopMenus(shopId).map { it.toShopMenus() }
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.ShopNotFoundException()
     }
 
-    override suspend fun getOrderableShopMenus(shopId: Int): Result<List<ShopMenus>> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShopMenus(shopId).map { it.toShopMenus() }
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.ShopNotFoundException()
-        }
+    override suspend fun getOrderableShopMenu(shopId: Int, menuId: Int): Result<ShopMenu> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShopMenu(shopId, menuId).toShopMenu()
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.MenuNotFoundException()
     }
 
-    override suspend fun getOrderableShopMenu(shopId: Int, menuId: Int): Result<ShopMenu> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShopMenu(shopId, menuId).toShopMenu()
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.MenuNotFoundException()
-        }
+    override suspend fun getOrderableShopMenuGroups(shopId: Int): Result<List<ShopMenusGroup>> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShopMenuGroups(shopId).map { it.toShopMenusGroup() }
+    }.mapHttpFailure {
+        on(404) throws KoinStoreException.ShopNotFoundException()
     }
 
-    override suspend fun getOrderableShopMenuGroups(shopId: Int): Result<List<ShopMenusGroup>> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShopMenuGroups(shopId).map { it.toShopMenusGroup() }
-        }.mapHttpFailure {
-            on(404) throws KoinStoreException.ShopNotFoundException()
-        }
+    override suspend fun getOrderableShopSearchRelated(query: String): Result<OrderableShopSearchRelated> = suspendRunCatching {
+        storeRemoteDataSource.getOrderableShopSearchRelated(query).toOrderableShopSearchRelated()
+    }.mapHttpFailure { }
+
+    override suspend fun updateCartItem(cartMenuItemId: Int, cartItem: CartItem): Result<Unit> = suspendRunCatching {
+        storeRemoteDataSource.updateCartItem(cartMenuItemId, cartItem.toCartItemRequest())
+    }.mapHttpFailure {
+        on(400, "REQUIRED_OPTION_GROUP_MISSING") throws KoinStoreException.RequiredOptionGroupMissingException()
+        on(400, "MIN_SELECTION_NOT_MET") throws KoinStoreException.MinimumSelectionNotMetException()
+        on(400, "MAX_SELECTION_EXCEEDED") throws KoinStoreException.MaxSelectionExceededException()
+        on(400, "INVALID_OPTION_IN_GROUP") throws KoinStoreException.InvalidOptionInGroupException()
+        on(401) throws KoinStoreException.UnauthorizedException()
+        on(404, "CART_MENU_ITEM_NOT_FOUND") throws KoinStoreException.CartItemNotFoundException()
+        on(404, "MENU_OPTION_NOT_FOUND") throws KoinStoreException.MenuOptionNotFoundException()
+        on(404, "MENU_PRICE_NOT_FOUND") throws KoinStoreException.MenuPriceNotFoundException()
     }
 
-    override suspend fun getOrderableShopSearchRelated(query: String): Result<OrderableShopSearchRelated> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderableShopSearchRelated(query).toOrderableShopSearchRelated()
-        }.mapHttpFailure { }
+    override suspend fun updateCartItemQuantity(cartMenuItemId: Int, quantity: Int): Result<Unit> = suspendRunCatching {
+        storeRemoteDataSource.updateCartItemQuantity(cartMenuItemId, quantity)
+    }.mapHttpFailure {
+        on(400) throws KoinStoreException.InvalidQuantityException()
+        on(401) throws KoinStoreException.UnauthorizedException()
+        on(404, "CART_MENU_ITEM_NOT_FOUND") throws KoinStoreException.CartItemNotFoundException()
+        on(404, "CART_NOT_FOUND") throws KoinStoreException.CartNotFoundException()
     }
 
-    override suspend fun updateCartItem(cartMenuItemId: Int, cartItem: CartItem): Result<Unit> {
-        return suspendRunCatching {
-            storeRemoteDataSource.updateCartItem(cartMenuItemId, cartItem.toCartItemRequest())
-        }.mapHttpFailure {
-            on(400, "REQUIRED_OPTION_GROUP_MISSING") throws KoinStoreException.RequiredOptionGroupMissingException()
-            on(400, "MIN_SELECTION_NOT_MET") throws KoinStoreException.MinimumSelectionNotMetException()
-            on(400, "MAX_SELECTION_EXCEEDED") throws KoinStoreException.MaxSelectionExceededException()
-            on(400, "INVALID_OPTION_IN_GROUP") throws KoinStoreException.InvalidOptionInGroupException()
-            on(401) throws KoinStoreException.UnauthorizedException()
-            on(404, "CART_MENU_ITEM_NOT_FOUND") throws KoinStoreException.CartItemNotFoundException()
-            on(404, "MENU_OPTION_NOT_FOUND") throws KoinStoreException.MenuOptionNotFoundException()
-            on(404, "MENU_PRICE_NOT_FOUND") throws KoinStoreException.MenuPriceNotFoundException()
-        }
+    override suspend fun addCartItem(cartAdd: CartAdd): Result<Unit> = suspendRunCatching {
+        storeRemoteDataSource.addCartItem(cartAdd.toCartAddRequest())
+    }.mapHttpFailure {
+        on(400, "DIFFERENT_SHOP_ITEM_IN_CART") throws KoinStoreException.DifferentShopItemInCartException()
+        on(400, "MENU_SOLD_OUT") throws KoinStoreException.MenuSoldOutException()
+        on(400, "REQUIRED_OPTION_GROUP_MISSING") throws KoinStoreException.RequiredOptionGroupMissingException()
+        on(400, "MAX_SELECTION_EXCEEDED") throws KoinStoreException.MaxSelectionExceededException()
+        on(400, "INVALID_MENU_IN_SHOP") throws KoinStoreException.InvalidMenuInShopException()
+        on(400, "SHOP_CLOSED") throws KoinStoreException.ShopClosedException()
+        on(401) throws KoinStoreException.UnauthorizedException()
+        on(404, "NOT_FOUND_ORDERABLE_SHOP_MENU_PRICE") throws KoinStoreException.MenuPriceNotFoundException()
+        on(404, "NOT_FOUND_ORDERABLE_SHOP_MENU_OPTION") throws KoinStoreException.MenuOptionNotFoundException()
     }
 
-    override suspend fun updateCartItemQuantity(cartMenuItemId: Int, quantity: Int): Result<Unit> {
-        return suspendRunCatching {
-            storeRemoteDataSource.updateCartItemQuantity(cartMenuItemId, quantity)
-        }.mapHttpFailure {
-            on(400) throws KoinStoreException.InvalidQuantityException()
-            on(401) throws KoinStoreException.UnauthorizedException()
-            on(404, "CART_MENU_ITEM_NOT_FOUND") throws KoinStoreException.CartItemNotFoundException()
-            on(404, "CART_NOT_FOUND") throws KoinStoreException.CartNotFoundException()
-        }
+    override suspend fun getCartItems(type: String): Result<Cart> = suspendRunCatching {
+        storeRemoteDataSource.getCartItems(type).toCart()
+    }.mapHttpFailure {
+        on(400, "SHOP_NOT_DELIVERABLE") throws KoinStoreException.ShopNotDeliverableException()
+        on(400, "SHOP_NOT_TAKEOUT_AVAILABLE") throws KoinStoreException.ShopNotTakeoutAvailableException()
+        on(401) throws KoinStoreException.UnauthorizedException()
     }
 
-    override suspend fun addCartItem(cartAdd: CartAdd): Result<Unit> {
-        return suspendRunCatching {
-            storeRemoteDataSource.addCartItem(cartAdd.toCartAddRequest())
-        }.mapHttpFailure {
-            on(400, "DIFFERENT_SHOP_ITEM_IN_CART") throws KoinStoreException.DifferentShopItemInCartException()
-            on(400, "MENU_SOLD_OUT") throws KoinStoreException.MenuSoldOutException()
-            on(400, "REQUIRED_OPTION_GROUP_MISSING") throws KoinStoreException.RequiredOptionGroupMissingException()
-            on(400, "MAX_SELECTION_EXCEEDED") throws KoinStoreException.MaxSelectionExceededException()
-            on(400, "INVALID_MENU_IN_SHOP") throws KoinStoreException.InvalidMenuInShopException()
-            on(400, "SHOP_CLOSED") throws KoinStoreException.ShopClosedException()
-            on(401) throws KoinStoreException.UnauthorizedException()
-            on(404, "NOT_FOUND_ORDERABLE_SHOP_MENU_PRICE") throws KoinStoreException.MenuPriceNotFoundException()
-            on(404, "NOT_FOUND_ORDERABLE_SHOP_MENU_OPTION") throws KoinStoreException.MenuOptionNotFoundException()
-        }
+    override suspend fun validateCartItems(orderType: String): Result<Unit> = suspendRunCatching {
+        storeRemoteDataSource.validateCartItems(orderType)
+    }.mapHttpFailure {
+        on(400, "ORDER_AMOUNT_BELOW_MINIMUM") throws KoinStoreException.OrderAmountBelowMinimumException()
+        on(400, "SHOP_CLOSED") throws KoinStoreException.ShopClosedException()
+        on(401) throws KoinStoreException.UnauthorizedException()
+        on(404) throws KoinStoreException.CartNotFoundException()
     }
 
-    override suspend fun getCartItems(type: String): Result<Cart> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getCartItems(type).toCart()
-        }.mapHttpFailure {
-            on(400, "SHOP_NOT_DELIVERABLE") throws KoinStoreException.ShopNotDeliverableException()
-            on(400, "SHOP_NOT_TAKEOUT_AVAILABLE") throws KoinStoreException.ShopNotTakeoutAvailableException()
-            on(401) throws KoinStoreException.UnauthorizedException()
-        }
+    override suspend fun getCartSummary(orderableShopId: Int): Result<CartSummary> = suspendRunCatching {
+        storeRemoteDataSource.getCartSummary(orderableShopId).toCartSummary()
+    }.mapHttpFailure {
+        on(401) throws KoinStoreException.UnauthorizedException()
     }
 
-    override suspend fun validateCartItems(orderType: String): Result<Unit> {
-        return suspendRunCatching {
-            storeRemoteDataSource.validateCartItems(orderType)
-        }.mapHttpFailure {
-            on(400, "ORDER_AMOUNT_BELOW_MINIMUM") throws KoinStoreException.OrderAmountBelowMinimumException()
-            on(400, "SHOP_CLOSED") throws KoinStoreException.ShopClosedException()
-            on(401) throws KoinStoreException.UnauthorizedException()
-            on(404) throws KoinStoreException.CartNotFoundException()
-        }
+    override suspend fun getCartPaymentSummary(type: String): Result<CartPaymentSummary> = suspendRunCatching {
+        storeRemoteDataSource.getCartPaymentSummary(type).toCartPaymentSummary()
+    }.mapHttpFailure {
+        on(400, "SHOP_NOT_DELIVERABLE") throws KoinStoreException.ShopNotDeliverableException()
+        on(400, "SHOP_NOT_TAKEOUT_AVAILABLE") throws KoinStoreException.ShopNotTakeoutAvailableException()
+        on(401) throws KoinStoreException.UnauthorizedException()
     }
 
-    override suspend fun getCartSummary(orderableShopId: Int): Result<CartSummary> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getCartSummary(orderableShopId).toCartSummary()
-        }.mapHttpFailure {
-            on(401) throws KoinStoreException.UnauthorizedException()
-        }
+    override suspend fun getCartItemEdit(cartMenuItemId: Int): Result<CartItemEdit> = suspendRunCatching {
+        storeRemoteDataSource.getCartItemEdit(cartMenuItemId).toCartItemEdit()
+    }.mapHttpFailure {
+        on(401) throws KoinStoreException.UnauthorizedException()
+        on(404) throws KoinStoreException.CartItemNotFoundException()
     }
 
-    override suspend fun getCartPaymentSummary(type: String): Result<CartPaymentSummary> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getCartPaymentSummary(type).toCartPaymentSummary()
-        }.mapHttpFailure {
-            on(400, "SHOP_NOT_DELIVERABLE") throws KoinStoreException.ShopNotDeliverableException()
-            on(400, "SHOP_NOT_TAKEOUT_AVAILABLE") throws KoinStoreException.ShopNotTakeoutAvailableException()
-            on(401) throws KoinStoreException.UnauthorizedException()
-        }
+    override suspend fun resetCart(): Result<Unit> = suspendRunCatching {
+        storeRemoteDataSource.resetCart()
+        Unit
+    }.mapHttpFailure {
+        on(401) throws KoinStoreException.UnauthorizedException()
+        on(404, "CART_NOT_FOUND") throws KoinStoreException.CartNotFoundException()
     }
 
-    override suspend fun getCartItemEdit(cartMenuItemId: Int): Result<CartItemEdit> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getCartItemEdit(cartMenuItemId).toCartItemEdit()
-        }.mapHttpFailure {
-            on(401) throws KoinStoreException.UnauthorizedException()
-            on(404) throws KoinStoreException.CartItemNotFoundException()
-        }
+    override suspend fun deleteCartItem(cartMenuItemId: Int): Result<Unit> = suspendRunCatching {
+        storeRemoteDataSource.deleteCartItem(cartMenuItemId)
+        Unit
+    }.mapHttpFailure {
+        on(401) throws KoinStoreException.UnauthorizedException()
+        on(404, "CART_MENU_ITEM_NOT_FOUND") throws KoinStoreException.CartItemNotFoundException()
+        on(404, "CART_NOT_FOUND") throws KoinStoreException.CartNotFoundException()
     }
 
-    override suspend fun resetCart(): Result<Unit> {
-        return suspendRunCatching {
-            storeRemoteDataSource.resetCart()
-            Unit
-        }.mapHttpFailure {
-            on(401) throws KoinStoreException.UnauthorizedException()
-            on(404, "CART_NOT_FOUND") throws KoinStoreException.CartNotFoundException()
-        }
+    override suspend fun getCartItemsCount(): Result<CartItemsCount> = suspendRunCatching {
+        storeRemoteDataSource.getCartItemsCount().toCartItemsCount()
+    }.mapHttpFailure {
+        on(401) throws KoinStoreException.UnauthorizedException()
     }
 
-    override suspend fun deleteCartItem(cartMenuItemId: Int): Result<Unit> {
-        return suspendRunCatching {
-            storeRemoteDataSource.deleteCartItem(cartMenuItemId)
-            Unit
-        }.mapHttpFailure {
-            on(401) throws KoinStoreException.UnauthorizedException()
-            on(404, "CART_MENU_ITEM_NOT_FOUND") throws KoinStoreException.CartItemNotFoundException()
-            on(404, "CART_NOT_FOUND") throws KoinStoreException.CartNotFoundException()
-        }
+    override suspend fun getOrderInProgress(): Result<List<OrderInProgress>> = suspendRunCatching {
+        storeRemoteDataSource.getOrderInProgress().map { it.toOrderInProgress() }
+    }.mapHttpFailure { }
+
+    override suspend fun getStoreCount(): Result<StoreCount> = suspendRunCatching {
+        storeRemoteDataSource.getStoreCount().toStoreCount()
     }
 
-    override suspend fun getCartItemsCount(): Result<CartItemsCount> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getCartItemsCount().toCartItemsCount()
-        }.mapHttpFailure {
-            on(401) throws KoinStoreException.UnauthorizedException()
-        }
-    }
-
-    override suspend fun getOrderInProgress(): Result<List<OrderInProgress>> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderInProgress().map { it.toOrderInProgress() }
-        }.mapHttpFailure { }
-    }
-
-    override suspend fun getStoreCount(): Result<StoreCount> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getStoreCount().toStoreCount()
-        }
-    }
-
-    override suspend fun getStoreEventCount(): Result<Int> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getStoreEventCount().count
-        }
+    override suspend fun getStoreEventCount(): Result<Int> = suspendRunCatching {
+        storeRemoteDataSource.getStoreEventCount().count
     }
 
     override suspend fun getOrderHistories(
@@ -476,9 +406,7 @@ class StoreRepositoryImpl @Inject constructor(
         status: String?,
         type: String?,
         query: String?
-    ): Result<OrderHistoryRelated> {
-        return suspendRunCatching {
-            storeRemoteDataSource.getOrderHistories(page, limit, period, status, type, query).toOrderHistoryRelated()
-        }.mapHttpFailure { }
-    }
+    ): Result<OrderHistoryRelated> = suspendRunCatching {
+        storeRemoteDataSource.getOrderHistories(page, limit, period, status, type, query).toOrderHistoryRelated()
+    }.mapHttpFailure { }
 }

@@ -9,10 +9,8 @@ class UserLogoutUseCase @Inject constructor(
     private val userRepository: UserRepository,
     private val deleteUserRefreshTokenUseCase: DeleteUserRefreshTokenUseCase
 ) {
-    suspend operator fun invoke(): Result<Unit> {
-        return suspendRunCatching {
-            userRepository.deleteDeviceToken().getOrThrow()
-            deleteUserRefreshTokenUseCase()
-        }
+    suspend operator fun invoke(): Result<Unit> = suspendRunCatching {
+        userRepository.deleteDeviceToken().getOrThrow()
+        deleteUserRefreshTokenUseCase()
     }
 }

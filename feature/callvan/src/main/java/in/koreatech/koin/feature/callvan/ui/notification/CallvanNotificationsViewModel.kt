@@ -20,7 +20,8 @@ class CallvanNotificationsViewModel @Inject constructor(
     private val markNotificationAsReadUseCase: MarkNotificationAsReadUseCase,
     private val markAllNotificationsAsReadUseCase: MarkAllNotificationsAsReadUseCase,
     private val deleteAllNotificationsUseCase: DeleteAllNotificationsUseCase
-) : ViewModel(), ContainerHost<CallvanNotificationsState, CallvanNotificationsSideEffect> {
+) : ViewModel(),
+    ContainerHost<CallvanNotificationsState, CallvanNotificationsSideEffect> {
 
     override val container = container<CallvanNotificationsState, CallvanNotificationsSideEffect>(
         CallvanNotificationsState()

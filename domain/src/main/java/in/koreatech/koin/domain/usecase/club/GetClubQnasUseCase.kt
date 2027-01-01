@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetClubQnasUseCase @Inject constructor(
     private val clubRepository: ClubRepository
 ) {
-    suspend operator fun invoke(clubId: Int): Result<ClubQnasInfo> {
-        return clubRepository.getClubQnas(clubId)
-    }
+    suspend operator fun invoke(clubId: Int): Result<ClubQnasInfo> = clubRepository.getClubQnas(clubId)
 }

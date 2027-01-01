@@ -11,13 +11,11 @@ class OwnerVerificationCodeUseCase @Inject constructor(
     suspend operator fun invoke(
         address: String,
         verificationCode: String
-    ): Result<Unit> {
-        return try {
-            val authToken = ownerVerificationCodeRepository.compareVerificationCode(address, verificationCode)
-            tokenRepository.saveOwnerAccessToken(authToken.getOrDefault(defaultValue = null)!!.token)
-            Result.success(Unit)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+    ): Result<Unit> = try {
+        val authToken = ownerVerificationCodeRepository.compareVerificationCode(address, verificationCode)
+        tokenRepository.saveOwnerAccessToken(authToken.getOrDefault(defaultValue = null)!!.token)
+        Result.success(Unit)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 }

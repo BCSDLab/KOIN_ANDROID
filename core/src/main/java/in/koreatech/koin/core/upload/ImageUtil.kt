@@ -10,19 +10,17 @@ import android.provider.MediaStore
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-fun InputStream.toResizeBitmap(fileSize: Long): Bitmap? {
-    return if (fileSize >= 1000000) {
-        val option = BitmapFactory.Options()
+fun InputStream.toResizeBitmap(fileSize: Long): Bitmap? = if (fileSize >= 1000000) {
+    val option = BitmapFactory.Options()
 
-        option.apply {
-            inJustDecodeBounds = false
-            inSampleSize = 4
-        }
-
-        BitmapFactory.decodeStream(this, null, option)
-    } else {
-        BitmapFactory.decodeStream(this)
+    option.apply {
+        inJustDecodeBounds = false
+        inSampleSize = 4
     }
+
+    BitmapFactory.decodeStream(this, null, option)
+} else {
+    BitmapFactory.decodeStream(this)
 }
 
 fun Bitmap.rotateBitmap(angle: Float): Bitmap {

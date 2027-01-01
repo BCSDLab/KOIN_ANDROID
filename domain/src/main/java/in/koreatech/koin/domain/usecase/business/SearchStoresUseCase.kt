@@ -8,8 +8,6 @@ import javax.inject.Inject
 class SearchStoresUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(search: String? = null): List<Store> {
-        return storeRepository.getStores()
-            .filter { if (search != null) it.name.match(search) else true }
-    }
+    suspend operator fun invoke(search: String? = null): List<Store> = storeRepository.getStores()
+        .filter { if (search != null) it.name.match(search) else true }
 }

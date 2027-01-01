@@ -8,7 +8,5 @@ class SetClubLikeUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(
         clubId: Int
-    ): Result<Unit> {
-        return clubRepository.setClubLike(clubId)
-    }
+    ): Result<Unit> = clubRepository.setClubLike(clubId)
 }

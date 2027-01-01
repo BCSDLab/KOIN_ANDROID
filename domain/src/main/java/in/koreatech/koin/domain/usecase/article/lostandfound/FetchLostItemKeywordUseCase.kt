@@ -7,6 +7,5 @@ import kotlinx.coroutines.flow.Flow
 class FetchLostItemKeywordUseCase @Inject constructor(
     private val articleRepository: ArticleRepository
 ) {
-    operator fun invoke(): Flow<List<String>> =
-        articleRepository.fetchMyLostItemKeyword()
+    operator fun invoke(): Flow<List<String>> = articleRepository.fetchMyLostItemKeyword()
 }

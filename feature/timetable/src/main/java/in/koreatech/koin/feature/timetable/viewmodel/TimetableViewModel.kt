@@ -81,12 +81,13 @@ class TimetableViewModel @Inject constructor(
                 }
             } else {
                 lectures.filter { lecture ->
-                    lecture.doesMatchDepartmentSearchQuery(searchEngineState.department) && (
-                        searchEngineState.text.isBlank() ||
-                            lecture.doesMatchSearchQuery(
-                                searchEngineState.text
+                    lecture.doesMatchDepartmentSearchQuery(searchEngineState.department) &&
+                        (
+                            searchEngineState.text.isBlank() ||
+                                lecture.doesMatchSearchQuery(
+                                    searchEngineState.text
+                                )
                             )
-                        )
                 }
             }
         }.stateIn(
@@ -270,23 +271,17 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getSemester(isAnonymous: Boolean): List<String> {
-        return getSemesterUseCase(isAnonymous).catch {
-            _sideEffect.value = TimetableSideEffect.Toast("Failed get semester : " + it.message.orEmpty())
-        }.firstOrNull().orEmpty()
-    }
+    private suspend fun getSemester(isAnonymous: Boolean): List<String> = getSemesterUseCase(isAnonymous).catch {
+        _sideEffect.value = TimetableSideEffect.Toast("Failed get semester : " + it.message.orEmpty())
+    }.firstOrNull().orEmpty()
 
-    private suspend fun getLectures(semester: String): List<Lecture> {
-        return getLecturesUseCase(semester).catch {
-            _lectures.value = emptyList()
-        }.firstOrNull().orEmpty()
-    }
+    private suspend fun getLectures(semester: String): List<Lecture> = getLecturesUseCase(semester).catch {
+        _lectures.value = emptyList()
+    }.firstOrNull().orEmpty()
 
-    private suspend fun getTimetableFrames(semester: String): List<TimetableFrame> {
-        return getTimetableFramesUseCase(semester).catch {
-            _sideEffect.value = TimetableSideEffect.Toast("Failed get timetable frame : " + it.message.orEmpty())
-        }.firstOrNull().orEmpty()
-    }
+    private suspend fun getTimetableFrames(semester: String): List<TimetableFrame> = getTimetableFramesUseCase(semester).catch {
+        _sideEffect.value = TimetableSideEffect.Toast("Failed get timetable frame : " + it.message.orEmpty())
+    }.firstOrNull().orEmpty()
 
     private fun updateLoading(loading: Boolean) {
         _state.value = _state.value.copy(loading = loading)

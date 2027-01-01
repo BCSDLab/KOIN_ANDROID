@@ -119,7 +119,8 @@ class ArticleListFragment : Fragment() {
                 if (EventUtils.didCrossedScrollThreshold(
                         scrollPercentage,
                         newScrollPercentage
-                    ) && scrollPercentage.toDouble() != .0
+                    ) &&
+                    scrollPercentage.toDouble() != .0
                 ) {
                     EventLogger.logCustomEvent(
                         BoardAnalyticsConstant.EVENT_NAME,

@@ -7,11 +7,9 @@ import javax.inject.Inject
 class GetRelatedStoreUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(query: String): ShopSearchRelatedList {
-        return try {
-            storeRepository.getShopSearchRelatedList(query)
-        } catch (e: Exception) {
-            ShopSearchRelatedList(emptyList())
-        }
+    suspend operator fun invoke(query: String): ShopSearchRelatedList = try {
+        storeRepository.getShopSearchRelatedList(query)
+    } catch (e: Exception) {
+        ShopSearchRelatedList(emptyList())
     }
 }

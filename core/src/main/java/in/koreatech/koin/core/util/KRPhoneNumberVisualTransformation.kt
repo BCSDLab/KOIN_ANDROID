@@ -19,18 +19,16 @@ class KRPhoneNumberVisualTransformation : VisualTransformation {
 
     private val phoneNumberOffsetTranslator = object : OffsetMapping {
 
-        override fun originalToTransformed(offset: Int): Int =
-            when (offset) {
-                in 0..3 -> offset
-                in 4..7 -> offset + 1
-                else -> offset + 2
-            }
+        override fun originalToTransformed(offset: Int): Int = when (offset) {
+            in 0..3 -> offset
+            in 4..7 -> offset + 1
+            else -> offset + 2
+        }
 
-        override fun transformedToOriginal(offset: Int): Int =
-            when (offset) {
-                in 0..2 -> offset
-                in 3..6 -> offset - 1
-                else -> offset - 2
-            }
+        override fun transformedToOriginal(offset: Int): Int = when (offset) {
+            in 0..2 -> offset
+            in 3..6 -> offset - 1
+            else -> offset - 2
+        }
     }
 }

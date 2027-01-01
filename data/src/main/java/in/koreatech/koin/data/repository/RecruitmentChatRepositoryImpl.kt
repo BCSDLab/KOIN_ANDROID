@@ -15,25 +15,21 @@ import javax.inject.Inject
 class RecruitmentChatRepositoryImpl @Inject constructor(
     private val recruitmentChatRemoteDataSource: RecruitmentChatRemoteDataSource
 ) : RecruitmentChatRepository {
-    override suspend fun getChatRoom(recruitmentId: Int, chatRoomId: Int): Result<RecruitmentChatRoom> {
-        return suspendRunCatching {
-            recruitmentChatRemoteDataSource.getChatRoom(recruitmentId, chatRoomId).toRecruitmentChatRoom()
-        }.mapHttpFailure {
-            on(401) throws KoinRecruitmentChatException.UnauthorizedException()
-            on(403) throws KoinRecruitmentChatException.ChatMemberForbiddenException()
-            on(404) throws KoinRecruitmentChatException.ChatRoomNotFoundException()
-        }
+    override suspend fun getChatRoom(recruitmentId: Int, chatRoomId: Int): Result<RecruitmentChatRoom> = suspendRunCatching {
+        recruitmentChatRemoteDataSource.getChatRoom(recruitmentId, chatRoomId).toRecruitmentChatRoom()
+    }.mapHttpFailure {
+        on(401) throws KoinRecruitmentChatException.UnauthorizedException()
+        on(403) throws KoinRecruitmentChatException.ChatMemberForbiddenException()
+        on(404) throws KoinRecruitmentChatException.ChatRoomNotFoundException()
     }
 
-    override suspend fun createOrGetDirectChatRoom(recruitmentId: Int, applicationId: Int): Result<RecruitmentChatRoom> {
-        return suspendRunCatching {
-            recruitmentChatRemoteDataSource.createOrGetDirectChatRoom(recruitmentId, applicationId).toRecruitmentChatRoom()
-        }.mapHttpFailure {
-            on(401) throws KoinRecruitmentChatException.UnauthorizedException()
-            on(403) throws KoinRecruitmentChatException.DirectChatForbiddenException()
-            on(404) throws KoinRecruitmentChatException.ApplicationNotFoundException()
-            on(409) throws KoinRecruitmentChatException.DirectChatConflictException()
-        }
+    override suspend fun createOrGetDirectChatRoom(recruitmentId: Int, applicationId: Int): Result<RecruitmentChatRoom> = suspendRunCatching {
+        recruitmentChatRemoteDataSource.createOrGetDirectChatRoom(recruitmentId, applicationId).toRecruitmentChatRoom()
+    }.mapHttpFailure {
+        on(401) throws KoinRecruitmentChatException.UnauthorizedException()
+        on(403) throws KoinRecruitmentChatException.DirectChatForbiddenException()
+        on(404) throws KoinRecruitmentChatException.ApplicationNotFoundException()
+        on(409) throws KoinRecruitmentChatException.DirectChatConflictException()
     }
 
     override suspend fun getMessages(
@@ -42,21 +38,19 @@ class RecruitmentChatRepositoryImpl @Inject constructor(
         afterMessageId: Int?,
         beforeMessageId: Int?,
         limit: Int
-    ): Result<List<RecruitmentChatMessage>> {
-        return suspendRunCatching {
-            recruitmentChatRemoteDataSource.getMessages(
-                recruitmentId = recruitmentId,
-                chatRoomId = chatRoomId,
-                afterMessageId = afterMessageId,
-                beforeMessageId = beforeMessageId,
-                limit = limit
-            ).map { it.toRecruitmentChatMessage() }
-        }.mapHttpFailure {
-            on(400) throws KoinRecruitmentChatException.InvalidParameterException()
-            on(401) throws KoinRecruitmentChatException.UnauthorizedException()
-            on(403) throws KoinRecruitmentChatException.ChatMemberForbiddenException()
-            on(404) throws KoinRecruitmentChatException.ChatRoomNotFoundException()
-        }
+    ): Result<List<RecruitmentChatMessage>> = suspendRunCatching {
+        recruitmentChatRemoteDataSource.getMessages(
+            recruitmentId = recruitmentId,
+            chatRoomId = chatRoomId,
+            afterMessageId = afterMessageId,
+            beforeMessageId = beforeMessageId,
+            limit = limit
+        ).map { it.toRecruitmentChatMessage() }
+    }.mapHttpFailure {
+        on(400) throws KoinRecruitmentChatException.InvalidParameterException()
+        on(401) throws KoinRecruitmentChatException.UnauthorizedException()
+        on(403) throws KoinRecruitmentChatException.ChatMemberForbiddenException()
+        on(404) throws KoinRecruitmentChatException.ChatRoomNotFoundException()
     }
 
     override suspend fun sendMessage(
@@ -64,20 +58,18 @@ class RecruitmentChatRepositoryImpl @Inject constructor(
         chatRoomId: Int,
         content: String,
         isImage: Boolean
-    ): Result<RecruitmentChatMessage> {
-        return suspendRunCatching {
-            recruitmentChatRemoteDataSource.sendMessage(
-                recruitmentId = recruitmentId,
-                chatRoomId = chatRoomId,
-                request = CreateChatMessageRequest(content = content, isImage = isImage)
-            ).toRecruitmentChatMessage()
-        }.mapHttpFailure {
-            on(400, "NOT_READABLE_HTTP_MESSAGE") throws KoinRecruitmentChatException.NotReadableHttpMessageException()
-            on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentChatException.InvalidRequestBodyException()
-            on(401) throws KoinRecruitmentChatException.UnauthorizedException()
-            on(403) throws KoinRecruitmentChatException.ChatMemberForbiddenException()
-            on(404) throws KoinRecruitmentChatException.ChatRoomNotFoundException()
-            on(409, "REQUEST_TOO_FAST") throws KoinRecruitmentChatException.RequestTooFastException()
-        }
+    ): Result<RecruitmentChatMessage> = suspendRunCatching {
+        recruitmentChatRemoteDataSource.sendMessage(
+            recruitmentId = recruitmentId,
+            chatRoomId = chatRoomId,
+            request = CreateChatMessageRequest(content = content, isImage = isImage)
+        ).toRecruitmentChatMessage()
+    }.mapHttpFailure {
+        on(400, "NOT_READABLE_HTTP_MESSAGE") throws KoinRecruitmentChatException.NotReadableHttpMessageException()
+        on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentChatException.InvalidRequestBodyException()
+        on(401) throws KoinRecruitmentChatException.UnauthorizedException()
+        on(403) throws KoinRecruitmentChatException.ChatMemberForbiddenException()
+        on(404) throws KoinRecruitmentChatException.ChatRoomNotFoundException()
+        on(409, "REQUEST_TOO_FAST") throws KoinRecruitmentChatException.RequestTooFastException()
     }
 }

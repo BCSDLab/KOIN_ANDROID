@@ -51,8 +51,7 @@ abstract class LectureScheduleFixture {
         classTime = slots
     )
 
-    protected fun schedule(vararg entries: TimetableLecture, frameId: Int = 67) =
-        TimetableLectures(timetableFrameId = frameId, timetable = entries.toList(), grades = 0, totalGrades = 0)
+    protected fun schedule(vararg entries: TimetableLecture, frameId: Int = 67) = TimetableLectures(timetableFrameId = frameId, timetable = entries.toList(), grades = 0, totalGrades = 0)
 
     protected fun TestScope.open(
         initial: TimetableLectures = schedule(registeredBotany),

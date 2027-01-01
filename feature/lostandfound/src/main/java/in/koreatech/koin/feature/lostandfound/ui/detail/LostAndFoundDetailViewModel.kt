@@ -34,7 +34,8 @@ class LostAndFoundDetailViewModel @Inject constructor(
     private val deleteArticleLostAndFoundUseCase: DeleteArticleLostAndFoundUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase,
     private val updateItemFoundUseCase: UpdateItemFoundUseCase
-) : ViewModel(), ContainerHost<LostAndFoundDetailState, LostAndFoundDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<LostAndFoundDetailState, LostAndFoundDetailSideEffect> {
     override val container =
         container<LostAndFoundDetailState, LostAndFoundDetailSideEffect>(LostAndFoundDetailState(), savedStateHandle) {
             val articleId = savedStateHandle.get<Int>(ARTICLE_ID)
@@ -182,7 +183,8 @@ class LostAndFoundDetailViewModel @Inject constructor(
         }
     }
 
-    fun setFound() = intent { // TODO connect api
+    fun setFound() = intent {
+        // TODO connect api
         updateItemFoundUseCase(state.id).onSuccess {
             reduce {
                 state.article?.let { state.copy(loadState = it.copy(isFound = true)) } ?: state

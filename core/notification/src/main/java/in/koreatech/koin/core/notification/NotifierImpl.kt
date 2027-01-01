@@ -89,10 +89,8 @@ class NotifierImpl @Inject constructor(
         NotificationManagerCompat.from(this).createNotificationChannel(channel)
     }
 
-    private fun checkSelfPermission(): Boolean {
-        return ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) != PackageManager.PERMISSION_GRANTED
-    }
+    private fun checkSelfPermission(): Boolean = ActivityCompat.checkSelfPermission(
+        context,
+        Manifest.permission.POST_NOTIFICATIONS
+    ) != PackageManager.PERMISSION_GRANTED
 }

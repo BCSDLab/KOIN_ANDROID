@@ -8,9 +8,7 @@ import javax.inject.Inject
 class GetOrderShopOriginInfoUseCase @Inject constructor(
     private val orderShopRepository: OrderShopRepository
 ) {
-    suspend operator fun invoke(orderableShopId: Int): Result<OrderShop> {
-        return suspendRunCatching {
-            orderShopRepository.getOrderableShopDetail(orderableShopId)
-        }
+    suspend operator fun invoke(orderableShopId: Int): Result<OrderShop> = suspendRunCatching {
+        orderShopRepository.getOrderableShopDetail(orderableShopId)
     }
 }

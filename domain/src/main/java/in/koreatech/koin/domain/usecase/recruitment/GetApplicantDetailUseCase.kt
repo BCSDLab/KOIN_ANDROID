@@ -7,6 +7,5 @@ import javax.inject.Inject
 class GetApplicantDetailUseCase @Inject constructor(
     private val recruitmentRepository: RecruitmentRepository
 ) {
-    suspend operator fun invoke(recruitmentId: Int, applicationId: Int): Result<ApplicantDetail> =
-        recruitmentRepository.getApplicantDetail(recruitmentId = recruitmentId, applicationId = applicationId)
+    suspend operator fun invoke(recruitmentId: Int, applicationId: Int): Result<ApplicantDetail> = recruitmentRepository.getApplicantDetail(recruitmentId = recruitmentId, applicationId = applicationId)
 }

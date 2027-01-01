@@ -13,6 +13,4 @@ enum class HtmlAttribute {
     ROWSPAN
 }
 
-fun String.toHtmlAttribute(): HtmlAttribute {
-    return HtmlAttribute.valueOf(this.uppercase())
-}
+fun String.toHtmlAttribute(): HtmlAttribute = HtmlAttribute.valueOf(this.uppercase())

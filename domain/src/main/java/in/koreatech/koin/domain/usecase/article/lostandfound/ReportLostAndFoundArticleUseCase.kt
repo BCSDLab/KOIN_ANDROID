@@ -10,7 +10,5 @@ class ReportLostAndFoundArticleUseCase @Inject constructor(
     suspend operator fun invoke(
         articleId: Int,
         articleLostAndFoundReportItem: List<ArticleLostAndFoundReportItem>
-    ): Result<Unit> {
-        return articleRepository.reportLostAndFoundArticle(articleId, articleLostAndFoundReportItem)
-    }
+    ): Result<Unit> = articleRepository.reportLostAndFoundArticle(articleId, articleLostAndFoundReportItem)
 }

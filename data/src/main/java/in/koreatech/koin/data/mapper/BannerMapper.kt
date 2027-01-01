@@ -13,15 +13,11 @@ fun BannerListResponse.BannerResponse.toBanner() = Banner(
     version
 )
 
-fun List<BannerListResponse.BannerResponse>.toListOfBanner(): List<Banner> {
-    return map { it.toBanner() }
-}
+fun List<BannerListResponse.BannerResponse>.toListOfBanner(): List<Banner> = map { it.toBanner() }
 
 fun BannerCategoryListResponse.BannerCategory.toBannerCategory() = BannerCategory(
     id,
     name
 )
 
-fun List<BannerCategoryListResponse.BannerCategory>.toListOfBannerCategory(): List<BannerCategory> {
-    return map { it.toBannerCategory() }
-}
+fun List<BannerCategoryListResponse.BannerCategory>.toListOfBannerCategory(): List<BannerCategory> = map { it.toBannerCategory() }

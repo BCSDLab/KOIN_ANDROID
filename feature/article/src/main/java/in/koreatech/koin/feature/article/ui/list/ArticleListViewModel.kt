@@ -66,7 +66,7 @@ class ArticleListViewModel @Inject constructor(
 
     val articlePagination: StateFlow<ArticlePaginationState> =
         combine(currentBoard, currentPage, selectedKeyword, retryTrigger) { board, page, query, _ ->
-            _isLoading.value = true
+            mutableIsLoading.value = true
             if (query.isEmpty()) {
                 articleRepository.fetchArticlePagination(board.id, page, ARTICLES_PER_PAGE)
             } else {
@@ -79,11 +79,11 @@ class ArticleListViewModel @Inject constructor(
                 if (networkConnectivityService.isConnected()) {
                     _networkErrorState.value = ArticleNetworkErrorState.NONE
                 }
-                _isLoading.value = false
+                mutableIsLoading.value = false
                 calculatePageNumber(articlePaginationState.totalPage)
             }.catch { throwable ->
                 Timber.e(throwable)
-                _isLoading.value = false
+                mutableIsLoading.value = false
             }
         }.stateIn(
             scope = viewModelScope,

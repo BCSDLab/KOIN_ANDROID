@@ -18,9 +18,8 @@ data class ShuttleSemesterState(
     }
 }
 
-fun ShuttleSemester.toShuttleSemesterState() =
-    ShuttleSemesterState(
-        name = name,
-        from = from,
-        to = to
-    )
+fun ShuttleSemester.toShuttleSemesterState() = ShuttleSemesterState(
+    name = name,
+    from = from,
+    to = to
+)

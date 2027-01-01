@@ -15,8 +15,7 @@ enum class RecruitmentStatus(
     companion object {
         val ALL: ImmutableList<RecruitmentStatus> = entries.toImmutableList()
 
-        fun from(value: String): RecruitmentStatus =
-            entries.firstOrNull { it.apiValue == value } ?: RECRUITING
+        fun from(value: String): RecruitmentStatus = entries.firstOrNull { it.apiValue == value } ?: RECRUITING
     }
 }
 
@@ -31,8 +30,7 @@ enum class RecruitmentLocation(
     companion object {
         val ALL: ImmutableList<RecruitmentLocation> = entries.toImmutableList()
 
-        fun from(value: String): RecruitmentLocation =
-            entries.firstOrNull { it.apiValue == value } ?: ONLINE
+        fun from(value: String): RecruitmentLocation = entries.firstOrNull { it.apiValue == value } ?: ONLINE
     }
 }
 
@@ -41,7 +39,6 @@ enum class RecruitmentType(val apiValue: String) {
     ROLE_BASED("ROLE_BASED");
 
     companion object {
-        fun from(value: String): RecruitmentType =
-            entries.firstOrNull { it.apiValue == value } ?: GENERAL
+        fun from(value: String): RecruitmentType = entries.firstOrNull { it.apiValue == value } ?: GENERAL
     }
 }

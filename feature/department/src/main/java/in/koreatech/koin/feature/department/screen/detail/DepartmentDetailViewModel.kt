@@ -26,7 +26,8 @@ import org.orbitmvi.orbit.viewmodel.container
 class DepartmentDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getDepartmentContactsByCategoryUseCase: GetDepartmentContactsByCategoryUseCase
-) : ViewModel(), ContainerHost<DepartmentDetailState, DepartmentDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<DepartmentDetailState, DepartmentDetailSideEffect> {
 
     private val category = savedStateHandle.toRoute<Routes.DepartmentDetail>().category
 

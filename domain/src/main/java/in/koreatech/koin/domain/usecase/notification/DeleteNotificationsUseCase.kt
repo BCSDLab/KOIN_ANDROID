@@ -6,7 +6,5 @@ import javax.inject.Inject
 class DeleteNotificationsUseCase @Inject constructor(
     private val notificationRepository: NotificationRepository
 ) {
-    suspend operator fun invoke(ids: List<Int>): Result<Unit> {
-        return notificationRepository.deleteNotificationsFromLocal(ids)
-    }
+    suspend operator fun invoke(ids: List<Int>): Result<Unit> = notificationRepository.deleteNotificationsFromLocal(ids)
 }

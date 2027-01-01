@@ -136,7 +136,8 @@ fun TimetableContent(
                 shape = RoundedCornerShape(10.dp)
             )
             .drawBehind {
-                repeat(range * 2 + 1) { // 가로축
+                repeat(range * 2 + 1) {
+                    // 가로축
                     val innerHeight = (height / 2).toPx()
                     val headerHeight = dayHeight.toPx()
                     when (it) {
@@ -172,7 +173,8 @@ fun TimetableContent(
                         }
                     }
                 }
-                repeat(dayCount + 1) { // 세로축
+                repeat(dayCount + 1) {
+                    // 세로축
                     val innerWidth =
                         timeWidth.toPx() + it * ((size.width - timeWidth.toPx()) / dayCount)
                     when (it) {

@@ -12,14 +12,12 @@ class SignupCheckingUseCase @Inject constructor() {
         passwordConfirm: String,
         isAgreedPrivacyTerms: Boolean,
         isAgreedKoinTerms: Boolean
-    ): SignupContinuationState {
-        return when {
-            (portalAccount.isNotValidEmail() || portalAccount.contains(" ")) -> SignupContinuationState.EmailInvalid
-            (password.isNotValidPassword() || password.contains(" ")) -> SignupContinuationState.PasswordInvalid
-            password != passwordConfirm -> SignupContinuationState.PasswordNotMatching
-            !isAgreedPrivacyTerms -> SignupContinuationState.PrivacyTermsNotAgreed
-            !isAgreedKoinTerms -> SignupContinuationState.KoinTermsNotAgreed
-            else -> SignupContinuationState.SignupCheckComplete
-        }
+    ): SignupContinuationState = when {
+        (portalAccount.isNotValidEmail() || portalAccount.contains(" ")) -> SignupContinuationState.EmailInvalid
+        (password.isNotValidPassword() || password.contains(" ")) -> SignupContinuationState.PasswordInvalid
+        password != passwordConfirm -> SignupContinuationState.PasswordNotMatching
+        !isAgreedPrivacyTerms -> SignupContinuationState.PrivacyTermsNotAgreed
+        !isAgreedKoinTerms -> SignupContinuationState.KoinTermsNotAgreed
+        else -> SignupContinuationState.SignupCheckComplete
     }
 }

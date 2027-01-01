@@ -14,7 +14,6 @@ enum class RecruitmentProgressType(
     HYBRID(R.string.recruitment_location_mixed, "MIXED", "온·오프라인");
 
     companion object {
-        fun from(value: String): RecruitmentProgressType =
-            entries.firstOrNull { it.apiValue == value } ?: ONLINE
+        fun from(value: String): RecruitmentProgressType = entries.firstOrNull { it.apiValue == value } ?: ONLINE
     }
 }

@@ -9,7 +9,5 @@ class SetClubEmpowermentUseCase @Inject constructor(
     suspend operator fun invoke(
         clubId: Int,
         changedManagerId: String
-    ): Result<Unit> {
-        return clubRepository.setClubEmpowerment(clubId, changedManagerId)
-    }
+    ): Result<Unit> = clubRepository.setClubEmpowerment(clubId, changedManagerId)
 }

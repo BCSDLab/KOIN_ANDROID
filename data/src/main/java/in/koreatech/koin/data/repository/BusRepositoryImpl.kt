@@ -30,57 +30,47 @@ class BusRepositoryImpl @Inject constructor(
     private val cacheLocalDataSource: CacheLocalDataSource,
     private val networkConnectivityService: NetworkConnectivityService
 ) : BusRepository {
-    override suspend fun fetchBusNotice(): Result<BusNotice> {
-        return suspendRunCatching {
-            fetchAndCache(BusNoticeEntity.cacheKey()) {
-                val notice = busRemoteDataSource.fetchBusNotice()
-                busLocalDataSource.saveBusNotice(notice)
-            }
-            busLocalDataSource.getBusNotice().toBusNotice()
+    override suspend fun fetchBusNotice(): Result<BusNotice> = suspendRunCatching {
+        fetchAndCache(BusNoticeEntity.cacheKey()) {
+            val notice = busRemoteDataSource.fetchBusNotice()
+            busLocalDataSource.saveBusNotice(notice)
         }
+        busLocalDataSource.getBusNotice().toBusNotice()
     }
 
-    override suspend fun fetchShuttleTimetable(id: String): Result<ShuttleTimetable> {
-        return suspendRunCatching {
-            fetchAndCache(ShuttleTimetableEntity.cacheKey(id)) {
-                val timetable = busRemoteDataSource.fetchShuttleTimetable(id)
-                busLocalDataSource.saveShuttleTimetable(id, timetable)
-            }
-            busLocalDataSource.getShuttleTimetable(id).toShuttleTimetable()
+    override suspend fun fetchShuttleTimetable(id: String): Result<ShuttleTimetable> = suspendRunCatching {
+        fetchAndCache(ShuttleTimetableEntity.cacheKey(id)) {
+            val timetable = busRemoteDataSource.fetchShuttleTimetable(id)
+            busLocalDataSource.saveShuttleTimetable(id, timetable)
         }
+        busLocalDataSource.getShuttleTimetable(id).toShuttleTimetable()
     }
 
-    override suspend fun fetchShuttleCourses(): Result<ShuttleCourses> {
-        return suspendRunCatching {
-            fetchAndCache(ShuttleCoursesEntity.cacheKey()) {
-                val courses = busRemoteDataSource.fetchShuttleCourses()
-                busLocalDataSource.saveShuttleCourses(courses)
-            }
-            busLocalDataSource.getShuttleCourses().toShuttleCourses()
+    override suspend fun fetchShuttleCourses(): Result<ShuttleCourses> = suspendRunCatching {
+        fetchAndCache(ShuttleCoursesEntity.cacheKey()) {
+            val courses = busRemoteDataSource.fetchShuttleCourses()
+            busLocalDataSource.saveShuttleCourses(courses)
         }
+        busLocalDataSource.getShuttleCourses().toShuttleCourses()
     }
 
-    override suspend fun fetchExpressTimetable(direction: String): Result<ExpressTimetable> {
-        return suspendRunCatching {
-            fetchAndCache(ExpressTimetableEntity.cacheKey(direction)) {
-                val timetable = busRemoteDataSource.fetchExpressTimetable(direction)
-                busLocalDataSource.saveExpressTimetable(direction, timetable)
-            }
-            busLocalDataSource.getExpressTimetable(direction).toExpressTimetable()
+    override suspend fun fetchExpressTimetable(direction: String): Result<ExpressTimetable> = suspendRunCatching {
+        fetchAndCache(ExpressTimetableEntity.cacheKey(direction)) {
+            val timetable = busRemoteDataSource.fetchExpressTimetable(direction)
+            busLocalDataSource.saveExpressTimetable(direction, timetable)
         }
+        busLocalDataSource.getExpressTimetable(direction).toExpressTimetable()
     }
 
     override suspend fun fetchCityTimetable(
         number: Int,
         direction: String
-    ): Result<CityTimetable> {
-        return suspendRunCatching {
-            fetchAndCache(CityTimetableEntity.cacheKey(number, direction)) {
-                val timetable = busRemoteDataSource.fetchCityTimetable(number, direction)
-                busLocalDataSource.saveCityTimetable(number, direction, timetable)
-            }
-            busLocalDataSource.getCityTimetable(number, direction).toCityTimetable()
+    ): Result<CityTimetable> = suspendRunCatching {
+        fetchAndCache(CityTimetableEntity.cacheKey(number, direction)) {
+            val timetable = busRemoteDataSource.fetchCityTimetable(number, direction)
+            busLocalDataSource.saveCityTimetable(number, direction, timetable)
         }
+        busLocalDataSource.getCityTimetable(number, direction).toCityTimetable()
     }
 
     override suspend fun fetchBusSearchResult(
@@ -89,28 +79,22 @@ class BusRepositoryImpl @Inject constructor(
         busType: String,
         departure: String,
         arrival: String
-    ): Result<List<BusSearchResult>> {
-        return suspendRunCatching {
-            busRemoteDataSource.fetchBusSearchResult(
-                date = DateTimeFormatter.ofPattern("yyyy-MM-dd").format(date),
-                time = DateTimeFormatter.ofPattern("HH:mm").format(time),
-                busType = busType,
-                departure = departure,
-                arrival = arrival
-            ).schedules?.map { it.toBusSearchResult() }.orEmpty()
-        }
+    ): Result<List<BusSearchResult>> = suspendRunCatching {
+        busRemoteDataSource.fetchBusSearchResult(
+            date = DateTimeFormatter.ofPattern("yyyy-MM-dd").format(date),
+            time = DateTimeFormatter.ofPattern("HH:mm").format(time),
+            busType = busType,
+            departure = departure,
+            arrival = arrival
+        ).schedules?.map { it.toBusSearchResult() }.orEmpty()
     }
 
-    override suspend fun getLastShownNoticeId(): Result<Int> {
-        return suspendRunCatching {
-            busLocalDataSource.getLastShownNoticeId()
-        }
+    override suspend fun getLastShownNoticeId(): Result<Int> = suspendRunCatching {
+        busLocalDataSource.getLastShownNoticeId()
     }
 
-    override suspend fun saveLastShownNoticeId(id: Int): Result<Unit> {
-        return suspendRunCatching {
-            busLocalDataSource.saveLastShownNoticeId(id)
-        }
+    override suspend fun saveLastShownNoticeId(id: Int): Result<Unit> = suspendRunCatching {
+        busLocalDataSource.saveLastShownNoticeId(id)
     }
 
     private suspend inline fun fetchAndCache(cacheKey: String, crossinline block: suspend () -> Unit) {

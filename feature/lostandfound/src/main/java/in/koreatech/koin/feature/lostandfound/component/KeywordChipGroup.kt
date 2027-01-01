@@ -200,10 +200,9 @@ fun LostAndFoundTextChip(
 }
 
 @Composable
-fun keywordChipColors() =
-    TextChipDefaults.chipColors(
-        selectedContainerColor = RebrandKoinTheme.colors.primary500,
-        unselectedContainerColor = RebrandKoinTheme.colors.neutral100,
-        selectedContentColor = RebrandKoinTheme.colors.neutral0,
-        unselectedContentColor = RebrandKoinTheme.colors.neutral500
-    )
+fun keywordChipColors() = TextChipDefaults.chipColors(
+    selectedContainerColor = RebrandKoinTheme.colors.primary500,
+    unselectedContainerColor = RebrandKoinTheme.colors.neutral100,
+    selectedContentColor = RebrandKoinTheme.colors.neutral0,
+    unselectedContentColor = RebrandKoinTheme.colors.neutral500
+)

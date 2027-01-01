@@ -13,15 +13,9 @@ import javax.inject.Inject
 class OrderShopRepositoryImpl @Inject constructor(
     private val orderShopRemoteDataSource: OrderShopRemoteDataSource
 ) : OrderShopRepository {
-    override suspend fun getOrderableShopMenus(orderableShopId: Int): List<OrderMenuList> {
-        return orderShopRemoteDataSource.getOrderableShopMenus(orderableShopId).map { it.toOrderMenuList() }
-    }
+    override suspend fun getOrderableShopMenus(orderableShopId: Int): List<OrderMenuList> = orderShopRemoteDataSource.getOrderableShopMenus(orderableShopId).map { it.toOrderMenuList() }
 
-    override suspend fun getOrderableShopSummary(orderableShopId: Int): OrderShopSummary {
-        return orderShopRemoteDataSource.getOrderableShopSummary(orderableShopId).toOrderShop()
-    }
+    override suspend fun getOrderableShopSummary(orderableShopId: Int): OrderShopSummary = orderShopRemoteDataSource.getOrderableShopSummary(orderableShopId).toOrderShop()
 
-    override suspend fun getOrderableShopDetail(orderableShopId: Int): OrderShop {
-        return orderShopRemoteDataSource.getOrderableShopDetail(orderableShopId).toShopOrigin()
-    }
+    override suspend fun getOrderableShopDetail(orderableShopId: Int): OrderShop = orderShopRemoteDataSource.getOrderableShopDetail(orderableShopId).toShopOrigin()
 }

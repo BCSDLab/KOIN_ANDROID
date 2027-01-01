@@ -26,7 +26,8 @@ internal class RecruitmentNotificationViewModel @Inject constructor(
     private val deleteAllNotificationsUseCase: DeleteAllNotificationsUseCase,
     private val readNotificationUseCase: ReadNotificationUseCase,
     private val readAllNotificationsUseCase: ReadAllNotificationsUseCase
-) : ViewModel(), ContainerHost<RecruitmentNotificationState, RecruitmentNotificationSideEffect> {
+) : ViewModel(),
+    ContainerHost<RecruitmentNotificationState, RecruitmentNotificationSideEffect> {
     override val container = container<RecruitmentNotificationState, RecruitmentNotificationSideEffect>(
         RecruitmentNotificationState()
     ) {

@@ -22,7 +22,8 @@ data class MenuModel(
     val isSoldOut: Boolean,
     val prices: ImmutableList<MenuPriceModel>,
     val isSingle: Boolean, // 단일 메뉴인지 여부
-    val singlePrice: Int? = null // 단일 가격이 있는 경우에만 사용
+    // 단일 가격이 있는 경우에만 사용
+    val singlePrice: Int? = null
 )
 
 data class MenuPriceModel(

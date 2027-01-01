@@ -16,26 +16,22 @@ enum class LostItemCategory(
     ;
 
     companion object {
-        fun safeValueOf(value: String): LostItemCategory {
-            return when (value.trim()) {
-                "카드" -> CARD
-                "신분증" -> ID
-                "지갑" -> WALLET
-                "전자제품" -> ELECTRONIC_DEVICE
-                "기타" -> OTHER
-                else -> OTHER
-            }
+        fun safeValueOf(value: String): LostItemCategory = when (value.trim()) {
+            "카드" -> CARD
+            "신분증" -> ID
+            "지갑" -> WALLET
+            "전자제품" -> ELECTRONIC_DEVICE
+            "기타" -> OTHER
+            else -> OTHER
         }
 
-        fun LostItemCategory.getCategoryKoreanWord(): String {
-            return when (this) {
-                CARD -> "카드"
-                ID -> "신분증"
-                WALLET -> "지갑"
-                ELECTRONIC_DEVICE -> "전자제품"
-                OTHER -> "기타"
-                NONE -> "기타"
-            }
+        fun LostItemCategory.getCategoryKoreanWord(): String = when (this) {
+            CARD -> "카드"
+            ID -> "신분증"
+            WALLET -> "지갑"
+            ELECTRONIC_DEVICE -> "전자제품"
+            OTHER -> "기타"
+            NONE -> "기타"
         }
     }
 }

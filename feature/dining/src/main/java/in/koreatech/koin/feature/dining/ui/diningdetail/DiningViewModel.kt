@@ -66,7 +66,8 @@ class DiningViewModel @Inject constructor(
     private val abTestUseCase: ABTestUseCase,
     private val uploadImageUseCase: UploadImageUseCase,
     private val reportDiningSoldOutUseCase: ReportDiningSoldOutUseCase
-) : ViewModel(), ContainerHost<DiningState, DiningSideEffect> {
+) : ViewModel(),
+    ContainerHost<DiningState, DiningSideEffect> {
 
     private val initDate = savedStateHandle.get<String>(INIT_DATE)
         .takeUnless { it.isNullOrBlank() }
@@ -351,13 +352,11 @@ class DiningViewModel @Inject constructor(
 
     fun getInitialPage(): Int = getDiningTabByType(DiningUtil.getCurrentType())
 
-    private fun getDiningTabByType(type: DiningType): Int {
-        return when (type) {
-            DiningType.Breakfast -> 0
-            DiningType.Lunch -> 1
-            DiningType.Dinner -> 2
-            DiningType.NextBreakfast -> 0
-        }
+    private fun getDiningTabByType(type: DiningType): Int = when (type) {
+        DiningType.Breakfast -> 0
+        DiningType.Lunch -> 1
+        DiningType.Dinner -> 2
+        DiningType.NextBreakfast -> 0
     }
 
     fun getShowBottomSheetValue() {

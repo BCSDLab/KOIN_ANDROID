@@ -28,19 +28,17 @@ data class TimetableLectureQueryRequest(
     val memo: String
 )
 
-fun TimetableLecturesQuery.toTimetableLecturesQueryRequest() =
-    TimetableLecturesQueryRequest(
-        timetableFrameId = timetableFrameId,
-        timetableLecture = timetableLecture.map { it.toTimetableLectureQueryRequest() }
-    )
+fun TimetableLecturesQuery.toTimetableLecturesQueryRequest() = TimetableLecturesQueryRequest(
+    timetableFrameId = timetableFrameId,
+    timetableLecture = timetableLecture.map { it.toTimetableLectureQueryRequest() }
+)
 
-fun TimetableLectureQuery.toTimetableLectureQueryRequest() =
-    TimetableLectureQueryRequest(
-        id = id,
-        lectureId = lectureId,
-        classTitle = classTitle,
-        classInfos = classInfos.map { it.toClassInfoRequest() },
-        professor = professor,
-        grades = grades,
-        memo = memo
-    )
+fun TimetableLectureQuery.toTimetableLectureQueryRequest() = TimetableLectureQueryRequest(
+    id = id,
+    lectureId = lectureId,
+    classTitle = classTitle,
+    classInfos = classInfos.map { it.toClassInfoRequest() },
+    professor = professor,
+    grades = grades,
+    memo = memo
+)

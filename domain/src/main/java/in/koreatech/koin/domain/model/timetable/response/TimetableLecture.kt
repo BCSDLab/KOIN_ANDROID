@@ -21,12 +21,10 @@ data class TimetableLecture(
     /**
      * @test : TimetableLectureTest.kt
      */
-    fun formatTimetableEventContent(): List<Triple<DayOfWeek?, List<LocalTime>, String>> {
-        return classInfos.flatMap { classInfo ->
-            classInfo.classTime.groupBy { it / 100 }.flatMap { (dayOfWeekKey, times) ->
-                groupConsecutiveTimes(times.sorted()).map { timeGroup ->
-                    Triple(dayOfWeekKey.toDayOfWeek(), timeGroup.toLocalTimes(), classInfo.classPlace)
-                }
+    fun formatTimetableEventContent(): List<Triple<DayOfWeek?, List<LocalTime>, String>> = classInfos.flatMap { classInfo ->
+        classInfo.classTime.groupBy { it / 100 }.flatMap { (dayOfWeekKey, times) ->
+            groupConsecutiveTimes(times.sorted()).map { timeGroup ->
+                Triple(dayOfWeekKey.toDayOfWeek(), timeGroup.toLocalTimes(), classInfo.classPlace)
             }
         }
     }
@@ -49,21 +47,19 @@ data class TimetableLecture(
         return grouped
     }
 
-    private fun Int.toDayOfWeek(): DayOfWeek? =
-        when (this) {
-            0 -> DayOfWeek.MONDAY
-            1 -> DayOfWeek.TUESDAY
-            2 -> DayOfWeek.WEDNESDAY
-            3 -> DayOfWeek.THURSDAY
-            4 -> DayOfWeek.FRIDAY
-            else -> null
-        }
+    private fun Int.toDayOfWeek(): DayOfWeek? = when (this) {
+        0 -> DayOfWeek.MONDAY
+        1 -> DayOfWeek.TUESDAY
+        2 -> DayOfWeek.WEDNESDAY
+        3 -> DayOfWeek.THURSDAY
+        4 -> DayOfWeek.FRIDAY
+        else -> null
+    }
 
-    private fun List<Int>.toLocalTimes(): List<LocalTime> =
-        map {
-            val time = it % 100
-            LocalTime.of(9 + time / 2, (time % 2) * 30)
-        }
+    private fun List<Int>.toLocalTimes(): List<LocalTime> = map {
+        val time = it % 100
+        LocalTime.of(9 + time / 2, (time % 2) * 30)
+    }
 
     fun getDetailTime(): String {
         val times = formatTimetableEventContent()

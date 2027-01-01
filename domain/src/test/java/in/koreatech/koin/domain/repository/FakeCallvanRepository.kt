@@ -60,27 +60,21 @@ class FakeCallvanRepository : CallvanRepository {
         TODO("Not yet implemented")
     }
 
-    override suspend fun sendMessage(postId: Int, isImage: Boolean, content: String): Result<Unit> =
-        throw NotImplementedError()
+    override suspend fun sendMessage(postId: Int, isImage: Boolean, content: String): Result<Unit> = throw NotImplementedError()
 
-    override suspend fun getCallvanChatMessages(postId: Int): Result<CallvanChatMessage> =
-        throw NotImplementedError()
+    override suspend fun getCallvanChatMessages(postId: Int): Result<CallvanChatMessage> = throw NotImplementedError()
 
-    override suspend fun getCallvanPostDetail(postId: Int): Result<CallvanPostDetail> =
-        throw NotImplementedError()
+    override suspend fun getCallvanPostDetail(postId: Int): Result<CallvanPostDetail> = throw NotImplementedError()
 
     override suspend fun closeCallvanPost(postId: Int): Result<Unit> = throw NotImplementedError()
 
-    override suspend fun getNotifications(): Result<List<CallvanNotification>> =
-        throw NotImplementedError()
+    override suspend fun getNotifications(): Result<List<CallvanNotification>> = throw NotImplementedError()
 
     override suspend fun deleteAllNotifications(): Result<Unit> = throw NotImplementedError()
 
-    override suspend fun deleteNotification(notificationId: Int): Result<Unit> =
-        throw NotImplementedError()
+    override suspend fun deleteNotification(notificationId: Int): Result<Unit> = throw NotImplementedError()
 
-    override suspend fun markNotificationAsRead(notificationId: Int): Result<Unit> =
-        throw NotImplementedError()
+    override suspend fun markNotificationAsRead(notificationId: Int): Result<Unit> = throw NotImplementedError()
 
     override suspend fun markAllNotificationsAsRead(): Result<Unit> = throw NotImplementedError()
 

@@ -34,7 +34,8 @@ class SignUpGeneralViewModel @Inject constructor(
     private val postGeneralRegisterUseCase: PostGeneralRegisterUseCase,
     private val checkLoginIdDuplicateUseCase: CheckLoginIdDuplicateUseCase,
     private val checkEmailDuplicateUseCase: CheckEmailDuplicateUseCase
-) : ViewModel(), ContainerHost<SignUpGeneralState, SignUpGeneralSideEffect> {
+) : ViewModel(),
+    ContainerHost<SignUpGeneralState, SignUpGeneralSideEffect> {
     private val sessionId: String = checkNotNull(savedStateHandle.get<String>(SESSION_ID))
 
     override val container = container<SignUpGeneralState, SignUpGeneralSideEffect>(SignUpGeneralState(), savedStateHandle) {

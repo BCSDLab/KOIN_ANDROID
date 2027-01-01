@@ -17,7 +17,8 @@ class SignUpTermViewModel @Inject constructor(
     private val getPrivacyTermTextUseCase: GetPrivacyTermTextUseCase,
     private val getKoinTermTextUseCase: GetKoinTermTextUseCase,
     private val getMarketingTermTextUseCase: GetMarketingTermTextUseCase
-) : ViewModel(), ContainerHost<SignUpTermState, SignUpTermSideEffect> {
+) : ViewModel(),
+    ContainerHost<SignUpTermState, SignUpTermSideEffect> {
     override val container = container<SignUpTermState, SignUpTermSideEffect>(SignUpTermState())
 
     init {

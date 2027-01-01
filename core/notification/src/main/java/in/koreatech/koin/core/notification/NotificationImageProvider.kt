@@ -14,8 +14,7 @@ import java.net.URL
 import timber.log.Timber
 
 internal object NotificationImageProvider {
-    fun getBitmap(context: Context, imageUrl: String): Bitmap? =
-        getImageFile(context, imageUrl)?.let { BitmapFactory.decodeFile(it.file.absolutePath) }
+    fun getBitmap(context: Context, imageUrl: String): Bitmap? = getImageFile(context, imageUrl)?.let { BitmapFactory.decodeFile(it.file.absolutePath) }
 
     fun getUri(context: Context, imageUrl: String): Image? {
         val imageFile = getImageFile(context, imageUrl) ?: return null

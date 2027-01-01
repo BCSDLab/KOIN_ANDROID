@@ -12,11 +12,9 @@ class CoopShopLocalDataSource @Inject constructor(
 
     fun observeLatestCoopShops(): Flow<List<CoopShopEntity>> = coopShopDao.observeLatestCoopShops()
 
-    suspend fun getLatestCoopShopByCoopNameId(coopNameId: Int): CoopShopEntity? =
-        coopShopDao.getLatestCoopShopByCoopNameId(coopNameId)
+    suspend fun getLatestCoopShopByCoopNameId(coopNameId: Int): CoopShopEntity? = coopShopDao.getLatestCoopShopByCoopNameId(coopNameId)
 
-    fun observeLatestCoopShopByCoopNameId(coopNameId: Int): Flow<CoopShopEntity?> =
-        coopShopDao.observeLatestCoopShopByCoopNameId(coopNameId)
+    fun observeLatestCoopShopByCoopNameId(coopNameId: Int): Flow<CoopShopEntity?> = coopShopDao.observeLatestCoopShopByCoopNameId(coopNameId)
 
     suspend fun saveCoopShops(semester: String, coopShops: List<CoopShopEntity>) {
         coopShopDao.replaceCoopShops(semester, coopShops)

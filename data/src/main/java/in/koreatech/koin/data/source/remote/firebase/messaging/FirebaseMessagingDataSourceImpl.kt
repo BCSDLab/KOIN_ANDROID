@@ -18,13 +18,12 @@ class FirebaseMessagingDataSourceImpl @Inject constructor(
     private val userAuthApi: UserAuthApi,
     private val tokenLocalDataSource: TokenLocalDataSource
 ) : FirebaseMessageDataSource {
-    override suspend fun getFcmToken(): String =
-        messaging.token
-            .awaitResult { exception ->
-                Timber.e("Fcm getToken Failed : ${exception.message}")
-            }.also { token ->
-                Timber.e("Success getToken : $token")
-            }
+    override suspend fun getFcmToken(): String = messaging.token
+        .awaitResult { exception ->
+            Timber.e("Fcm getToken Failed : ${exception.message}")
+        }.also { token ->
+            Timber.e("Success getToken : $token")
+        }
 
     override suspend fun updateNewFcmToken(token: String) {
         if (token.isNotEmpty() && token != tokenLocalDataSource.getDeviceToken()) {
@@ -38,22 +37,21 @@ class FirebaseMessagingDataSourceImpl @Inject constructor(
 
 private val inlineExecutor = Executor { runnable -> runnable.run() }
 
-internal suspend fun <T> Task<T>.awaitResult(onFailure: (Exception) -> Unit = {}): T =
-    suspendCancellableCoroutine { continuation ->
-        addOnCompleteListener(inlineExecutor) { completedTask ->
-            val exception = completedTask.exception
-            when {
-                completedTask.isCanceled ->
-                    continuation.resumeWithException(
-                        CancellationException("Firebase task was canceled")
-                    )
+internal suspend fun <T> Task<T>.awaitResult(onFailure: (Exception) -> Unit = {}): T = suspendCancellableCoroutine { continuation ->
+    addOnCompleteListener(inlineExecutor) { completedTask ->
+        val exception = completedTask.exception
+        when {
+            completedTask.isCanceled ->
+                continuation.resumeWithException(
+                    CancellationException("Firebase task was canceled")
+                )
 
-                exception != null -> {
-                    onFailure(exception)
-                    continuation.resumeWithException(exception)
-                }
-
-                else -> continuation.resume(completedTask.result)
+            exception != null -> {
+                onFailure(exception)
+                continuation.resumeWithException(exception)
             }
+
+            else -> continuation.resume(completedTask.result)
         }
     }
+}

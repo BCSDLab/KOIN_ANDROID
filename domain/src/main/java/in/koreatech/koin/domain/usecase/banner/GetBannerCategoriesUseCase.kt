@@ -8,6 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class GetBannerCategoriesUseCase @Inject constructor(
     private val bannerRepository: BannerRepository
 ) {
-    suspend operator fun invoke(): Flow<List<BannerCategory>> =
-        bannerRepository.getBannerCategories()
+    suspend operator fun invoke(): Flow<List<BannerCategory>> = bannerRepository.getBannerCategories()
 }

@@ -18,7 +18,9 @@ import javax.inject.Inject
 import timber.log.Timber
 
 @HiltAndroidApp
-class KoinApplication : Application(), Configuration.Provider {
+class KoinApplication :
+    Application(),
+    Configuration.Provider {
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 

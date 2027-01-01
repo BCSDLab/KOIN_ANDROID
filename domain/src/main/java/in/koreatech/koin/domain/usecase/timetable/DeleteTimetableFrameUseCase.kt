@@ -6,7 +6,5 @@ import javax.inject.Inject
 class DeleteTimetableFrameUseCase @Inject constructor(
     private val timetableRepository: TimetableRepository
 ) {
-    suspend operator fun invoke(frameId: Int): Result<Unit> {
-        return timetableRepository.deleteTimetableFrame(frameId)
-    }
+    suspend operator fun invoke(frameId: Int): Result<Unit> = timetableRepository.deleteTimetableFrame(frameId)
 }

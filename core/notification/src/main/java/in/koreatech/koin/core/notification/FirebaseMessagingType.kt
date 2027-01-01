@@ -5,11 +5,9 @@ enum class FirebaseMessagingType {
     UNKNOWN;
 
     companion object {
-        fun toFirebaseMessagingType(type: String): FirebaseMessagingType {
-            return when {
-                TeamRecruitmentType.contains(type) -> TEAM_RECRUITMENT
-                else -> UNKNOWN
-            }
+        fun toFirebaseMessagingType(type: String): FirebaseMessagingType = when {
+            TeamRecruitmentType.contains(type) -> TEAM_RECRUITMENT
+            else -> UNKNOWN
         }
     }
 }
