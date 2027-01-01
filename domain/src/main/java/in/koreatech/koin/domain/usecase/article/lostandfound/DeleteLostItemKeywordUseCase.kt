@@ -8,6 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class DeleteLostItemKeywordUseCase @Inject constructor(
     private val articleRepository: ArticleRepository
 ) {
-    operator fun invoke(keyword: String): Flow<Unit> =
-        articleRepository.deleteKeyword(KeywordType.LOST_ITEM, keyword)
+    operator fun invoke(keyword: String): Flow<Unit> = articleRepository.deleteKeyword(KeywordType.LOST_ITEM, keyword)
 }

@@ -137,9 +137,7 @@ class UserLocalDataSource @Inject constructor(
         }
     }
 
-    suspend fun getCachedABTest(title: String, accessHistoryId: String): ABTest {
-        return abTestDao.getABTest(title, accessHistoryId)?.toABTest() ?: throw IllegalStateException("No cached AB Test")
-    }
+    suspend fun getCachedABTest(title: String, accessHistoryId: String): ABTest = abTestDao.getABTest(title, accessHistoryId)?.toABTest() ?: throw IllegalStateException("No cached AB Test")
 
     suspend fun insertCachedABTest(title: String, accessHistoryId: String, variableName: String) {
         abTestDao.insert(ABTestEntity(title, accessHistoryId, variableName))

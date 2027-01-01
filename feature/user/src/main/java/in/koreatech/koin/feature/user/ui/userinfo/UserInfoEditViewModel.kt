@@ -43,7 +43,8 @@ class UserInfoEditViewModel @Inject constructor(
     private val checkNicknameDuplicateUseCase: CheckNicknameDuplicateUseCase,
     private val userWithdrawUseCase: UserWithdrawUseCase,
     private val getDeptNamesUseCase: GetDeptNamesUseCase
-) : ViewModel(), ContainerHost<UserInfoEditState, UserInfoEditSideEffect> {
+) : ViewModel(),
+    ContainerHost<UserInfoEditState, UserInfoEditSideEffect> {
     override val container =
         container<UserInfoEditState, UserInfoEditSideEffect>(UserInfoEditState())
 

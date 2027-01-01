@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CheckEmailDuplicateUseCase @Inject constructor(
     private val signupRepository: SignupRepository
 ) {
-    suspend operator fun invoke(email: String): Result<Unit> {
-        return signupRepository.isEmailDuplicated(email)
-    }
+    suspend operator fun invoke(email: String): Result<Unit> = signupRepository.isEmailDuplicated(email)
 }

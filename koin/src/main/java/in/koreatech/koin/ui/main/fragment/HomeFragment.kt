@@ -19,17 +19,15 @@ class HomeFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                RebrandKoinTheme {
-                    HomeScreen(
-                        navigateToNotification = {
-                            findNavController().navigate(R.id.action_home_to_notification)
-                        }
-                    )
-                }
+    ): View = ComposeView(requireContext()).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        setContent {
+            RebrandKoinTheme {
+                HomeScreen(
+                    navigateToNotification = {
+                        findNavController().navigate(R.id.action_home_to_notification)
+                    }
+                )
             }
         }
     }

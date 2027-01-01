@@ -11,13 +11,9 @@ import javax.inject.Inject
 class LandRepositoryImpl @Inject constructor(
     private val landRemoteDataSource: LandRemoteDataSource
 ) : LandRepository {
-    override suspend fun getLandList(query: String): List<Land> {
-        return landRemoteDataSource.getLandList(query).lands.map {
-            it.toLand()
-        }
+    override suspend fun getLandList(query: String): List<Land> = landRemoteDataSource.getLandList(query).lands.map {
+        it.toLand()
     }
 
-    override suspend fun getLandDetail(id: Int): LandDetail {
-        return landRemoteDataSource.getLandDetail(id).toLandDetail()
-    }
+    override suspend fun getLandDetail(id: Int): LandDetail = landRemoteDataSource.getLandDetail(id).toLandDetail()
 }

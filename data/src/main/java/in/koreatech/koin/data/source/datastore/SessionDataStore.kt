@@ -71,15 +71,11 @@ class SessionDataStore @Inject constructor(
         }
     }
 
-    private fun String.isSessionIdExpired(sessionTime: Int): Boolean {
-        return Instant.now().epochSecond - split("_").let { it[it.size - 2] }.toInt() >= sessionTime
-    }
+    private fun String.isSessionIdExpired(sessionTime: Int): Boolean = Instant.now().epochSecond - split("_").let { it[it.size - 2] }.toInt() >= sessionTime
 
-    private fun generateRandomSessionString(): String {
-        return (0 until 5).map {
-            ('A'..'Z').random()
-        }.joinToString("")
-    }
+    private fun generateRandomSessionString(): String = (0 until 5).map {
+        ('A'..'Z').random()
+    }.joinToString("")
 
     companion object {
         private val KEY_LOGGING_SESSION = stringPreferencesKey("logging_session")

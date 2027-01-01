@@ -248,7 +248,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkMainPermission() = MAIN_REQUIRED_PERMISSION.all {
         ContextCompat.checkSelfPermission(
-            this, it
+            this,
+            it
         ) == PackageManager.PERMISSION_GRANTED
     }
 

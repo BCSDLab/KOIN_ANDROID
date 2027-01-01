@@ -10,13 +10,11 @@ import androidx.compose.ui.unit.Dp
  * TextStyle에 대한 한글 텍스트 높이를 Dp로 반환
  */
 @Composable
-fun TextStyle.getMeasuredKoreanHeightDp(): Dp {
-    return with(rememberTextMeasurer()) {
-        with(LocalDensity.current) {
-            measure(
-                "가",
-                this@getMeasuredKoreanHeightDp
-            ).size.height.toDp()
-        }
+fun TextStyle.getMeasuredKoreanHeightDp(): Dp = with(rememberTextMeasurer()) {
+    with(LocalDensity.current) {
+        measure(
+            "가",
+            this@getMeasuredKoreanHeightDp
+        ).size.height.toDp()
     }
 }

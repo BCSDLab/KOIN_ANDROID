@@ -44,28 +44,25 @@ class LostAndFoundWriteArticleViewModel @Inject constructor(
             )
         }
 
-    private fun setLostOrFoundType(lostOrFoundType: LostOrFoundType) =
-        intent {
-            reduce {
-                state.copy(lostOrFoundType = lostOrFoundType)
-            }
+    private fun setLostOrFoundType(lostOrFoundType: LostOrFoundType) = intent {
+        reduce {
+            state.copy(lostOrFoundType = lostOrFoundType)
         }
+    }
 
-    fun addItem(item: LostAndFoundWriteArticleItemState) =
-        intent {
-            // postSideEffect(LostAndFoundWriteArticleSideEffect.AddItem(item))
-            reduce {
-                state.copy(itemList = state.itemList + item)
-            }
+    fun addItem(item: LostAndFoundWriteArticleItemState) = intent {
+        // postSideEffect(LostAndFoundWriteArticleSideEffect.AddItem(item))
+        reduce {
+            state.copy(itemList = state.itemList + item)
         }
+    }
 
-    fun removeItem(index: Int) =
-        intent {
-            // postSideEffect(LostAndFoundWriteArticleSideEffect.RemoveItem(index))
-            reduce {
-                state.copy(itemList = state.itemList.filterIndexed { i, _ -> i != index })
-            }
+    fun removeItem(index: Int) = intent {
+        // postSideEffect(LostAndFoundWriteArticleSideEffect.RemoveItem(index))
+        reduce {
+            state.copy(itemList = state.itemList.filterIndexed { i, _ -> i != index })
         }
+    }
 
     fun updateItemType(
         index: Int,
@@ -243,21 +240,19 @@ class LostAndFoundWriteArticleViewModel @Inject constructor(
         }
     }
 
-    fun checkAllFieldValid() =
-        intent {
-            postSideEffect(LostAndFoundWriteArticleSideEffect.CheckAllFieldValid(state.itemList))
-        }
+    fun checkAllFieldValid() = intent {
+        postSideEffect(LostAndFoundWriteArticleSideEffect.CheckAllFieldValid(state.itemList))
+    }
 
-    fun writeArticle() =
-        intent {
-            uploadLostAndFoundArticleUseCase(
-                state.itemList.map {
-                    it.toArticleLostAndFoundUpload()
-                }
-            ).onSuccess {
-                postSideEffect(LostAndFoundWriteArticleSideEffect.LostAndFoundWriteArticle(it.id))
-            }.onFailure {
-                postSideEffect(LostAndFoundWriteArticleSideEffect.LostAndFoundWriteArticleFailed)
+    fun writeArticle() = intent {
+        uploadLostAndFoundArticleUseCase(
+            state.itemList.map {
+                it.toArticleLostAndFoundUpload()
             }
+        ).onSuccess {
+            postSideEffect(LostAndFoundWriteArticleSideEffect.LostAndFoundWriteArticle(it.id))
+        }.onFailure {
+            postSideEffect(LostAndFoundWriteArticleSideEffect.LostAndFoundWriteArticleFailed)
         }
+    }
 }

@@ -7,7 +7,5 @@ import javax.inject.Inject
 class DeleteNotificationSubscriptionUseCase @Inject constructor(
     private val notificationRepository: NotificationRepository
 ) {
-    suspend operator fun invoke(type: SubscribesType): Result<Unit> {
-        return notificationRepository.deleteSubscription(type)
-    }
+    suspend operator fun invoke(type: SubscribesType): Result<Unit> = notificationRepository.deleteSubscription(type)
 }

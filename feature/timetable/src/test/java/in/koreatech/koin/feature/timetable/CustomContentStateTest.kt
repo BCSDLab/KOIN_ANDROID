@@ -31,8 +31,7 @@ class CustomContentStateTest {
     fun `금요일의_모든_반시간_구간은_400번부터_순서대로_배정된다`() = assertAllIntervals(DayOfWeek.FRIDAY, 400)
 
     @Test
-    fun `반에_시작하는_수업은_종료_시각_직전_칸까지_차지한다`() =
-        assertEquals(listOf(101, 102, 103), slots(DayOfWeek.TUESDAY, "09:30", "11:00"))
+    fun `반에_시작하는_수업은_종료_시각_직전_칸까지_차지한다`() = assertEquals(listOf(101, 102, 103), slots(DayOfWeek.TUESDAY, "09:30", "11:00"))
 
     @Test
     fun `금요일_자정에_끝나는_마지막_반시간은_429번이다`() = assertEquals(listOf(429), slots(DayOfWeek.FRIDAY, "23:30", "23:59"))
@@ -44,8 +43,7 @@ class CustomContentStateTest {
     }
 
     @Test
-    fun `각_수업에_입력한_시간표명이_담긴다`() =
-        assertEquals(listOf("Ceramic design", "Ceramic design"), twoPlaces().map { it.name })
+    fun `각_수업에_입력한_시간표명이_담긴다`() = assertEquals(listOf("Ceramic design", "Ceramic design"), twoPlaces().map { it.name })
 
     @Test
     fun `각_수업에_입력한_교수명이_담긴다`() = assertEquals(listOf("Mira Lee", "Mira Lee"), twoPlaces().map { it.professor })
@@ -94,8 +92,7 @@ class CustomContentStateTest {
 
     private val afternoon = meeting(DayOfWeek.WEDNESDAY, "13:00", "15:00")
 
-    private fun conflict(start: String, end: String, day: DayOfWeek = DayOfWeek.WEDNESDAY) =
-        draft(afternoon).duplicationByTimeTableEvents(listOf(event(day, start, end, 4)))
+    private fun conflict(start: String, end: String, day: DayOfWeek = DayOfWeek.WEDNESDAY) = draft(afternoon).duplicationByTimeTableEvents(listOf(event(day, start, end, 4)))
 
     @Test
     fun `같은_요일의_모든_두_구간은_반시간을_공유할_때만_충돌한다`() {
@@ -127,19 +124,16 @@ class CustomContentStateTest {
         }
     }
 
-    private fun slots(day: DayOfWeek, start: String, end: String) =
-        draft(meeting(day, start, end)).toLectures().single().classTime
+    private fun slots(day: DayOfWeek, start: String, end: String) = draft(meeting(day, start, end)).toLectures().single().classTime
 
     private fun twoPlaces() = draft(
         meeting(DayOfWeek.TUESDAY, "09:30", "11:00").copy(id = 2, place = "Kiln room"),
         meeting(DayOfWeek.THURSDAY, "10:00", "11:00").copy(id = 5, place = "Design studio")
     ).toLectures()
 
-    private fun draft(vararg meetings: CustomExtraContentState) =
-        CustomContentState(schedule = "Ceramic design", professor = "Mira Lee", data = persistentListOf(*meetings))
+    private fun draft(vararg meetings: CustomExtraContentState) = CustomContentState(schedule = "Ceramic design", professor = "Mira Lee", data = persistentListOf(*meetings))
 
-    private fun meeting(day: DayOfWeek, start: String, end: String) =
-        CustomExtraContentState(dayOfWeek = day, startTime = LocalTime.parse(start), endTime = LocalTime.parse(end), place = "Gallery")
+    private fun meeting(day: DayOfWeek, start: String, end: String) = CustomExtraContentState(dayOfWeek = day, startTime = LocalTime.parse(start), endTime = LocalTime.parse(end), place = "Gallery")
 
     private fun event(day: DayOfWeek, start: String, end: String, id: Int) = TimetableEvent(
         id = id,

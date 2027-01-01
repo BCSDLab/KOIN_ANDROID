@@ -7,9 +7,7 @@ class CartRemoteDataSource @Inject constructor(
     private val cartApi: CartAuthApi
 ) {
     suspend fun getCartValidate() = cartApi.getCartValidate()
-    suspend fun getCartQuantityMenu(cartMenuItemId: Int, quantity: Int) =
-        cartApi.getCartQuantityMenu(cartMenuItemId, quantity)
+    suspend fun getCartQuantityMenu(cartMenuItemId: Int, quantity: Int) = cartApi.getCartQuantityMenu(cartMenuItemId, quantity)
     suspend fun resetCart() = cartApi.resetCart()
-    suspend fun deleteCartMenuItem(cartMenuItemId: Int) =
-        cartApi.deleteCartMenuItem(cartMenuItemId)
+    suspend fun deleteCartMenuItem(cartMenuItemId: Int) = cartApi.deleteCartMenuItem(cartMenuItemId)
 }

@@ -14,9 +14,7 @@ class UploadFileUseCase @Inject constructor(
         mediaType: String,
         mediaSize: Long,
         imageUri: String
-    ): Result<Unit> {
-        return withContext(coroutineDispatcher) {
-            preSignedUrlRepository.uploadFile(preSignedUrl, imageUri, mediaType, mediaSize)
-        }
+    ): Result<Unit> = withContext(coroutineDispatcher) {
+        preSignedUrlRepository.uploadFile(preSignedUrl, imageUri, mediaType, mediaSize)
     }
 }

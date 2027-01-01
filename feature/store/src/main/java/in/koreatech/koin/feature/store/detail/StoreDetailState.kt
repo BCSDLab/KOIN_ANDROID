@@ -64,11 +64,9 @@ data class StoreDetailState(
 
 private val emptyShopDescription = StoreDescriptionModel.empty()
 
-fun OwnerInfoModel?.hasAnyInfo(): Boolean {
-    return this?.let {
-        it.name != null ||
-            it.shopName != null ||
-            it.address != null ||
-            it.companyRegistrationNumber != null
-    } ?: false
-}
+fun OwnerInfoModel?.hasAnyInfo(): Boolean = this?.let {
+    it.name != null ||
+        it.shopName != null ||
+        it.address != null ||
+        it.companyRegistrationNumber != null
+} ?: false

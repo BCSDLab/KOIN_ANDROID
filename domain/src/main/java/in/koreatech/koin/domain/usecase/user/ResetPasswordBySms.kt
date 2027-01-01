@@ -7,11 +7,9 @@ import javax.inject.Inject
 class ResetPasswordBySms @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(loginId: String, phone: String, newPassword: String): Result<Unit> {
-        return userRepository.resetPasswordBySms(
-            loginId = loginId,
-            phone = phone,
-            newPassword = newPassword.toSHA256()
-        )
-    }
+    suspend operator fun invoke(loginId: String, phone: String, newPassword: String): Result<Unit> = userRepository.resetPasswordBySms(
+        loginId = loginId,
+        phone = phone,
+        newPassword = newPassword.toSHA256()
+    )
 }

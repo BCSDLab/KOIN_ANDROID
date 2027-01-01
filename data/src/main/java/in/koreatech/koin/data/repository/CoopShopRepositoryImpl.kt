@@ -16,11 +16,9 @@ class CoopShopRepositoryImpl @Inject constructor(
     private val coopShopLocalDataSource: CoopShopLocalDataSource,
     private val coopShopRemoteDataSource: CoopShopRemoteDataSource
 ) : CoopShopRepository {
-    override fun getCoopShopAll(): Flow<List<CoopShop>> =
-        coopShopLocalDataSource.observeLatestCoopShops().map { shops -> shops.map { it.toCoopShop() } }
+    override fun getCoopShopAll(): Flow<List<CoopShop>> = coopShopLocalDataSource.observeLatestCoopShops().map { shops -> shops.map { it.toCoopShop() } }
 
-    override fun getCoopShopById(id: Int): Flow<CoopShop?> =
-        coopShopLocalDataSource.observeLatestCoopShopByCoopNameId(id).map { it?.toCoopShop() }
+    override fun getCoopShopById(id: Int): Flow<CoopShop?> = coopShopLocalDataSource.observeLatestCoopShopByCoopNameId(id).map { it?.toCoopShop() }
 
     override suspend fun sync(): Result<Unit> = suspendRunCatching {
         val response = coopShopRemoteDataSource.getCoopShopAll()

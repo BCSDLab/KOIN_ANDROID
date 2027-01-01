@@ -11,14 +11,12 @@ class EmailAuthUseCase @Inject constructor(
     suspend operator fun invoke(
         address: String,
         verificationCode: String
-    ): Result<Unit> {
-        return try {
-            val authToken = ownerVerificationCodeRepository.compareVerificationCode(address, verificationCode)
-            authToken.getOrDefault(defaultValue = null)
-                ?.let { tokenRepository.saveOwnerAccessToken(it.token) }
-            Result.success(Unit)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+    ): Result<Unit> = try {
+        val authToken = ownerVerificationCodeRepository.compareVerificationCode(address, verificationCode)
+        authToken.getOrDefault(defaultValue = null)
+            ?.let { tokenRepository.saveOwnerAccessToken(it.token) }
+        Result.success(Unit)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 }

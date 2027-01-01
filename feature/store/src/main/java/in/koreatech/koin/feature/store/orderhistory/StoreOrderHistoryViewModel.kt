@@ -25,7 +25,8 @@ class StoreOrderHistoryViewModel @Inject constructor(
     private val getOrderInProgressUseCase: GetOrderInProgressUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase,
     private val getCartItemsCountUseCase: GetCartItemsCountUseCase
-) : ViewModel(), ContainerHost<StoreOrderHistoryState, StoreOrderHistorySideEffect> {
+) : ViewModel(),
+    ContainerHost<StoreOrderHistoryState, StoreOrderHistorySideEffect> {
     override val container = container<StoreOrderHistoryState, StoreOrderHistorySideEffect>(StoreOrderHistoryState())
 
     init {

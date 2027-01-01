@@ -35,7 +35,8 @@ class FindPasswordVerificationViewModel @Inject constructor(
     private val checkIdExistsUseCase: CheckIdExistsUseCase,
     private val checkIdMatchPhoneUseCase: CheckIdMatchPhoneUseCase,
     private val checkIdMatchEmailUseCase: CheckIdMatchEmailUseCase
-) : ViewModel(), ContainerHost<FindPasswordVerificationState, FindPasswordVerificationSideEffect> {
+) : ViewModel(),
+    ContainerHost<FindPasswordVerificationState, FindPasswordVerificationSideEffect> {
     override val container =
         container<FindPasswordVerificationState, FindPasswordVerificationSideEffect>(FindPasswordVerificationState())
 

@@ -23,25 +23,19 @@ object UseCaseModule {
     fun provideSearchStoreUseCase(
         storeRepository: StoreRepository,
         @DefaultDispatcher coroutineDispatcher: CoroutineDispatcher
-    ): SearchStoreUseCase {
-        return SearchStoreUseCase(storeRepository, coroutineDispatcher)
-    }
+    ): SearchStoreUseCase = SearchStoreUseCase(storeRepository, coroutineDispatcher)
 
     @Provides
     @Singleton
     fun provideGetMarketPreSignedUrlUseCase(
         uploadUrlRepository: UploadUrlRepository,
         @IoDispatcher coroutineDispatcher: CoroutineDispatcher
-    ): GetMarketPreSignedUrlUseCase {
-        return GetMarketPreSignedUrlUseCase(uploadUrlRepository, coroutineDispatcher)
-    }
+    ): GetMarketPreSignedUrlUseCase = GetMarketPreSignedUrlUseCase(uploadUrlRepository, coroutineDispatcher)
 
     @Provides
     @Singleton
     fun provideUploadFileUseCase(
         preSignedUrlRepository: PreSignedUrlRepository,
         @IoDispatcher coroutineDispatcher: CoroutineDispatcher
-    ): UploadFileUseCase {
-        return UploadFileUseCase(preSignedUrlRepository, coroutineDispatcher)
-    }
+    ): UploadFileUseCase = UploadFileUseCase(preSignedUrlRepository, coroutineDispatcher)
 }

@@ -13,14 +13,12 @@ object DiningUtil {
         type: DiningType
     ): List<Dining> = diningList.typeFilter(type).arrange()
 
-    fun getTypeByString(type: String): DiningType {
-        return when (type) {
-            DiningType.Breakfast.typeEnglish -> DiningType.Breakfast
-            DiningType.Lunch.typeEnglish -> DiningType.Lunch
-            DiningType.Dinner.typeEnglish -> DiningType.Dinner
-            DiningType.NextBreakfast.typeEnglish -> DiningType.NextBreakfast
-            else -> DiningType.Breakfast
-        }
+    fun getTypeByString(type: String): DiningType = when (type) {
+        DiningType.Breakfast.typeEnglish -> DiningType.Breakfast
+        DiningType.Lunch.typeEnglish -> DiningType.Lunch
+        DiningType.Dinner.typeEnglish -> DiningType.Dinner
+        DiningType.NextBreakfast.typeEnglish -> DiningType.NextBreakfast
+        else -> DiningType.Breakfast
     }
 
     fun getCurrentType(): DiningType {
@@ -43,12 +41,11 @@ object DiningUtil {
 
     fun isNextDay() = TimeUtil.compareWithCurrentTime(diningEndTime[2]) < 0
 
-    fun getCurrentDate() =
-        if (isNextDay()) {
-            TimeUtil.getNextDayDate(TimeUtil.getCurrentTime())
-        } else {
-            TimeUtil.getCurrentTime()
-        }
+    fun getCurrentDate() = if (isNextDay()) {
+        TimeUtil.getNextDayDate(TimeUtil.getCurrentTime())
+    } else {
+        TimeUtil.getCurrentTime()
+    }
 
     fun findDining(
         diningList: List<Dining>,
@@ -61,13 +58,11 @@ object DiningUtil {
         return null
     }
 
-    fun getKoreanName(type: String): String {
-        return when (type) {
-            DiningType.Breakfast.typeEnglish -> DiningType.Breakfast.typeKorean
-            DiningType.Lunch.typeEnglish -> DiningType.Lunch.typeKorean
-            DiningType.Dinner.typeEnglish -> DiningType.Dinner.typeKorean
-            DiningType.NextBreakfast.typeEnglish -> DiningType.NextBreakfast.typeKorean
-            else -> "Unknown type"
-        }
+    fun getKoreanName(type: String): String = when (type) {
+        DiningType.Breakfast.typeEnglish -> DiningType.Breakfast.typeKorean
+        DiningType.Lunch.typeEnglish -> DiningType.Lunch.typeKorean
+        DiningType.Dinner.typeEnglish -> DiningType.Dinner.typeKorean
+        DiningType.NextBreakfast.typeEnglish -> DiningType.NextBreakfast.typeKorean
+        else -> "Unknown type"
     }
 }

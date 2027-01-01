@@ -6,7 +6,5 @@ import javax.inject.Inject
 class ReportDiningSoldOutUseCase @Inject constructor(
     private val diningRepository: DiningRepository
 ) {
-    suspend operator fun invoke(diningId: Int, imageUrl: String): Result<Unit> {
-        return diningRepository.postDiningSoldOutReport(diningId, imageUrl)
-    }
+    suspend operator fun invoke(diningId: Int, imageUrl: String): Result<Unit> = diningRepository.postDiningSoldOutReport(diningId, imageUrl)
 }

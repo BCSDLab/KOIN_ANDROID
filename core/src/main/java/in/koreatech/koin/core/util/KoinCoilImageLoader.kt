@@ -9,19 +9,17 @@ import coil.util.DebugLogger
 import `in`.koreatech.koin.core.BuildConfig
 
 object KoinCoilImageLoader {
-    fun getImageLoader(context: Context, useGif: Boolean = false): ImageLoader {
-        return ImageLoader.Builder(context)
-            .logger(if (BuildConfig.IS_DEBUG || BuildConfig.IS_QA) DebugLogger() else null)
-            .components {
-                if (useGif) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        add(ImageDecoderDecoder.Factory())
-                    } else {
-                        add(GifDecoder.Factory())
-                    }
+    fun getImageLoader(context: Context, useGif: Boolean = false): ImageLoader = ImageLoader.Builder(context)
+        .logger(if (BuildConfig.IS_DEBUG || BuildConfig.IS_QA) DebugLogger() else null)
+        .components {
+            if (useGif) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    add(ImageDecoderDecoder.Factory())
+                } else {
+                    add(GifDecoder.Factory())
                 }
             }
-            .respectCacheHeaders(false)
-            .build()
-    }
+        }
+        .respectCacheHeaders(false)
+        .build()
 }

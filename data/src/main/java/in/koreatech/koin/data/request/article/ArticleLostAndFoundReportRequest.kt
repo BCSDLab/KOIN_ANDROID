@@ -15,14 +15,12 @@ data class ArticleLostAndFoundReportRequestItem(
     val content: String
 )
 
-internal fun List<ArticleLostAndFoundReportItem>.toRequest(): ArticleLostAndFoundReportRequest {
-    return ArticleLostAndFoundReportRequest(
-        reports =
-        map {
-            ArticleLostAndFoundReportRequestItem(
-                title = it.title,
-                content = it.content
-            )
-        }
-    )
-}
+internal fun List<ArticleLostAndFoundReportItem>.toRequest(): ArticleLostAndFoundReportRequest = ArticleLostAndFoundReportRequest(
+    reports =
+    map {
+        ArticleLostAndFoundReportRequestItem(
+            title = it.title,
+            content = it.content
+        )
+    }
+)

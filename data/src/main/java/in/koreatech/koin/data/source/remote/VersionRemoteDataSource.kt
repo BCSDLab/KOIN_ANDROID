@@ -7,11 +7,7 @@ import javax.inject.Inject
 class VersionRemoteDataSource @Inject constructor(
     private val versionApi: VersionApi
 ) {
-    suspend fun getAndroidAppVersion(): VersionResponse {
-        return versionApi.getVersion("android")
-    }
+    suspend fun getAndroidAppVersion(): VersionResponse = versionApi.getVersion("android")
 
-    suspend fun getOwnerAppVersion(): VersionResponse {
-        return versionApi.getVersion("android_owner")
-    }
+    suspend fun getOwnerAppVersion(): VersionResponse = versionApi.getVersion("android_owner")
 }

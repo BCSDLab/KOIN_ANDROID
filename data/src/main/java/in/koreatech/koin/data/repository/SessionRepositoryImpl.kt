@@ -8,9 +8,7 @@ import kotlinx.coroutines.runBlocking
 class SessionRepositoryImpl @Inject constructor(
     private val sessionLocalDataSource: SessionLocalDataSource
 ) : SessionRepository {
-    override fun getSessionId(sessionName: String, isLoggedIn: Boolean, platform: String, sessionTime: Int, shouldExpireOtherSessions: Boolean): String {
-        return runBlocking {
-            sessionLocalDataSource.getSessionId(sessionName, isLoggedIn, platform, sessionTime, shouldExpireOtherSessions)
-        }
+    override fun getSessionId(sessionName: String, isLoggedIn: Boolean, platform: String, sessionTime: Int, shouldExpireOtherSessions: Boolean): String = runBlocking {
+        sessionLocalDataSource.getSessionId(sessionName, isLoggedIn, platform, sessionTime, shouldExpireOtherSessions)
     }
 }

@@ -8,9 +8,7 @@ data class SemesterModel(
     val year: Int,
     val type: SemesterType
 ) : Comparable<SemesterModel> {
-    fun toSemester(): String {
-        return year.toString() + type.format
-    }
+    fun toSemester(): String = year.toString() + type.format
 
     override fun compareTo(other: SemesterModel): Int {
         // 연도, 학기로 내림차순 정렬

@@ -343,7 +343,8 @@ abstract class KoinNavigationDrawerActivity :
         }
 
         val leftArrowButton = findViewById<View>(R.id.drawer_left_arrow_button)
-        leftArrowButton.setOnClickListener { // 왼쪽화살표  클릭리스너 등록
+        leftArrowButton.setOnClickListener {
+            // 왼쪽화살표  클릭리스너 등록
             drawerLayout.closeDrawer()
         }
 
@@ -747,7 +748,8 @@ abstract class KoinNavigationDrawerActivity :
 
     private fun checkMainPermission() = MAIN_REQUIRED_PERMISSION.all {
         ContextCompat.checkSelfPermission(
-            this, it
+            this,
+            it
         ) == PackageManager.PERMISSION_GRANTED
     }
 

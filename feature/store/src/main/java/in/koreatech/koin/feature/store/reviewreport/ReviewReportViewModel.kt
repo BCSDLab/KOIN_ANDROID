@@ -28,7 +28,8 @@ import timber.log.Timber
 class ReviewReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val reportStoreReviewUseCase: ReportStoreReviewUseCase
-) : ViewModel(), ContainerHost<ReviewReportState, ReviewReportSideEffect> {
+) : ViewModel(),
+    ContainerHost<ReviewReportState, ReviewReportSideEffect> {
     override val container = container<ReviewReportState, ReviewReportSideEffect>(ReviewReportState()) {
         val route = savedStateHandle.toRoute<StoreReviewNavType.StoreReviewReport>(
             typeMap = mapOf(typeOf<StoreNavigationData>() to StoreNavigationDataType)

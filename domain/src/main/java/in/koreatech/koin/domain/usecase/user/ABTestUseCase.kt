@@ -13,20 +13,18 @@ class ABTestUseCase @Inject constructor(
 ) {
     private val mutex = Mutex()
 
-    suspend operator fun invoke(title: String): Result<String> {
-        return runCatching {
-            mutex.withLock {
-                if (tokenRepository.getAccessHistoryId() == null) {
-                    userRepository.updateABTestToken()
-                }
+    suspend operator fun invoke(title: String): Result<String> = runCatching {
+        mutex.withLock {
+            if (tokenRepository.getAccessHistoryId() == null) {
+                userRepository.updateABTestToken()
             }
-            userRepository.postABTestAssign(title).variableName
-        }.onFailure {
-            if (it is CancellationException) throw it
-        }.recoverCatching {
-            userRepository.getCachedABTest(title).variableName
-        }.onFailure {
-            if (it is CancellationException) throw it
         }
+        userRepository.postABTestAssign(title).variableName
+    }.onFailure {
+        if (it is CancellationException) throw it
+    }.recoverCatching {
+        userRepository.getCachedABTest(title).variableName
+    }.onFailure {
+        if (it is CancellationException) throw it
     }
 }

@@ -7,6 +7,5 @@ import javax.inject.Inject
 class GetRecruitmentNotificationsUseCase @Inject constructor(
     private val recruitmentRepository: RecruitmentRepository
 ) {
-    suspend operator fun invoke(page: Int, limit: Int): Result<RecruitmentNotifications> =
-        recruitmentRepository.getNotifications(page = page, limit = limit)
+    suspend operator fun invoke(page: Int, limit: Int): Result<RecruitmentNotifications> = recruitmentRepository.getNotifications(page = page, limit = limit)
 }

@@ -21,7 +21,8 @@ import org.orbitmvi.orbit.viewmodel.container
 @HiltViewModel
 class DepartmentListViewModel @Inject constructor(
     private val getDepartmentContactsUseCase: GetDepartmentContactsUseCase
-) : ViewModel(), ContainerHost<DepartmentListState, DepartmentListSideEffect> {
+) : ViewModel(),
+    ContainerHost<DepartmentListState, DepartmentListSideEffect> {
 
     override val container =
         container<DepartmentListState, DepartmentListSideEffect>(DepartmentListState()) {

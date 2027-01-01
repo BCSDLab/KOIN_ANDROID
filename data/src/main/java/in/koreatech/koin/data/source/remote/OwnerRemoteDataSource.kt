@@ -25,77 +25,45 @@ class OwnerRemoteDataSource(
     private val ownerApi: OwnerApi,
     private val ownerAuthApi: OwnerAuthApi
 ) {
-    suspend fun postVerificationCode(ownerVerificationCode: OwnerVerificationCodeRequest): OwnerVerificationCodeResponse {
-        return ownerApi.postVerificationCode(ownerVerificationCode)
-    }
+    suspend fun postVerificationCode(ownerVerificationCode: OwnerVerificationCodeRequest): OwnerVerificationCodeResponse = ownerApi.postVerificationCode(ownerVerificationCode)
 
-    suspend fun postVerificationEmail(ownerVerificationEmail: OwnerVerificationEmailRequest) {
-        return ownerApi.postVerificationEmail(ownerVerificationEmail)
-    }
+    suspend fun postVerificationEmail(ownerVerificationEmail: OwnerVerificationEmailRequest) = ownerApi.postVerificationEmail(ownerVerificationEmail)
 
     // 회원가입 요청
-    suspend fun postOwnerEmailRegister(ownerEmailRegisterRequest: OwnerEmailRegisterRequest): OwnerResponse {
-        return ownerApi.postOwnerEmailRegister(ownerEmailRegisterRequest)
-    }
+    suspend fun postOwnerEmailRegister(ownerEmailRegisterRequest: OwnerEmailRegisterRequest): OwnerResponse = ownerApi.postOwnerEmailRegister(ownerEmailRegisterRequest)
 
-    suspend fun postOwnerRegister(ownerRegisterRequest: OwnerRegisterRequest) {
-        return ownerApi.postOwnerRegister(ownerRegisterRequest)
-    }
+    suspend fun postOwnerRegister(ownerRegisterRequest: OwnerRegisterRequest) = ownerApi.postOwnerRegister(ownerRegisterRequest)
 
     // 비밀번호 변경 인증번호 발송
-    suspend fun changePasswordVerificationEmail(ownerVerificationEmail: OwnerVerificationEmailRequest) {
-        return ownerApi.changePasswordVerificationEmail(ownerVerificationEmail)
-    }
+    suspend fun changePasswordVerificationEmail(ownerVerificationEmail: OwnerVerificationEmailRequest) = ownerApi.changePasswordVerificationEmail(ownerVerificationEmail)
 
-    suspend fun changePasswordVerificationSms(ownerVerificationSms: VerificationSmsRequest) {
-        return ownerApi.changePasswordVerificationSms(ownerVerificationSms)
-    }
+    suspend fun changePasswordVerificationSms(ownerVerificationSms: VerificationSmsRequest) = ownerApi.changePasswordVerificationSms(ownerVerificationSms)
 
     // 비밀번호 변경 인증번호 확인
-    suspend fun changePasswordVerificationCode(ownerVerificationCode: OwnerVerificationCodeRequest) {
-        return ownerApi.changePasswordVerificationCode(ownerVerificationCode)
-    }
+    suspend fun changePasswordVerificationCode(ownerVerificationCode: OwnerVerificationCodeRequest) = ownerApi.changePasswordVerificationCode(ownerVerificationCode)
 
-    suspend fun changePasswordVerificationSmsCode(ownerVerificationCode: VerificationCodeSmsRequest) {
-        return ownerApi.changePasswordVerificationCode(ownerVerificationCode)
-    }
+    suspend fun changePasswordVerificationSmsCode(ownerVerificationCode: VerificationCodeSmsRequest) = ownerApi.changePasswordVerificationCode(ownerVerificationCode)
 
     // 비밀번호 변경
-    suspend fun ownerChangePassword(ownerChangePasswordRequest: OwnerChangePasswordRequest) {
-        return ownerApi.changePassword(ownerChangePasswordRequest)
-    }
+    suspend fun ownerChangePassword(ownerChangePasswordRequest: OwnerChangePasswordRequest) = ownerApi.changePassword(ownerChangePasswordRequest)
 
-    suspend fun ownerChangePasswordSms(ownerChangePasswordSmsRequest: OwnerChangePasswordSmsRequest) {
-        return ownerApi.changePasswordSms(ownerChangePasswordSmsRequest)
-    }
+    suspend fun ownerChangePasswordSms(ownerChangePasswordSmsRequest: OwnerChangePasswordSmsRequest) = ownerApi.changePasswordSms(ownerChangePasswordSmsRequest)
 
-    suspend fun postVerificationSms(ownerVerificationSms: VerificationSmsRequest) {
-        return ownerApi.postVerificationSms(ownerVerificationSms)
-    }
+    suspend fun postVerificationSms(ownerVerificationSms: VerificationSmsRequest) = ownerApi.postVerificationSms(ownerVerificationSms)
 
     suspend fun checkExistsAccount(account: String) {
         ownerApi.checkExistsAccount(account)
     }
 
-    suspend fun postVerificationCodeSms(ownerVerificationCode: VerificationCodeSmsRequest): OwnerVerificationCodeResponse {
-        return ownerApi.postVerificationCodeSms(ownerVerificationCode)
-    }
+    suspend fun postVerificationCodeSms(ownerVerificationCode: VerificationCodeSmsRequest): OwnerVerificationCodeResponse = ownerApi.postVerificationCodeSms(ownerVerificationCode)
 
-    suspend fun getMyShopList(): List<OwnerGetStoreResponse> {
-        return ownerAuthApi.getMyShopList().shops
-    }
+    suspend fun getMyShopList(): List<OwnerGetStoreResponse> = ownerAuthApi.getMyShopList().shops
 
-    suspend fun getOwnerShopInfo(storeUid: Int): StoreRegisterResponse {
-        return ownerAuthApi.getOwnerShopInfo(storeUid)
-    }
+    suspend fun getOwnerShopInfo(storeUid: Int): StoreRegisterResponse = ownerAuthApi.getOwnerShopInfo(storeUid)
 
-    suspend fun getOwnerShopMenus(storeUid: Int): StoreMenuResponse {
-        return ownerAuthApi.getOwnerShopMenus(storeUid)
-    }
+    suspend fun getOwnerShopMenus(storeUid: Int): StoreMenuResponse = ownerAuthApi.getOwnerShopMenus(storeUid)
 
-    suspend fun getOwnerShopEvents(storeUid: Int): StoreDetailEventResponse {
-        return ownerAuthApi.getOwnerShopEvents(storeUid)
-    }
+    suspend fun getOwnerShopEvents(storeUid: Int): StoreDetailEventResponse = ownerAuthApi.getOwnerShopEvents(storeUid)
 
     suspend fun postStoreRegister(storeRegisterResponse: StoreRegisterResponse) {
         ownerAuthApi.postMyStore(storeRegisterResponse)
@@ -111,13 +79,9 @@ class OwnerRemoteDataSource(
     suspend fun putStoreModifiedMenu(
         menuId: Int,
         storeMenuRegisterResponse: StoreMenuRegisterResponse
-    ) {
-        return ownerAuthApi.putShopModifiedMenu(menuId, storeMenuRegisterResponse)
-    }
+    ) = ownerAuthApi.putShopModifiedMenu(menuId, storeMenuRegisterResponse)
 
-    suspend fun getStoreMenuInfo(menuId: Int): StoreMenuInfoResponse {
-        return ownerAuthApi.getMenuInfo(menuId)
-    }
+    suspend fun getStoreMenuInfo(menuId: Int): StoreMenuInfoResponse = ownerAuthApi.getMenuInfo(menuId)
 
     suspend fun deleteOwnerShopEvent(
         storeUid: Int,

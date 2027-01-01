@@ -11,7 +11,5 @@ class UpdateStudentAcademicInfoUseCase @Inject constructor(
         department: String,
         major: String?,
         studentNumber: String?
-    ): Result<StudentAcademicInfo> {
-        return userRepository.updateStudentAcademicInfo(department, major, studentNumber)
-    }
+    ): Result<StudentAcademicInfo> = userRepository.updateStudentAcademicInfo(department, major, studentNumber)
 }

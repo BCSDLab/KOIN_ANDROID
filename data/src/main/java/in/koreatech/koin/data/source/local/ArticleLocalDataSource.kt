@@ -8,9 +8,7 @@ import kotlinx.coroutines.flow.Flow
 class ArticleLocalDataSource @Inject constructor(
     private val articleDataStore: ArticleDataStore
 ) {
-    fun fetchSearchHistory(): Flow<List<String>> {
-        return articleDataStore.fetchSearchHistory()
-    }
+    fun fetchSearchHistory(): Flow<List<String>> = articleDataStore.fetchSearchHistory()
 
     suspend fun saveSearchHistory(keyword: String) {
         articleDataStore.saveSearchHistory(keyword)
@@ -24,9 +22,7 @@ class ArticleLocalDataSource @Inject constructor(
         articleDataStore.clearSearchHistory()
     }
 
-    suspend fun fetchMyKeyword(type: KeywordType): List<String> {
-        return articleDataStore.fetchMyKeyword(type)
-    }
+    suspend fun fetchMyKeyword(type: KeywordType): List<String> = articleDataStore.fetchMyKeyword(type)
 
     suspend fun saveKeyword(type: KeywordType, keyword: String) {
         articleDataStore.saveKeyword(type, keyword)
@@ -36,9 +32,7 @@ class ArticleLocalDataSource @Inject constructor(
         articleDataStore.deleteKeyword(type, keyword)
     }
 
-    suspend fun fetchKeywordNotiIndex(): Int {
-        return articleDataStore.fetchKeywordNotiIndex()
-    }
+    suspend fun fetchKeywordNotiIndex(): Int = articleDataStore.fetchKeywordNotiIndex()
 
     suspend fun saveKeywordNotiIndex() {
         articleDataStore.saveKeywordNotiIndex()

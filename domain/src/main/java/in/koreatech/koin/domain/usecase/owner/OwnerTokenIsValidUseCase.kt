@@ -6,7 +6,5 @@ import javax.inject.Inject
 class OwnerTokenIsValidUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    operator fun invoke(): Boolean {
-        return userRepository.ownerTokenIsValid()
-    }
+    operator fun invoke(): Boolean = userRepository.ownerTokenIsValid()
 }

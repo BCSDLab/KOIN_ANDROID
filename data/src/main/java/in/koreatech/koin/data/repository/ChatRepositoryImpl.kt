@@ -38,75 +38,55 @@ import timber.log.Timber
 class ChatRepositoryImpl @Inject constructor(
     private val chatRemoteDataSource: ChatRemoteDataSource
 ) : ChatRepository {
-    override suspend fun connectWS(): Result<Unit> {
-        return chatRemoteDataSource.connectWS()
-    }
+    override suspend fun connectWS(): Result<Unit> = chatRemoteDataSource.connectWS()
 
-    override suspend fun disconnectWS(): Result<Unit> {
-        return chatRemoteDataSource.disconnectWS()
-    }
+    override suspend fun disconnectWS(): Result<Unit> = chatRemoteDataSource.disconnectWS()
 
-    override fun observeConnectionState(): Flow<ChatConnectionState> {
-        return chatRemoteDataSource.connectionState.map { it.toChatConnectionState() }
+    override fun observeConnectionState(): Flow<ChatConnectionState> = chatRemoteDataSource.connectionState.map { it.toChatConnectionState() }
+
+    @Deprecated("")
+    override suspend fun getChatRoomList(): Flow<List<ChatListItem>> = flow {
+        emit(chatRemoteDataSource.getChatRoomList().map { it.toChatListItem() })
     }
 
     @Deprecated("")
-    override suspend fun getChatRoomList(): Flow<List<ChatListItem>> {
-        return flow {
-            emit(chatRemoteDataSource.getChatRoomList().map { it.toChatListItem() })
-        }
-    }
-
-    @Deprecated("")
-    override suspend fun getChatRoomFromArticleId(articleId: Int): Result<ChatRoom> {
-        return suspendRunCatching {
-            chatRemoteDataSource.getChatRoomFromArticleId(articleId).toChatRoom()
-        }.mapHttpFailure {
-            on(403) throws KoinChatException.BlockedException()
-        }
+    override suspend fun getChatRoomFromArticleId(articleId: Int): Result<ChatRoom> = suspendRunCatching {
+        chatRemoteDataSource.getChatRoomFromArticleId(articleId).toChatRoom()
+    }.mapHttpFailure {
+        on(403) throws KoinChatException.BlockedException()
     }
 
     @Deprecated("")
     override suspend fun getChatRoom(
         articleId: Int,
         chatRoomId: Int
-    ): Result<ChatRoom> {
-        return suspendRunCatching {
-            chatRemoteDataSource.getChatRoom(articleId, chatRoomId).toChatRoom()
-        }
+    ): Result<ChatRoom> = suspendRunCatching {
+        chatRemoteDataSource.getChatRoom(articleId, chatRoomId).toChatRoom()
     }
 
     @Deprecated("")
     override suspend fun getChatMessages(
         articleId: Int,
         chatRoomId: Int
-    ): Result<List<ChatMessage>> {
-        return suspendRunCatching {
-            chatRemoteDataSource.getChatMessages(articleId, chatRoomId).map { it.toChatMessage() }
-        }
+    ): Result<List<ChatMessage>> = suspendRunCatching {
+        chatRemoteDataSource.getChatMessages(articleId, chatRoomId).map { it.toChatMessage() }
     }
 
     @Deprecated("")
     override fun subscribeChatRoom(
         articleId: Int,
         chatRoomId: Int
-    ): Flow<ChatMessage> {
-        return chatRemoteDataSource.subscribeChatRoom(articleId, chatRoomId).map { it.toChatMessage() }
-    }
+    ): Flow<ChatMessage> = chatRemoteDataSource.subscribeChatRoom(articleId, chatRoomId).map { it.toChatMessage() }
 
     @Deprecated("")
-    override fun subscribeChatList(userId: Int): Flow<List<ChatListItem>> {
-        return chatRemoteDataSource.subscribeChatList(userId).map { it.map { it.toChatListItem() } }
-    }
+    override fun subscribeChatList(userId: Int): Flow<List<ChatListItem>> = chatRemoteDataSource.subscribeChatList(userId).map { it.map { it.toChatListItem() } }
 
     @Deprecated("")
     override suspend fun sendMessage(
         articleId: Int,
         chatRoomId: Int,
         message: ChatMessage
-    ): Result<Unit> {
-        return chatRemoteDataSource.sendMessage(articleId, chatRoomId, message.toChatMessageRequest())
-    }
+    ): Result<Unit> = chatRemoteDataSource.sendMessage(articleId, chatRoomId, message.toChatMessageRequest())
 
     override fun getLostItemChatRoomList(): Flow<List<ChatRoomInfo>> = flow {
         emit(loadChatList())
@@ -150,16 +130,14 @@ class ChatRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun subscribeChatRooms(): Flow<List<ChatRoomInfo>> {
-        return flow {
-            while (currentCoroutineContext().isActive) {
-                val result = getChatRooms(null)
-                result.onFailure { Timber.e(it, "Failed to load chat list") }
-                result.getOrNull()?.let { emit(it) }
-                delay(CHAT_LIST_REFRESH_INTERVAL_MS)
-            }
-        }.distinctUntilChanged()
-    }
+    override fun subscribeChatRooms(): Flow<List<ChatRoomInfo>> = flow {
+        while (currentCoroutineContext().isActive) {
+            val result = getChatRooms(null)
+            result.onFailure { Timber.e(it, "Failed to load chat list") }
+            result.getOrNull()?.let { emit(it) }
+            delay(CHAT_LIST_REFRESH_INTERVAL_MS)
+        }
+    }.distinctUntilChanged()
 
     override suspend fun sendLostItemChatMessage(
         articleId: Int,
@@ -175,9 +153,7 @@ class ChatRepositoryImpl @Inject constructor(
     override suspend fun blockUser(
         articleId: Int,
         chatRoomId: Int
-    ): Result<Unit> {
-        return chatRemoteDataSource.blockUser(articleId, chatRoomId)
-    }
+    ): Result<Unit> = chatRemoteDataSource.blockUser(articleId, chatRoomId)
 
     override suspend fun getChatRooms(domainType: ChatDomainType?): Result<List<ChatRoomInfo>> = suspendRunCatching {
         chatRemoteDataSource.getChatRooms(domainType?.name).map { it.toChatRoomInfo() }
@@ -196,8 +172,7 @@ class ChatRepositoryImpl @Inject constructor(
         chatRemoteDataSource.getChatRoomMessages(roomId, afterMessageId, beforeMessageId, limit).map { it.toChatRoomMessage() }
     }.mapChatFailure()
 
-    override suspend fun subscribeChatRoomEvents(roomId: String): Flow<ChatRoomEvent> =
-        chatRemoteDataSource.subscribeChatRoomEvents(roomId).map { it.toChatRoomEvent() }
+    override suspend fun subscribeChatRoomEvents(roomId: String): Flow<ChatRoomEvent> = chatRemoteDataSource.subscribeChatRoomEvents(roomId).map { it.toChatRoomEvent() }
 
     override suspend fun sendChatMessage(roomId: String, content: String, isImage: Boolean): Result<ChatRoomMessage> = suspendRunCatching {
         chatRemoteDataSource.sendChatMessage(roomId, SendChatMessageRequest(content, isImage)).toChatRoomMessage()
@@ -225,10 +200,9 @@ class ChatRepositoryImpl @Inject constructor(
             .map { it.toChatRoomInfo() }
     }.mapChatFailure().getOrThrow()
 
-    private suspend fun findLostItemRoom(articleId: Int, chatRoomId: Int): ChatRoomInfoResponse =
-        chatRemoteDataSource.getChatRooms(ChatDomainType.LOST_ITEM.name)
-            .singleOrNull { it.domainType == ChatDomainType.LOST_ITEM.name && it.contextId == articleId && it.chatRoomId == chatRoomId }
-            ?: throw KoinChatException.RoomNotFoundException()
+    private suspend fun findLostItemRoom(articleId: Int, chatRoomId: Int): ChatRoomInfoResponse = chatRemoteDataSource.getChatRooms(ChatDomainType.LOST_ITEM.name)
+        .singleOrNull { it.domainType == ChatDomainType.LOST_ITEM.name && it.contextId == articleId && it.chatRoomId == chatRoomId }
+        ?: throw KoinChatException.RoomNotFoundException()
 
     private suspend fun resolveLostItemRoomInfo(articleId: Int): ChatRoomInfoResponse {
         val existing = chatRemoteDataSource.getChatRooms(ChatDomainType.LOST_ITEM.name)
@@ -253,13 +227,11 @@ class ChatRepositoryImpl @Inject constructor(
         on(403, "FORBIDDEN_BLOCKED_USER") throws KoinChatException.BlockedException()
     }
 
-    private fun KoinStompConnectionState.toChatConnectionState(): ChatConnectionState {
-        return when (this) {
-            is KoinStompConnectionState.Connecting -> ChatConnectionState.CONNECTING
-            is KoinStompConnectionState.Connected -> ChatConnectionState.CONNECTED
-            is KoinStompConnectionState.Reconnecting -> ChatConnectionState.RECONNECTING
-            is KoinStompConnectionState.Disconnected -> ChatConnectionState.DISCONNECTED
-        }
+    private fun KoinStompConnectionState.toChatConnectionState(): ChatConnectionState = when (this) {
+        is KoinStompConnectionState.Connecting -> ChatConnectionState.CONNECTING
+        is KoinStompConnectionState.Connected -> ChatConnectionState.CONNECTED
+        is KoinStompConnectionState.Reconnecting -> ChatConnectionState.RECONNECTING
+        is KoinStompConnectionState.Disconnected -> ChatConnectionState.DISCONNECTED
     }
 
     private companion object {

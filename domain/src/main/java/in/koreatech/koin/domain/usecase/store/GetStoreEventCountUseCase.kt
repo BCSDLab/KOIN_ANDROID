@@ -6,7 +6,5 @@ import javax.inject.Inject
 class GetStoreEventCountUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(): Result<Int> {
-        return storeRepository.getStoreEventCount()
-    }
+    suspend operator fun invoke(): Result<Int> = storeRepository.getStoreEventCount()
 }

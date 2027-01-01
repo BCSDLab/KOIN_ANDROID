@@ -24,9 +24,7 @@ object ImageUtil {
         height: Int = 0,
         format: ImageFormat = ImageFormat.WEBP,
         @IntRange(from = 0, to = 100) quality: Int = 100
-    ): String {
-        return "$imageUrl?w=$width&h=$height&format=${format.name}&q=$quality"
-    }
+    ): String = "$imageUrl?w=$width&h=$height&format=${format.name}&q=$quality"
 }
 
 enum class ImageFormat {

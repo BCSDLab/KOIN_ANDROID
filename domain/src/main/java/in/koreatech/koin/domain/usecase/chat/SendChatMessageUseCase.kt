@@ -7,6 +7,5 @@ import javax.inject.Inject
 class SendChatMessageUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(roomId: String, content: String, isImage: Boolean): Result<ChatRoomMessage> =
-        chatRepository.sendChatMessage(roomId, content, isImage)
+    suspend operator fun invoke(roomId: String, content: String, isImage: Boolean): Result<ChatRoomMessage> = chatRepository.sendChatMessage(roomId, content, isImage)
 }

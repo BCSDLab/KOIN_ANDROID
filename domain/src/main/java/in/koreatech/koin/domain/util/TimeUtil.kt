@@ -27,46 +27,30 @@ object TimeUtil {
     private val dateWithDayFormatter by lazy { DateTimeFormatter.ofPattern(DATE_WITH_DAY_PATTERN, Locale.getDefault()) }
     private val koreanDateFormatter by lazy { DateTimeFormatter.ofPattern(KOREAN_DATE_PATTERN, Locale.getDefault()) }
 
-    fun getCurrentTime(): Date {
-        return Date()
-    }
+    fun getCurrentTime(): Date = Date()
 
     fun isWeekend(dateString: String): Boolean {
         val dayOfWeek = parseDate(dateString).dayOfWeek
         return dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY
     }
 
-    fun getNextDayDate(date: Date): Date {
-        return date.toLocalDate().plusDays(1).toStartOfDayDate()
+    fun getNextDayDate(date: Date): Date = date.toLocalDate().plusDays(1).toStartOfDayDate()
+
+    fun getPreviousDayDate(date: Date): Date = date.toLocalDate().minusDays(1).toStartOfDayDate()
+
+    fun dateFormatToYYYYMMDD(date: Date): String = date.toLocalDate().format(dateFormatter)
+
+    fun dateFormatToYYMMDD(date: Date): String = date.toLocalDate().format(compactDateFormatter)
+
+    fun dateFormatToMMDDEE(date: Date): String = date.toLocalDate().format(dateWithDayFormatter)
+
+    fun stringToDateYYYYMMDD(date: String): Date = try {
+        parseDate(date).toStartOfDayDate()
+    } catch (_: DateTimeParseException) {
+        stringToDateYYMMDD(date)
     }
 
-    fun getPreviousDayDate(date: Date): Date {
-        return date.toLocalDate().minusDays(1).toStartOfDayDate()
-    }
-
-    fun dateFormatToYYYYMMDD(date: Date): String {
-        return date.toLocalDate().format(dateFormatter)
-    }
-
-    fun dateFormatToYYMMDD(date: Date): String {
-        return date.toLocalDate().format(compactDateFormatter)
-    }
-
-    fun dateFormatToMMDDEE(date: Date): String {
-        return date.toLocalDate().format(dateWithDayFormatter)
-    }
-
-    fun stringToDateYYYYMMDD(date: String): Date {
-        return try {
-            parseDate(date).toStartOfDayDate()
-        } catch (_: DateTimeParseException) {
-            stringToDateYYMMDD(date)
-        }
-    }
-
-    fun stringToDateYYMMDD(date: String): Date {
-        return LocalDate.parse(date, compactDateFormatter).toStartOfDayDate()
-    }
+    fun stringToDateYYMMDD(date: String): Date = LocalDate.parse(date, compactDateFormatter).toStartOfDayDate()
 
     fun compareWithCurrentTime(time: String): Long { // HH:mm
         val now = LocalDateTime.now()
@@ -74,35 +58,23 @@ object TimeUtil {
         return Duration.between(now, compareDateTime).toMillis()
     }
 
-    fun formatDateToKorean(dateString: String): String {
-        return parseDate(dateString).format(koreanDateFormatter)
-    }
+    fun formatDateToKorean(dateString: String): String = parseDate(dateString).format(koreanDateFormatter)
 
     fun getDateDifferenceInDays(
         date1: Date,
         date2: Date
-    ): Int {
-        return ChronoUnit.DAYS.between(date2.toLocalDate(), date1.toLocalDate()).toInt()
-    }
+    ): Int = ChronoUnit.DAYS.between(date2.toLocalDate(), date1.toLocalDate()).toInt()
 
-    fun isToday(dateString: String): Boolean {
-        return parseDate(dateString) == LocalDate.now()
-    }
+    fun isToday(dateString: String): Boolean = parseDate(dateString) == LocalDate.now()
 
-    fun isTomorrow(dateString: String): Boolean {
-        return parseDate(dateString) == LocalDate.now().plusDays(1)
-    }
+    fun isTomorrow(dateString: String): Boolean = parseDate(dateString) == LocalDate.now().plusDays(1)
 
     private fun parseDate(date: String): LocalDate {
         val dateOnly = date.substringBefore('T').substringBefore(' ')
         return LocalDate.parse(dateOnly, dateParser)
     }
 
-    private fun Date.toLocalDate(): LocalDate {
-        return Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate()
-    }
+    private fun Date.toLocalDate(): LocalDate = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate()
 
-    private fun LocalDate.toStartOfDayDate(): Date {
-        return Date.from(atStartOfDay(ZoneId.systemDefault()).toInstant())
-    }
+    private fun LocalDate.toStartOfDayDate(): Date = Date.from(atStartOfDay(ZoneId.systemDefault()).toInstant())
 }

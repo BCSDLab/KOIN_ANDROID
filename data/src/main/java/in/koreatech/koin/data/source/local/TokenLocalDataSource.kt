@@ -45,86 +45,74 @@ class TokenLocalDataSource @Inject constructor(
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
 
-    suspend fun saveAccessToken(accessToken: String) =
-        withContext(dispatchersIO) {
-            with(sharedPreferences.edit()) {
-                putString(SHARED_PREF_KEY, accessToken)
-                apply()
-            }
+    suspend fun saveAccessToken(accessToken: String) = withContext(dispatchersIO) {
+        with(sharedPreferences.edit()) {
+            putString(SHARED_PREF_KEY, accessToken)
+            apply()
         }
+    }
 
-    suspend fun saveRefreshToken(refreshToken: String) =
-        withContext(dispatchersIO) {
-            with(sharedPreferences.edit()) {
-                putString(SHARED_PREF_REFRESH_KEY, refreshToken)
-                apply()
-            }
+    suspend fun saveRefreshToken(refreshToken: String) = withContext(dispatchersIO) {
+        with(sharedPreferences.edit()) {
+            putString(SHARED_PREF_REFRESH_KEY, refreshToken)
+            apply()
         }
+    }
 
-    suspend fun saveAccessHistoryId(accessHistoryId: String) =
-        withContext(dispatchersIO) {
-            with(sharedHistoryPreferences.edit()) {
-                putString(SHARED_PREF_HISTORY_KEY, accessHistoryId)
-                apply()
-            }
+    suspend fun saveAccessHistoryId(accessHistoryId: String) = withContext(dispatchersIO) {
+        with(sharedHistoryPreferences.edit()) {
+            putString(SHARED_PREF_HISTORY_KEY, accessHistoryId)
+            apply()
         }
+    }
 
-    suspend fun getAccessToken(): String? =
-        withContext(dispatchersIO) {
-            sharedPreferences.getString(SHARED_PREF_KEY, null)
-        }
+    suspend fun getAccessToken(): String? = withContext(dispatchersIO) {
+        sharedPreferences.getString(SHARED_PREF_KEY, null)
+    }
 
-    suspend fun getRefreshToken(): String? =
-        withContext(dispatchersIO) {
-            sharedPreferences.getString(SHARED_PREF_REFRESH_KEY, null)
-        }
+    suspend fun getRefreshToken(): String? = withContext(dispatchersIO) {
+        sharedPreferences.getString(SHARED_PREF_REFRESH_KEY, null)
+    }
 
-    suspend fun getAccessHistoryId(): String? =
-        withContext(dispatchersIO) {
-            sharedHistoryPreferences.getString(SHARED_PREF_HISTORY_KEY, null)
-        }
+    suspend fun getAccessHistoryId(): String? = withContext(dispatchersIO) {
+        sharedHistoryPreferences.getString(SHARED_PREF_HISTORY_KEY, null)
+    }
 
-    suspend fun removeAccessToken() =
-        withContext(dispatchersIO) {
-            with(sharedPreferences.edit()) {
-                remove(SHARED_PREF_KEY)
-                apply()
-            }
+    suspend fun removeAccessToken() = withContext(dispatchersIO) {
+        with(sharedPreferences.edit()) {
+            remove(SHARED_PREF_KEY)
+            apply()
         }
+    }
 
-    suspend fun saveOwnerAccessToken(accessToken: String) =
-        with(Dispatchers.IO) {
-            with(sharedOwnerPreferences.edit()) {
-                putString(OWNER_SHARED_PREF_FILENAME, accessToken)
-                apply()
-            }
+    suspend fun saveOwnerAccessToken(accessToken: String) = with(Dispatchers.IO) {
+        with(sharedOwnerPreferences.edit()) {
+            putString(OWNER_SHARED_PREF_FILENAME, accessToken)
+            apply()
         }
+    }
 
-    suspend fun getOwnerAccessToken(): String? =
-        withContext(Dispatchers.IO) {
-            sharedOwnerPreferences.getString(OWNER_SHARED_PREF_FILENAME, null)
-        }
+    suspend fun getOwnerAccessToken(): String? = withContext(Dispatchers.IO) {
+        sharedOwnerPreferences.getString(OWNER_SHARED_PREF_FILENAME, null)
+    }
 
-    suspend fun removeOwnerAccessToken() =
-        withContext(Dispatchers.IO) {
-            with(sharedOwnerPreferences.edit()) {
-                remove(OWNER_SHARED_PREF_FILENAME)
-                apply()
-            }
+    suspend fun removeOwnerAccessToken() = withContext(Dispatchers.IO) {
+        with(sharedOwnerPreferences.edit()) {
+            remove(OWNER_SHARED_PREF_FILENAME)
+            apply()
         }
+    }
 
-    suspend fun removeRefreshToken() =
-        withContext(dispatchersIO) {
-            with(sharedPreferences.edit()) {
-                remove(SHARED_PREF_REFRESH_KEY)
-                apply()
-            }
+    suspend fun removeRefreshToken() = withContext(dispatchersIO) {
+        with(sharedPreferences.edit()) {
+            remove(SHARED_PREF_REFRESH_KEY)
+            apply()
         }
+    }
 
-    suspend fun getDeviceToken(): String? =
-        withContext(dispatchersIO) {
-            sharedPreferences.getString(SHARED_DEVICE_KEY, null)
-        }
+    suspend fun getDeviceToken(): String? = withContext(dispatchersIO) {
+        sharedPreferences.getString(SHARED_DEVICE_KEY, null)
+    }
 
     fun saveDeviceToken(token: String) {
         with(sharedPreferences.edit()) {
@@ -133,13 +121,12 @@ class TokenLocalDataSource @Inject constructor(
         }
     }
 
-    suspend fun removeDeviceToken() =
-        withContext(dispatchersIO) {
-            with(sharedPreferences.edit()) {
-                remove(SHARED_DEVICE_KEY)
-                apply()
-            }
+    suspend fun removeDeviceToken() = withContext(dispatchersIO) {
+        with(sharedPreferences.edit()) {
+            remove(SHARED_DEVICE_KEY)
+            apply()
         }
+    }
 
     companion object {
         private const val SHARED_PREF_FILENAME = "token"

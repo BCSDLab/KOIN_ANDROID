@@ -11,10 +11,9 @@ import kotlinx.coroutines.flow.map
 class TimetableDataStore @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
-    fun getString(key: String): Flow<String> =
-        dataStore.data.map { preferences ->
-            preferences[stringPreferencesKey(key)] ?: ""
-        }
+    fun getString(key: String): Flow<String> = dataStore.data.map { preferences ->
+        preferences[stringPreferencesKey(key)] ?: ""
+    }
 
     suspend fun putString(
         key: String,

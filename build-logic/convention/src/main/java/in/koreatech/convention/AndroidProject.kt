@@ -6,31 +6,27 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.plugins.ExtensionAware
 
 internal fun configureAndroidProject(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
 ) {
-    (commonExtension as? ApplicationExtension)?.let {
-        it.defaultConfig.targetSdk = 36
-    }
+    if (commonExtension is ApplicationExtension) {
+        commonExtension.apply {
+            compileSdk = 36
+            defaultConfig {
+                minSdk = 28
+                targetSdk = 36
+                testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+                vectorDrawables.useSupportLibrary = true
+            }
 
-    commonExtension.apply {
-        compileSdk = 36
-        (this as? ApplicationExtension)?.let {
-            it.defaultConfig.targetSdk = 36
-        }
-        defaultConfig {
-            minSdk = 28
-            testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-            vectorDrawables.useSupportLibrary = true
-        }
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
 
-        compileOptions {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
-        }
-
-        buildTypes {
-            create("qa") {
-                matchingFallbacks += listOf("debug")
+            buildTypes {
+                create("qa") {
+                    matchingFallbacks += listOf("debug")
+                }
             }
         }
     }

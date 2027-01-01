@@ -37,22 +37,18 @@ class TimetableRemoteDataSource @Inject constructor(
 
     suspend fun getAllFrames(): List<TimetableFramesResponseV3> = timetableAuthApi.getAllFramesV3()
 
-    suspend fun putTimetableRegularLecture(lecture: TimetableRegularLectureRequest): TimetableLecturesResponseV3 =
-        timetableAuthApi.editTimetableRegularLecture(lecture)
+    suspend fun putTimetableRegularLecture(lecture: TimetableRegularLectureRequest): TimetableLecturesResponseV3 = timetableAuthApi.editTimetableRegularLecture(lecture)
 
-    suspend fun putTimetableCustomLecture(lecture: TimetableCustomLectureRequest): TimetableLecturesResponseV3 =
-        timetableAuthApi.editTimetableCustomLecture(lecture)
+    suspend fun putTimetableCustomLecture(lecture: TimetableCustomLectureRequest): TimetableLecturesResponseV3 = timetableAuthApi.editTimetableCustomLecture(lecture)
 
     suspend fun putTimetableFrame(
         id: Int,
         frame: TimetableFrameUpdateRequestV3
     ): List<TimetableFrameResponseV3> = timetableAuthApi.editFrame(id, frame)
 
-    suspend fun postTimetableRegularLecture(lecture: TimetableRegularLectureCreateRequest): TimetableLecturesResponseV3 =
-        timetableAuthApi.addRegularLectureOnTimetable(lecture)
+    suspend fun postTimetableRegularLecture(lecture: TimetableRegularLectureCreateRequest): TimetableLecturesResponseV3 = timetableAuthApi.addRegularLectureOnTimetable(lecture)
 
-    suspend fun postTimetableCustomLecture(lecture: TimetableCustomLectureRequest): TimetableLecturesResponseV3 =
-        timetableAuthApi.addCustomLectureOnTimetable(lecture)
+    suspend fun postTimetableCustomLecture(lecture: TimetableCustomLectureRequest): TimetableLecturesResponseV3 = timetableAuthApi.addCustomLectureOnTimetable(lecture)
 
     suspend fun postTimetableFrame(frame: TimetableFrameCreateRequestV3): List<TimetableFrameResponseV3> = timetableAuthApi.createFrame(frame)
 

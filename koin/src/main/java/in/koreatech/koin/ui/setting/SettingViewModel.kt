@@ -21,9 +21,9 @@ class SettingViewModel @Inject constructor(
         MutableStateFlow(VersionState.Init)
     val versionState: StateFlow<VersionState> get() = _versionState.asStateFlow()
 
-    private val _userInfo: MutableStateFlow<User> = MutableStateFlow(User.Anonymous)
+    private val userInfo: MutableStateFlow<User> = MutableStateFlow(User.Anonymous)
 
-    val isLoggedIn: Boolean get() = _userInfo.value.isStudent || _userInfo.value.isGeneral
+    val isLoggedIn: Boolean get() = userInfo.value.isStudent || userInfo.value.isGeneral
 
     init {
         fetchVersion()
@@ -34,7 +34,7 @@ class SettingViewModel @Inject constructor(
         viewModelScope.launch {
             getUserInfoUseCase()
                 .onSuccess {
-                    _userInfo.value = it
+                    userInfo.value = it
                 }
         }
     }

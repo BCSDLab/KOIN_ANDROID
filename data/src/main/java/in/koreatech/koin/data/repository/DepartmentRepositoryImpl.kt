@@ -15,21 +15,17 @@ class DepartmentRepositoryImpl @Inject constructor(
     private val departmentRemoteDataSource: DepartmentRemoteDataSource
 ) : DepartmentRepository {
 
-    override suspend fun getDepartmentContacts(keyword: String?): Result<DepartmentContacts> {
-        return suspendRunCatching {
-            departmentRemoteDataSource.getDepartmentContacts(keyword).toDepartmentContacts()
-        }
+    override suspend fun getDepartmentContacts(keyword: String?): Result<DepartmentContacts> = suspendRunCatching {
+        departmentRemoteDataSource.getDepartmentContacts(keyword).toDepartmentContacts()
     }
 
     override suspend fun getDepartmentContactsByCategory(
         category: String,
         keyword: String?
-    ): Result<DepartmentContactsByCategory> {
-        return suspendRunCatching {
-            departmentRemoteDataSource.getDepartmentContactsByCategory(category, keyword)
-                .toDepartmentContactsByCategory()
-        }.mapHttpFailure {
-            on(404) throws KoinDepartmentException.DepartmentNotFoundException()
-        }
+    ): Result<DepartmentContactsByCategory> = suspendRunCatching {
+        departmentRemoteDataSource.getDepartmentContactsByCategory(category, keyword)
+            .toDepartmentContactsByCategory()
+    }.mapHttpFailure {
+        on(404) throws KoinDepartmentException.DepartmentNotFoundException()
     }
 }

@@ -6,8 +6,6 @@ import javax.inject.Inject
 class CheckEmailValidationUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(email: String): Result<Boolean> {
-        return userRepository.isUserEmailDuplicated(email)
-    }
+    suspend operator fun invoke(email: String): Result<Boolean> = userRepository.isUserEmailDuplicated(email)
 }
 // TODO: Remove after new sign up release

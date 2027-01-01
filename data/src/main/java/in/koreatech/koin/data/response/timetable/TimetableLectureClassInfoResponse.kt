@@ -10,9 +10,8 @@ data class TimetableLectureClassInfoResponse(
     @SerializedName("class_place")
     val classPlace: String?
 ) {
-    fun toTimetableLectureClassInfo() =
-        TimetableLectureClassInfo(
-            classTime = classTime ?: emptyList(),
-            classPlace = classPlace ?: ""
-        )
+    fun toTimetableLectureClassInfo() = TimetableLectureClassInfo(
+        classTime = classTime ?: emptyList(),
+        classPlace = classPlace ?: ""
+    )
 }

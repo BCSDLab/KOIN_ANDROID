@@ -18,24 +18,19 @@ class BannerRepositoryImpl @Inject constructor(
     override suspend fun getBannersByCategory(
         categoryId: Int,
         platform: String
-    ): Flow<List<Banner>> {
-        return flow {
-            emit(
-                bannerRemoteDataSource.getBannersByCategory(categoryId, platform).banners.toListOfBanner()
-            )
-        }
+    ): Flow<List<Banner>> = flow {
+        emit(
+            bannerRemoteDataSource.getBannersByCategory(categoryId, platform).banners.toListOfBanner()
+        )
     }
 
-    override suspend fun getBannerCategories(): Flow<List<BannerCategory>> {
-        return flow {
-            emit(
-                bannerRemoteDataSource.getBannerCategories().categories.toListOfBannerCategory()
-            )
-        }
+    override suspend fun getBannerCategories(): Flow<List<BannerCategory>> = flow {
+        emit(
+            bannerRemoteDataSource.getBannerCategories().categories.toListOfBannerCategory()
+        )
     }
 
-    override suspend fun getBannerRefusalDate(): Int =
-        bannerLocalDataSource.getBannerRefusalDate()
+    override suspend fun getBannerRefusalDate(): Int = bannerLocalDataSource.getBannerRefusalDate()
 
     override suspend fun saveBannerRefusalDate(date: Int) {
         bannerLocalDataSource.saveBannerRefusalDate(date)

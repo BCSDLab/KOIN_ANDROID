@@ -9,7 +9,5 @@ class DeleteClubQnaUseCase @Inject constructor(
     suspend operator fun invoke(
         clubId: Int,
         qnaId: Int
-    ): Result<Unit> {
-        return clubRepository.deleteClubQna(clubId, qnaId)
-    }
+    ): Result<Unit> = clubRepository.deleteClubQna(clubId, qnaId)
 }

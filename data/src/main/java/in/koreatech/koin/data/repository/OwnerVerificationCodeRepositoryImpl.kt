@@ -15,35 +15,31 @@ class OwnerVerificationCodeRepositoryImpl @Inject constructor(
     override suspend fun compareVerificationCode(
         address: String,
         verificationCode: String
-    ): Result<OwnerAuthToken?> {
-        return try {
-            val tempToken =
-                ownerRemoteDataSource.postVerificationCode(
-                    OwnerVerificationCodeRequest(
-                        address = address,
-                        certificationCode = verificationCode
-                    )
+    ): Result<OwnerAuthToken?> = try {
+        val tempToken =
+            ownerRemoteDataSource.postVerificationCode(
+                OwnerVerificationCodeRequest(
+                    address = address,
+                    certificationCode = verificationCode
                 )
+            )
 
-            Result.success(tempToken.toAuthToken())
-        } catch (e: HttpException) {
-            Result.failure(e)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+        Result.success(tempToken.toAuthToken())
+    } catch (e: HttpException) {
+        Result.failure(e)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 
     override suspend fun verifySmsCode(
         phoneNumber: String,
         verificationCode: String
-    ): OwnerAuthToken {
-        return OwnerAuthToken(
-            ownerRemoteDataSource.postVerificationCodeSms(
-                VerificationCodeSmsRequest(
-                    phoneNumber = phoneNumber,
-                    certificationCode = verificationCode
-                )
-            ).token
-        )
-    }
+    ): OwnerAuthToken = OwnerAuthToken(
+        ownerRemoteDataSource.postVerificationCodeSms(
+            VerificationCodeSmsRequest(
+                phoneNumber = phoneNumber,
+                certificationCode = verificationCode
+            )
+        ).token
+    )
 }

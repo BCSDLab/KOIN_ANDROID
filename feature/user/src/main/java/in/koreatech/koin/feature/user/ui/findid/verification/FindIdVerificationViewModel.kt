@@ -34,7 +34,8 @@ class FindIdVerificationViewModel @Inject constructor(
     private val verifySmsCodeUseCase: VerifySmsCodeUseCase,
     private val findLoginIdByEmail: FindLoginIdByEmail,
     private val findLoginIdBySms: FindLoginIdBySms
-) : ViewModel(), ContainerHost<FindIdVerificationState, FindIdVerificationSideEffect> {
+) : ViewModel(),
+    ContainerHost<FindIdVerificationState, FindIdVerificationSideEffect> {
     override val container = container<FindIdVerificationState, FindIdVerificationSideEffect>(FindIdVerificationState())
 
     fun updateVerificationMethod(verificationMethod: String) = blockingIntent {

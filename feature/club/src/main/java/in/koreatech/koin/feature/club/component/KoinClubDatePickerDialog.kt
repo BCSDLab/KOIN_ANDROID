@@ -87,8 +87,7 @@ fun KoinClubDatePickerDialog(
     }
 }
 
-fun LocalDate.toMillis(): Long =
-    this.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
+fun LocalDate.toMillis(): Long = this.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview

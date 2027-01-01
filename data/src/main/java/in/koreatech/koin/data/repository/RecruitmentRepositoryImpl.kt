@@ -47,78 +47,64 @@ class RecruitmentRepositoryImpl @Inject constructor(
         sort: String?,
         page: Int,
         limit: Int
-    ): Result<Recruitments> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.getRecruitments(
-                keyword = keyword,
-                status = status,
-                categories = categories,
-                meetingType = meetingType,
-                sort = sort,
-                page = page,
-                limit = limit
-            ).toRecruitments()
-        }.mapHttpFailure {
-            on(400) throws KoinRecruitmentException.InvalidRequestException()
-        }
+    ): Result<Recruitments> = suspendRunCatching {
+        recruitmentRemoteDataSource.getRecruitments(
+            keyword = keyword,
+            status = status,
+            categories = categories,
+            meetingType = meetingType,
+            sort = sort,
+            page = page,
+            limit = limit
+        ).toRecruitments()
+    }.mapHttpFailure {
+        on(400) throws KoinRecruitmentException.InvalidRequestException()
     }
 
-    override suspend fun getRecruitmentDetail(recruitmentId: Int): Result<RecruitmentDetail> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.getRecruitmentDetail(
-                recruitmentId = recruitmentId
-            ).toRecruitmentDetail()
-        }.mapHttpFailure {
-            on(404) throws KoinRecruitmentException.NotFoundException()
-        }
+    override suspend fun getRecruitmentDetail(recruitmentId: Int): Result<RecruitmentDetail> = suspendRunCatching {
+        recruitmentRemoteDataSource.getRecruitmentDetail(
+            recruitmentId = recruitmentId
+        ).toRecruitmentDetail()
+    }.mapHttpFailure {
+        on(404) throws KoinRecruitmentException.NotFoundException()
     }
 
-    override suspend fun deleteRecruitment(recruitmentId: Int): Result<Unit> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.deleteRecruitment(recruitmentId = recruitmentId)
-        }.mapHttpFailure {
-            on(401) throws KoinRecruitmentException.UnauthorizedException()
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-            on(404) throws KoinRecruitmentException.NotFoundException()
-        }
+    override suspend fun deleteRecruitment(recruitmentId: Int): Result<Unit> = suspendRunCatching {
+        recruitmentRemoteDataSource.deleteRecruitment(recruitmentId = recruitmentId)
+    }.mapHttpFailure {
+        on(401) throws KoinRecruitmentException.UnauthorizedException()
+        on(403) throws KoinRecruitmentException.ForbiddenException()
+        on(404) throws KoinRecruitmentException.NotFoundException()
     }
 
     // ↓↓↓ create/apply/profile/profilecreate 화면과 무관한 기존 메서드입니다. 손대지 않았습니다. ↓↓↓
-    override suspend fun getNotifications(page: Int, limit: Int): Result<RecruitmentNotifications> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.getNotifications(
-                page = page,
-                limit = limit
-            ).toRecruitmentNotifications()
-        }.mapHttpFailure {
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-        }
+    override suspend fun getNotifications(page: Int, limit: Int): Result<RecruitmentNotifications> = suspendRunCatching {
+        recruitmentRemoteDataSource.getNotifications(
+            page = page,
+            limit = limit
+        ).toRecruitmentNotifications()
+    }.mapHttpFailure {
+        on(403) throws KoinRecruitmentException.ForbiddenException()
     }
 
-    override suspend fun deleteAllNotifications(): Result<Unit> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.deleteAllNotifications()
-        }.mapHttpFailure {
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-        }
+    override suspend fun deleteAllNotifications(): Result<Unit> = suspendRunCatching {
+        recruitmentRemoteDataSource.deleteAllNotifications()
+    }.mapHttpFailure {
+        on(403) throws KoinRecruitmentException.ForbiddenException()
     }
 
-    override suspend fun readNotification(notificationId: Int): Result<Unit> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.readNotification(
-                notificationId = notificationId
-            )
-        }.mapHttpFailure {
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-        }
+    override suspend fun readNotification(notificationId: Int): Result<Unit> = suspendRunCatching {
+        recruitmentRemoteDataSource.readNotification(
+            notificationId = notificationId
+        )
+    }.mapHttpFailure {
+        on(403) throws KoinRecruitmentException.ForbiddenException()
     }
 
-    override suspend fun readAllNotifications(): Result<Unit> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.readAllNotifications()
-        }.mapHttpFailure {
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-        }
+    override suspend fun readAllNotifications(): Result<Unit> = suspendRunCatching {
+        recruitmentRemoteDataSource.readAllNotifications()
+    }.mapHttpFailure {
+        on(403) throws KoinRecruitmentException.ForbiddenException()
     }
 
     override suspend fun getMyRecruitmentPosts(
@@ -126,16 +112,14 @@ class RecruitmentRepositoryImpl @Inject constructor(
         sort: String,
         page: Int,
         limit: Int
-    ): Result<MyRecruitmentPosts> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource
-                .getMyRecruitmentPosts(status, sort, page, limit)
-                .toMyRecruitmentPosts()
-        }.mapHttpFailure {
-            on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException()
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException()
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-        }
+    ): Result<MyRecruitmentPosts> = suspendRunCatching {
+        recruitmentRemoteDataSource
+            .getMyRecruitmentPosts(status, sort, page, limit)
+            .toMyRecruitmentPosts()
+    }.mapHttpFailure {
+        on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException()
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException()
+        on(403) throws KoinRecruitmentException.ForbiddenException()
     }
 
     override suspend fun getMyAppliedRecruitments(
@@ -143,38 +127,32 @@ class RecruitmentRepositoryImpl @Inject constructor(
         sort: String,
         page: Int,
         limit: Int
-    ): Result<MyAppliedRecruitments> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource
-                .getMyAppliedRecruitments(statuses, sort, page, limit)
-                .toMyAppliedRecruitments()
-        }.mapHttpFailure {
-            on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException()
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException()
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-        }
+    ): Result<MyAppliedRecruitments> = suspendRunCatching {
+        recruitmentRemoteDataSource
+            .getMyAppliedRecruitments(statuses, sort, page, limit)
+            .toMyAppliedRecruitments()
+    }.mapHttpFailure {
+        on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException()
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException()
+        on(403) throws KoinRecruitmentException.ForbiddenException()
     }
 
-    override suspend fun closeRecruitmentPost(postId: Int): Result<Unit> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.closeRecruitmentPost(postId)
-        }.mapHttpFailure {
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException()
-            on(403) throws KoinRecruitmentException.ForbiddenException()
-            on(404) throws KoinRecruitmentException.NotFoundException()
-        }
+    override suspend fun closeRecruitmentPost(postId: Int): Result<Unit> = suspendRunCatching {
+        recruitmentRemoteDataSource.closeRecruitmentPost(postId)
+    }.mapHttpFailure {
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException()
+        on(403) throws KoinRecruitmentException.ForbiddenException()
+        on(404) throws KoinRecruitmentException.NotFoundException()
     }
 
-    override suspend fun getTeamRecruitmentProfile(): Result<TeamRecruitmentProfile> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.getTeamRecruitmentProfile().toTeamRecruitmentProfile()
-        }.mapHttpFailure {
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
-            on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException(errorResponse.message)
-            on(404, "NOT_FOUND_USER") throws KoinRecruitmentException.NotFoundUserException(errorResponse.message)
-            on(404, "TEAM_RECRUITMENT_PROFILE_NOT_FOUND") throws
-                KoinRecruitmentException.ProfileNotFoundException(errorResponse.message)
-        }
+    override suspend fun getTeamRecruitmentProfile(): Result<TeamRecruitmentProfile> = suspendRunCatching {
+        recruitmentRemoteDataSource.getTeamRecruitmentProfile().toTeamRecruitmentProfile()
+    }.mapHttpFailure {
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
+        on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException(errorResponse.message)
+        on(404, "NOT_FOUND_USER") throws KoinRecruitmentException.NotFoundUserException(errorResponse.message)
+        on(404, "TEAM_RECRUITMENT_PROFILE_NOT_FOUND") throws
+            KoinRecruitmentException.ProfileNotFoundException(errorResponse.message)
     }
 
     override suspend fun saveTeamRecruitmentProfile(
@@ -183,29 +161,27 @@ class RecruitmentRepositoryImpl @Inject constructor(
         skills: List<String>,
         activities: List<TeamRecruitmentActivityInput>,
         selfIntroduction: String
-    ): Result<TeamRecruitmentProfile> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.saveTeamRecruitmentProfile(
-                TeamRecruitmentProfileRequest(
-                    profileNickname = profileNickname,
-                    preferredRole = preferredRole,
-                    skills = skills,
-                    activities = activities.map { it.toTeamRecruitmentActivityRequest() },
-                    selfIntroduction = selfIntroduction
-                )
-            ).toTeamRecruitmentProfile()
-        }.mapHttpFailure {
-            on(400, "TEAM_RECRUITMENT_ACTIVITY_END_DATE_REQUIRED") throws
-                KoinRecruitmentException.ActivityEndDateRequiredException(errorResponse.message)
-            on(400, "TEAM_RECRUITMENT_ACTIVITY_END_DATE_MUST_BE_NULL") throws
-                KoinRecruitmentException.ActivityEndDateMustBeNullException(errorResponse.message)
-            on(400, "INVALID_START_DATE_AFTER_END_DATE") throws
-                KoinRecruitmentException.InvalidStartDateAfterEndDateException(errorResponse.message)
-            on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
-            on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException(errorResponse.message)
-            on(404, "NOT_FOUND_USER") throws KoinRecruitmentException.NotFoundUserException(errorResponse.message)
-        }
+    ): Result<TeamRecruitmentProfile> = suspendRunCatching {
+        recruitmentRemoteDataSource.saveTeamRecruitmentProfile(
+            TeamRecruitmentProfileRequest(
+                profileNickname = profileNickname,
+                preferredRole = preferredRole,
+                skills = skills,
+                activities = activities.map { it.toTeamRecruitmentActivityRequest() },
+                selfIntroduction = selfIntroduction
+            )
+        ).toTeamRecruitmentProfile()
+    }.mapHttpFailure {
+        on(400, "TEAM_RECRUITMENT_ACTIVITY_END_DATE_REQUIRED") throws
+            KoinRecruitmentException.ActivityEndDateRequiredException(errorResponse.message)
+        on(400, "TEAM_RECRUITMENT_ACTIVITY_END_DATE_MUST_BE_NULL") throws
+            KoinRecruitmentException.ActivityEndDateMustBeNullException(errorResponse.message)
+        on(400, "INVALID_START_DATE_AFTER_END_DATE") throws
+            KoinRecruitmentException.InvalidStartDateAfterEndDateException(errorResponse.message)
+        on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
+        on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException(errorResponse.message)
+        on(404, "NOT_FOUND_USER") throws KoinRecruitmentException.NotFoundUserException(errorResponse.message)
     }
 
     override suspend fun createTeamRecruitment(
@@ -221,36 +197,34 @@ class RecruitmentRepositoryImpl @Inject constructor(
         description: String,
         relatedUrl: String?,
         qualification: String?
-    ): Result<Int> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.createTeamRecruitment(
-                TeamRecruitmentCreateRequest(
-                    category = category,
-                    title = title,
-                    meetingType = meetingType,
-                    activityStartDate = activityStartDate,
-                    activityEndDate = activityEndDate,
-                    deadlineDate = deadlineDate,
-                    recruitmentType = recruitmentType,
-                    maxParticipants = maxParticipants,
-                    roles = roles.map { it.toTeamRecruitmentRoleRequest() },
-                    description = description,
-                    relatedUrl = relatedUrl,
-                    qualification = qualification
-                )
-            ).id
-        }.mapHttpFailure {
-            on(400, "TEAM_RECRUITMENT_INVALID_DEADLINE_DATE") throws
-                KoinRecruitmentException.InvalidDeadlineDateException(errorResponse.message)
-            on(400, "TEAM_RECRUITMENT_INVALID_ROLE_COMPOSITION") throws
-                KoinRecruitmentException.InvalidRoleCompositionException(errorResponse.message)
-            on(400, "INVALID_START_DATE_AFTER_END_DATE") throws
-                KoinRecruitmentException.InvalidStartDateAfterEndDateException(errorResponse.message)
-            on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
-            on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException(errorResponse.message)
-            on(404, "NOT_FOUND_USER") throws KoinRecruitmentException.NotFoundUserException(errorResponse.message)
-        }
+    ): Result<Int> = suspendRunCatching {
+        recruitmentRemoteDataSource.createTeamRecruitment(
+            TeamRecruitmentCreateRequest(
+                category = category,
+                title = title,
+                meetingType = meetingType,
+                activityStartDate = activityStartDate,
+                activityEndDate = activityEndDate,
+                deadlineDate = deadlineDate,
+                recruitmentType = recruitmentType,
+                maxParticipants = maxParticipants,
+                roles = roles.map { it.toTeamRecruitmentRoleRequest() },
+                description = description,
+                relatedUrl = relatedUrl,
+                qualification = qualification
+            )
+        ).id
+    }.mapHttpFailure {
+        on(400, "TEAM_RECRUITMENT_INVALID_DEADLINE_DATE") throws
+            KoinRecruitmentException.InvalidDeadlineDateException(errorResponse.message)
+        on(400, "TEAM_RECRUITMENT_INVALID_ROLE_COMPOSITION") throws
+            KoinRecruitmentException.InvalidRoleCompositionException(errorResponse.message)
+        on(400, "INVALID_START_DATE_AFTER_END_DATE") throws
+            KoinRecruitmentException.InvalidStartDateAfterEndDateException(errorResponse.message)
+        on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
+        on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException(errorResponse.message)
+        on(404, "NOT_FOUND_USER") throws KoinRecruitmentException.NotFoundUserException(errorResponse.message)
     }
 
     override suspend fun applyTeamRecruitment(
@@ -258,36 +232,34 @@ class RecruitmentRepositoryImpl @Inject constructor(
         roleId: Int?,
         motivation: String,
         availability: String
-    ): Result<TeamRecruitmentApplication> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.applyTeamRecruitment(
-                recruitmentId = recruitmentId,
-                request = TeamRecruitmentApplicationRequest(
-                    roleId = roleId,
-                    motivation = motivation,
-                    availability = availability
-                )
-            ).toTeamRecruitmentApplication()
-        }.mapHttpFailure {
-            on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
-            on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
-            on(400, "NOT_READABLE_HTTP_MESSAGE") throws
-                KoinRecruitmentException.NotReadableHttpMessageException(errorResponse.message)
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
-            on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
-                KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
-            on(404, "TEAM_RECRUITMENT_NOT_FOUND") throws
-                KoinRecruitmentException.RecruitmentNotFoundException(errorResponse.message)
-            on(409, "TEAM_RECRUITMENT_PROFILE_REQUIRED") throws
-                KoinRecruitmentException.ProfileRequiredException(errorResponse.message)
-            on(409, "TEAM_RECRUITMENT_CLOSED") throws KoinRecruitmentException.RecruitmentClosedException(errorResponse.message)
-            on(409, "TEAM_RECRUITMENT_ROLE_CLOSED") throws
-                KoinRecruitmentException.RecruitmentRoleClosedException(errorResponse.message)
-            on(409, "TEAM_RECRUITMENT_CAPACITY_FULL") throws KoinRecruitmentException.CapacityFullException(errorResponse.message)
-            on(409, "TEAM_RECRUITMENT_APPLICATION_DUPLICATE") throws
-                KoinRecruitmentException.ApplicationDuplicateException(errorResponse.message)
-            on(409, "REQUEST_TOO_FAST") throws KoinRecruitmentException.RequestTooFastException(errorResponse.message)
-        }
+    ): Result<TeamRecruitmentApplication> = suspendRunCatching {
+        recruitmentRemoteDataSource.applyTeamRecruitment(
+            recruitmentId = recruitmentId,
+            request = TeamRecruitmentApplicationRequest(
+                roleId = roleId,
+                motivation = motivation,
+                availability = availability
+            )
+        ).toTeamRecruitmentApplication()
+    }.mapHttpFailure {
+        on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
+        on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
+        on(400, "NOT_READABLE_HTTP_MESSAGE") throws
+            KoinRecruitmentException.NotReadableHttpMessageException(errorResponse.message)
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
+        on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
+            KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
+        on(404, "TEAM_RECRUITMENT_NOT_FOUND") throws
+            KoinRecruitmentException.RecruitmentNotFoundException(errorResponse.message)
+        on(409, "TEAM_RECRUITMENT_PROFILE_REQUIRED") throws
+            KoinRecruitmentException.ProfileRequiredException(errorResponse.message)
+        on(409, "TEAM_RECRUITMENT_CLOSED") throws KoinRecruitmentException.RecruitmentClosedException(errorResponse.message)
+        on(409, "TEAM_RECRUITMENT_ROLE_CLOSED") throws
+            KoinRecruitmentException.RecruitmentRoleClosedException(errorResponse.message)
+        on(409, "TEAM_RECRUITMENT_CAPACITY_FULL") throws KoinRecruitmentException.CapacityFullException(errorResponse.message)
+        on(409, "TEAM_RECRUITMENT_APPLICATION_DUPLICATE") throws
+            KoinRecruitmentException.ApplicationDuplicateException(errorResponse.message)
+        on(409, "REQUEST_TOO_FAST") throws KoinRecruitmentException.RequestTooFastException(errorResponse.message)
     }
 
     override suspend fun getApplicants(
@@ -295,75 +267,67 @@ class RecruitmentRepositoryImpl @Inject constructor(
         statuses: List<String>?,
         page: Int,
         limit: Int
-    ): Result<ApplicantList> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.getApplicants(
-                recruitmentId = recruitmentId,
-                statuses = statuses,
-                page = page,
-                limit = limit
-            ).toApplicantList()
-        }.mapHttpFailure {
-            on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
-            on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
-                KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
-        }
+    ): Result<ApplicantList> = suspendRunCatching {
+        recruitmentRemoteDataSource.getApplicants(
+            recruitmentId = recruitmentId,
+            statuses = statuses,
+            page = page,
+            limit = limit
+        ).toApplicantList()
+    }.mapHttpFailure {
+        on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
+        on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
+            KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
     }
 
-    override suspend fun getApplicantDetail(recruitmentId: Int, applicationId: Int): Result<ApplicantDetail> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.getApplicantDetail(
-                recruitmentId = recruitmentId,
-                applicationId = applicationId
-            ).toApplicantDetail()
-        }.mapHttpFailure {
-            on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
-            on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
-                KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
-        }
+    override suspend fun getApplicantDetail(recruitmentId: Int, applicationId: Int): Result<ApplicantDetail> = suspendRunCatching {
+        recruitmentRemoteDataSource.getApplicantDetail(
+            recruitmentId = recruitmentId,
+            applicationId = applicationId
+        ).toApplicantDetail()
+    }.mapHttpFailure {
+        on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
+        on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
+            KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
     }
 
-    override suspend fun updateApplicationStatus(recruitmentId: Int, applicationId: Int, status: String): Result<Unit> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.updateApplicationStatus(
-                recruitmentId = recruitmentId,
-                applicationId = applicationId,
-                request = UpdateApplicationStatusRequest(status = status)
-            )
-        }.mapHttpFailure {
-            on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
-            on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
-            on(400, "NOT_READABLE_HTTP_MESSAGE") throws
-                KoinRecruitmentException.NotReadableHttpMessageException(errorResponse.message)
-            on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
-            on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
-                KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
-        }
+    override suspend fun updateApplicationStatus(recruitmentId: Int, applicationId: Int, status: String): Result<Unit> = suspendRunCatching {
+        recruitmentRemoteDataSource.updateApplicationStatus(
+            recruitmentId = recruitmentId,
+            applicationId = applicationId,
+            request = UpdateApplicationStatusRequest(status = status)
+        )
+    }.mapHttpFailure {
+        on(400, "ILLEGAL_ARGUMENT") throws KoinRecruitmentException.InvalidArgumentException(errorResponse.message)
+        on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException(errorResponse.message)
+        on(400, "NOT_READABLE_HTTP_MESSAGE") throws
+            KoinRecruitmentException.NotReadableHttpMessageException(errorResponse.message)
+        on(401) throws KoinRecruitmentException.UnauthorizedUserException(errorResponse.message)
+        on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws
+            KoinRecruitmentException.RecruitmentForbiddenException(errorResponse.message)
     }
 
-    override suspend fun updateRecruitment(recruitmentId: Int, update: RecruitmentUpdate): Result<RecruitmentDetail> {
-        return suspendRunCatching {
-            recruitmentRemoteDataSource.updateRecruitment(
-                recruitmentId = recruitmentId,
-                request = update.toRecruitmentUpdateRequest()
-            ).toRecruitmentDetail()
-        }.mapHttpFailure {
-            on(400, "TEAM_RECRUITMENT_INVALID_DEADLINE_DATE") throws KoinRecruitmentException.InvalidDeadlineDateException()
-            on(400, "TEAM_RECRUITMENT_INVALID_ROLE_COMPOSITION") throws KoinRecruitmentException.InvalidRoleCompositionException()
-            on(400, "INVALID_START_DATE_AFTER_END_DATE") throws KoinRecruitmentException.InvalidStartDateAfterEndDateException()
-            on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException()
-            on(401, "UNAUTHORIZED_USER") throws KoinRecruitmentException.UnauthorizedUserException()
-            on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws KoinRecruitmentException.ForbiddenException()
-            on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException()
-            on(404, "TEAM_RECRUITMENT_NOT_FOUND") throws KoinRecruitmentException.NotFoundException()
-            on(404, "TEAM_RECRUITMENT_ROLE_NOT_FOUND") throws KoinRecruitmentException.RoleNotFoundException()
-            on(409, "TEAM_RECRUITMENT_CLOSED") throws KoinRecruitmentException.RecruitmentClosedException()
-            on(409, "TEAM_RECRUITMENT_ROLE_UPDATE_NOT_ALLOWED") throws KoinRecruitmentException.RoleUpdateNotAllowedException()
-            on(409, "TEAM_RECRUITMENT_MAX_PARTICIPANTS_BELOW_ACCEPTED") throws
-                KoinRecruitmentException.MaxParticipantsBelowAcceptedException()
-            on(409, "TEAM_RECRUITMENT_TYPE_CHANGE_NOT_ALLOWED") throws KoinRecruitmentException.RecruitmentTypeChangeNotAllowedException()
-        }
+    override suspend fun updateRecruitment(recruitmentId: Int, update: RecruitmentUpdate): Result<RecruitmentDetail> = suspendRunCatching {
+        recruitmentRemoteDataSource.updateRecruitment(
+            recruitmentId = recruitmentId,
+            request = update.toRecruitmentUpdateRequest()
+        ).toRecruitmentDetail()
+    }.mapHttpFailure {
+        on(400, "TEAM_RECRUITMENT_INVALID_DEADLINE_DATE") throws KoinRecruitmentException.InvalidDeadlineDateException()
+        on(400, "TEAM_RECRUITMENT_INVALID_ROLE_COMPOSITION") throws KoinRecruitmentException.InvalidRoleCompositionException()
+        on(400, "INVALID_START_DATE_AFTER_END_DATE") throws KoinRecruitmentException.InvalidStartDateAfterEndDateException()
+        on(400, "INVALID_REQUEST_BODY") throws KoinRecruitmentException.InvalidRequestBodyException()
+        on(401, "UNAUTHORIZED_USER") throws KoinRecruitmentException.UnauthorizedUserException()
+        on(403, "TEAM_RECRUITMENT_FORBIDDEN") throws KoinRecruitmentException.ForbiddenException()
+        on(403, "FORBIDDEN_USER_TYPE") throws KoinRecruitmentException.ForbiddenUserTypeException()
+        on(404, "TEAM_RECRUITMENT_NOT_FOUND") throws KoinRecruitmentException.NotFoundException()
+        on(404, "TEAM_RECRUITMENT_ROLE_NOT_FOUND") throws KoinRecruitmentException.RoleNotFoundException()
+        on(409, "TEAM_RECRUITMENT_CLOSED") throws KoinRecruitmentException.RecruitmentClosedException()
+        on(409, "TEAM_RECRUITMENT_ROLE_UPDATE_NOT_ALLOWED") throws KoinRecruitmentException.RoleUpdateNotAllowedException()
+        on(409, "TEAM_RECRUITMENT_MAX_PARTICIPANTS_BELOW_ACCEPTED") throws
+            KoinRecruitmentException.MaxParticipantsBelowAcceptedException()
+        on(409, "TEAM_RECRUITMENT_TYPE_CHANGE_NOT_ALLOWED") throws KoinRecruitmentException.RecruitmentTypeChangeNotAllowedException()
     }
 }

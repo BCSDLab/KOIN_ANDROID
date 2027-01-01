@@ -11,14 +11,12 @@ class WriteReviewUseCase @Inject constructor(
     suspend operator fun invoke(
         storeId: Int,
         content: Review
-    ): Result<Unit> {
-        return try {
-            storeRepository.writeReview(storeId, content)
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    ): Result<Unit> = try {
+        storeRepository.writeReview(storeId, content)
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

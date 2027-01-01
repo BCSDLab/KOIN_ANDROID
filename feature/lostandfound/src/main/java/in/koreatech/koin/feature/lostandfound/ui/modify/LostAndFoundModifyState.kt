@@ -38,14 +38,12 @@ data class LostAndFoundModifyState(
     }
 }
 
-fun ArticleLostAndFound.toLostAndFoundModifyState(): LostAndFoundModifyState {
-    return LostAndFoundModifyState(
-        lostOrFoundType = LostOrFoundType.entries.find { it.name == type } ?: LostOrFoundType.FOUND,
-        articleId = id,
-        category = LostItemCategory.safeValueOf(category),
-        foundPlace = foundPlace,
-        foundDate = LocalDate.parse(foundDate),
-        content = content ?: "",
-        images = images?.map { it.imageUrl }?.toPersistentList() ?: persistentListOf()
-    )
-}
+fun ArticleLostAndFound.toLostAndFoundModifyState(): LostAndFoundModifyState = LostAndFoundModifyState(
+    lostOrFoundType = LostOrFoundType.entries.find { it.name == type } ?: LostOrFoundType.FOUND,
+    articleId = id,
+    category = LostItemCategory.safeValueOf(category),
+    foundPlace = foundPlace,
+    foundDate = LocalDate.parse(foundDate),
+    content = content ?: "",
+    images = images?.map { it.imageUrl }?.toPersistentList() ?: persistentListOf()
+)

@@ -17,12 +17,11 @@ data class NotificationPayload(
         private const val KEY_IMAGE_URL = "imageUrl"
         private const val KEY_URL = "url"
 
-        internal fun from(data: Map<String, String>): NotificationPayload =
-            NotificationPayload(
-                title = data[KEY_TITLE],
-                content = data[KEY_CONTENT],
-                imageUrl = data[KEY_IMAGE_URL],
-                url = data[KEY_URL]
-            )
+        internal fun from(data: Map<String, String>): NotificationPayload = NotificationPayload(
+            title = data[KEY_TITLE],
+            content = data[KEY_CONTENT],
+            imageUrl = data[KEY_IMAGE_URL],
+            url = data[KEY_URL]
+        )
     }
 }

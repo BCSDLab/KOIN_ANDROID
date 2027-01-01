@@ -55,8 +55,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 
 object BannerPageSize : PageSize {
-    override fun Density.calculateMainAxisPageSize(availableSpace: Int, pageSpacing: Int): Int =
-        availableSpace.coerceAtLeast(1)
+    override fun Density.calculateMainAxisPageSize(availableSpace: Int, pageSpacing: Int): Int = availableSpace.coerceAtLeast(1)
 }
 
 @Composable

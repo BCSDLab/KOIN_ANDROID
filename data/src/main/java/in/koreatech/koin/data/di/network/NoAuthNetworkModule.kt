@@ -43,15 +43,13 @@ object NoAuthNetworkModule {
         @UserAgent userAgentInterceptor: Interceptor,
         httpLoggingInterceptor: HttpLoggingInterceptor,
         @Inspection inspectionInterceptor: Interceptor
-    ): OkHttpClient {
-        return OkHttpClient.Builder().apply {
-            connectTimeout(10, TimeUnit.SECONDS)
-            readTimeout(30, TimeUnit.SECONDS)
-            writeTimeout(15, TimeUnit.SECONDS)
-            addInterceptor(httpLoggingInterceptor)
-            addInterceptor(userAgentInterceptor)
-        }.build()
-    }
+    ): OkHttpClient = OkHttpClient.Builder().apply {
+        connectTimeout(10, TimeUnit.SECONDS)
+        readTimeout(30, TimeUnit.SECONDS)
+        writeTimeout(15, TimeUnit.SECONDS)
+        addInterceptor(httpLoggingInterceptor)
+        addInterceptor(userAgentInterceptor)
+    }.build()
 
     @NoAuth
     @Provides
@@ -59,148 +57,112 @@ object NoAuthNetworkModule {
     fun provideNoAuthRetrofit(
         @ServerUrl baseUrl: String,
         @NoAuth okHttpClient: OkHttpClient
-    ): Retrofit {
-        return Retrofit.Builder()
-            .client(okHttpClient)
-            .baseUrl(baseUrl)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
+    ): Retrofit = Retrofit.Builder()
+        .client(okHttpClient)
+        .baseUrl(baseUrl)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
 
     // Auth retrofit instances below
     @Provides
     @Singleton
     fun provideUserApi(
         @NoAuth retrofit: Retrofit
-    ): UserApi {
-        return retrofit.create(UserApi::class.java)
-    }
+    ): UserApi = retrofit.create(UserApi::class.java)
 
     @Provides
     @Singleton
     fun provideOwnerApi(
         @NoAuth retrofit: Retrofit
-    ): OwnerApi {
-        return retrofit.create(OwnerApi::class.java)
-    }
+    ): OwnerApi = retrofit.create(OwnerApi::class.java)
 
     @Provides
     @Singleton
     fun provideVersionApi(
         @NoAuth retrofit: Retrofit
-    ): VersionApi {
-        return retrofit.create(VersionApi::class.java)
-    }
+    ): VersionApi = retrofit.create(VersionApi::class.java)
 
     @Provides
     @Singleton
     fun provideDeptApi(
         @NoAuth retrofit: Retrofit
-    ): DeptApi {
-        return retrofit.create(DeptApi::class.java)
-    }
+    ): DeptApi = retrofit.create(DeptApi::class.java)
 
     @Provides
     @Singleton
     fun provideDiningApi(
         @NoAuth retrofit: Retrofit
-    ): DiningApi {
-        return retrofit.create(DiningApi::class.java)
-    }
+    ): DiningApi = retrofit.create(DiningApi::class.java)
 
     @Provides
     @Singleton
     fun provideBusApi(
         @NoAuth retrofit: Retrofit
-    ): BusApi {
-        return retrofit.create(BusApi::class.java)
-    }
+    ): BusApi = retrofit.create(BusApi::class.java)
 
     @Provides
     @Singleton
     fun provideStoreApi(
         @NoAuth retrofit: Retrofit
-    ): StoreApi {
-        return retrofit.create(StoreApi::class.java)
-    }
+    ): StoreApi = retrofit.create(StoreApi::class.java)
 
     @Provides
     @Singleton
     fun provideLandApi(
         @NoAuth retrofit: Retrofit
-    ): LandApi {
-        return retrofit.create(LandApi::class.java)
-    }
+    ): LandApi = retrofit.create(LandApi::class.java)
 
     @Provides
     @Singleton
     fun provideArticleApi(
         @NoAuth retrofit: Retrofit
-    ): ArticleApi {
-        return retrofit.create(ArticleApi::class.java)
-    }
+    ): ArticleApi = retrofit.create(ArticleApi::class.java)
 
     @Provides
     @Singleton
     fun provideCoopShopApi(
         @NoAuth retrofit: Retrofit
-    ): CoopShopApi {
-        return retrofit.create(CoopShopApi::class.java)
-    }
+    ): CoopShopApi = retrofit.create(CoopShopApi::class.java)
 
     @Provides
     @Singleton
     fun provideTimetableApi(
         @NoAuth retrofit: Retrofit
-    ): TimetableApi {
-        return retrofit.create(TimetableApi::class.java)
-    }
+    ): TimetableApi = retrofit.create(TimetableApi::class.java)
 
     @Provides
     @Singleton
     fun provideChatApi(
         @NoAuth retrofit: Retrofit
-    ): ChatApi {
-        return retrofit.create(ChatApi::class.java)
-    }
+    ): ChatApi = retrofit.create(ChatApi::class.java)
 
     @Provides
     @Singleton
     fun provideBannerApi(
         @NoAuth retrofit: Retrofit
-    ): BannerApi {
-        return retrofit.create(BannerApi::class.java)
-    }
+    ): BannerApi = retrofit.create(BannerApi::class.java)
 
     @Provides
     @Singleton
     fun provideClubApi(
         @NoAuth retrofit: Retrofit
-    ): ClubApi {
-        return retrofit.create(ClubApi::class.java)
-    }
+    ): ClubApi = retrofit.create(ClubApi::class.java)
 
     @Provides
     @Singleton
     fun provideOrderShopApi(
         @NoAuth retrofit: Retrofit
-    ): OrderShopApi {
-        return retrofit.create(OrderShopApi::class.java)
-    }
+    ): OrderShopApi = retrofit.create(OrderShopApi::class.java)
 
     @Provides
     @Singleton
     fun provideWeatherApi(
         @NoAuth retrofit: Retrofit
-    ): WeatherApi {
-        return retrofit.create(WeatherApi::class.java)
-    }
+    ): WeatherApi = retrofit.create(WeatherApi::class.java)
 
     @Provides
     @Singleton
     fun provideDepartmentApi(
         @NoAuth retrofit: Retrofit
-    ): DepartmentApi {
-        return retrofit.create(DepartmentApi::class.java)
-    }
+    ): DepartmentApi = retrofit.create(DepartmentApi::class.java)
 }

@@ -21,19 +21,17 @@ data class ParcelizeClubEvent(
     val isSubscribed: Boolean
 ) : Parcelable
 
-fun ClubEvent.toParcelizeClubEvent(): ParcelizeClubEvent {
-    return ParcelizeClubEvent(
-        id = id,
-        name = name,
-        imageUrls = imageUrls,
-        startDateTime = startDate.toLocalDateTime(),
-        endDateTime = endDate.toLocalDateTime(),
-        introduce = introduce,
-        content = content ?: "",
-        status = status.toEventStatus(),
-        isSubscribed = isSubscribed ?: false
-    )
-}
+fun ClubEvent.toParcelizeClubEvent(): ParcelizeClubEvent = ParcelizeClubEvent(
+    id = id,
+    name = name,
+    imageUrls = imageUrls,
+    startDateTime = startDate.toLocalDateTime(),
+    endDateTime = endDate.toLocalDateTime(),
+    introduce = introduce,
+    content = content ?: "",
+    status = status.toEventStatus(),
+    isSubscribed = isSubscribed ?: false
+)
 
 enum class EventStatus(
     @StringRes val strRes: Int

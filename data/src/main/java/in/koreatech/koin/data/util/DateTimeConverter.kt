@@ -6,12 +6,8 @@ import java.time.format.DateTimeFormatter
 
 class DateTimeConverter {
     @TypeConverter
-    fun toLocalDateTime(localDateTime: String?): LocalDateTime? {
-        return localDateTime?.let { LocalDateTime.parse(it, DateTimeFormatter.ISO_LOCAL_DATE_TIME) }
-    }
+    fun toLocalDateTime(localDateTime: String?): LocalDateTime? = localDateTime?.let { LocalDateTime.parse(it, DateTimeFormatter.ISO_LOCAL_DATE_TIME) }
 
     @TypeConverter
-    fun fromLocalDateTime(localDateTime: LocalDateTime?): String? {
-        return localDateTime?.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
-    }
+    fun fromLocalDateTime(localDateTime: LocalDateTime?): String? = localDateTime?.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
 }

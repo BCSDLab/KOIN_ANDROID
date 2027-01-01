@@ -7,7 +7,5 @@ import javax.inject.Inject
 class RequestSmsVerificationUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(phoneNumber: String): Result<CodeCount> {
-        return userRepository.requestSmsVerification(phoneNumber)
-    }
+    suspend operator fun invoke(phoneNumber: String): Result<CodeCount> = userRepository.requestSmsVerification(phoneNumber)
 }

@@ -17,21 +17,13 @@ class NotificationLocalDataSource @Inject constructor(
         notificationDao.insertNotifications(notificationEntities)
     }
 
-    suspend fun getNotifications(): List<NotificationEntity> {
-        return notificationDao.getNotifications()
-    }
+    suspend fun getNotifications(): List<NotificationEntity> = notificationDao.getNotifications()
 
-    fun getNotificationsFlow(): Flow<List<NotificationEntity>> {
-        return notificationDao.getNotificationsFlow()
-    }
+    fun getNotificationsFlow(): Flow<List<NotificationEntity>> = notificationDao.getNotificationsFlow()
 
-    suspend fun updateNotificationReadByUrl(url: String, isRead: Boolean): NotificationEntity {
-        return notificationDao.updateReadByUrlAndReturn(url, isRead)
-    }
+    suspend fun updateNotificationReadByUrl(url: String, isRead: Boolean): NotificationEntity = notificationDao.updateReadByUrlAndReturn(url, isRead)
 
-    suspend fun updateNotificationReadById(id: Int, isRead: Boolean): NotificationEntity {
-        return notificationDao.updateReadByIdAndReturn(id, isRead)
-    }
+    suspend fun updateNotificationReadById(id: Int, isRead: Boolean): NotificationEntity = notificationDao.updateReadByIdAndReturn(id, isRead)
 
     suspend fun deleteOldNotifications(dateTime: LocalDateTime) {
         notificationDao.deleteOldNotifications(dateTime)

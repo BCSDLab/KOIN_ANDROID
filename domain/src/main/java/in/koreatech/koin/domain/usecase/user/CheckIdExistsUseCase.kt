@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CheckIdExistsUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(loginId: String): Result<Unit> {
-        return userRepository.checkIdExists(loginId)
-    }
+    suspend operator fun invoke(loginId: String): Result<Unit> = userRepository.checkIdExists(loginId)
 }

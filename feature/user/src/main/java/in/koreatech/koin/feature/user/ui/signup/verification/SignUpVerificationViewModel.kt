@@ -29,7 +29,8 @@ class SignUpVerificationViewModel @Inject constructor(
     private val checkPhoneNumberDuplicateUseCase: CheckPhoneNumberDuplicateUseCase,
     private val requestSmsVerificationUseCase: RequestSmsVerificationUseCase,
     private val verifySmsCodeUseCase: VerifySmsCodeUseCase
-) : ViewModel(), ContainerHost<SignUpVerificationState, SignUpVerificationSideEffect> {
+) : ViewModel(),
+    ContainerHost<SignUpVerificationState, SignUpVerificationSideEffect> {
     override val container =
         container<SignUpVerificationState, SignUpVerificationSideEffect>(SignUpVerificationState())
 

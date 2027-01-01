@@ -202,8 +202,11 @@ internal class StompConnection(
     private fun Throwable.isRecoverable(): Boolean {
         val statusCode = (this as? WebSocketConnectionException)?.httpStatusCode
         if (statusCode != null && statusCode in 400..499) return false
-        return this is WebSocketException || this is WebSocketClosedUnexpectedly ||
-            this is MissingHeartBeatException || this is SessionDisconnectedException ||
-            this is ConnectionTimeout || this is LostReceiptException
+        return this is WebSocketException ||
+            this is WebSocketClosedUnexpectedly ||
+            this is MissingHeartBeatException ||
+            this is SessionDisconnectedException ||
+            this is ConnectionTimeout ||
+            this is LostReceiptException
     }
 }

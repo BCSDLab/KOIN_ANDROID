@@ -11,10 +11,9 @@ data class CartValidateResponse(
     @SerializedName("errorTraceId")
     val errorTraceId: String
 ) {
-    fun toCartValidate() =
-        CartValidate(
-            code = code,
-            message = message,
-            errorTraceId = errorTraceId
-        )
+    fun toCartValidate() = CartValidate(
+        code = code,
+        message = message,
+        errorTraceId = errorTraceId
+    )
 }

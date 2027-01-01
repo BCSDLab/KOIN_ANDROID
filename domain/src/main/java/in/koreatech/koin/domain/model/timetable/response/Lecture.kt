@@ -19,28 +19,27 @@ data class Lecture(
     val classTime: List<Int>,
     val place: String? = null
 ) {
-    fun toTimetableLecture() =
-        TimetableLecture(
-            id = id,
-            lectureId = id,
-            regularNumber = regularNumber,
-            code = code,
-            designScore = designScore,
-            classInfos =
-            listOf(
-                TimetableLectureClassInfo(
-                    classTime = classTime,
-                    classPlace = place ?: ""
-                )
-            ),
-            memo = "",
-            grades = grades,
-            classTitle = name,
-            lectureClass = lectureClass,
-            target = target,
-            professor = professor,
-            department = department
-        )
+    fun toTimetableLecture() = TimetableLecture(
+        id = id,
+        lectureId = id,
+        regularNumber = regularNumber,
+        code = code,
+        designScore = designScore,
+        classInfos =
+        listOf(
+            TimetableLectureClassInfo(
+                classTime = classTime,
+                classPlace = place ?: ""
+            )
+        ),
+        memo = "",
+        grades = grades,
+        classTitle = name,
+        lectureClass = lectureClass,
+        target = target,
+        professor = professor,
+        department = department
+    )
 
     /**
      * @test : LectureTest.kt
@@ -64,22 +63,18 @@ data class Lecture(
             return grouped
         }
 
-        fun getLocalTimeGroup(group: List<Int>): List<LocalTime> {
-            return group.map {
-                val time = it % 100
-                LocalTime.of(9 + time / 2, (time % 2) * 30)
-            }
+        fun getLocalTimeGroup(group: List<Int>): List<LocalTime> = group.map {
+            val time = it % 100
+            LocalTime.of(9 + time / 2, (time % 2) * 30)
         }
 
-        fun getDayOfWeek(key: Int): DayOfWeek? {
-            return when (key) {
-                0 -> DayOfWeek.MONDAY
-                1 -> DayOfWeek.TUESDAY
-                2 -> DayOfWeek.WEDNESDAY
-                3 -> DayOfWeek.THURSDAY
-                4 -> DayOfWeek.FRIDAY
-                else -> null
-            }
+        fun getDayOfWeek(key: Int): DayOfWeek? = when (key) {
+            0 -> DayOfWeek.MONDAY
+            1 -> DayOfWeek.TUESDAY
+            2 -> DayOfWeek.WEDNESDAY
+            3 -> DayOfWeek.THURSDAY
+            4 -> DayOfWeek.FRIDAY
+            else -> null
         }
 
         val groupedByPrefix = classTime.groupBy { it / 100 }

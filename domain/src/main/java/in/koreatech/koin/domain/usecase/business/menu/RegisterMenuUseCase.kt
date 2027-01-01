@@ -15,16 +15,14 @@ class RegisterMenuUseCase @Inject constructor(
         menuName: String,
         menuOptionPrice: List<StoreMenuOptionPrice>,
         menuSinglePrice: String
-    ): Result<Unit> {
-        return ownerRegisterRepository.storeMenuRegister(
-            storeId = storeId,
-            menuCategoryId = menuCategoryId,
-            description = description,
-            menuImageUrlList = menuImageUrlList,
-            isSingle = menuOptionPrice.isEmpty(),
-            menuName = menuName,
-            menuOptionPrice = menuOptionPrice,
-            menuSinglePrice = menuSinglePrice
-        )
-    }
+    ): Result<Unit> = ownerRegisterRepository.storeMenuRegister(
+        storeId = storeId,
+        menuCategoryId = menuCategoryId,
+        description = description,
+        menuImageUrlList = menuImageUrlList,
+        isSingle = menuOptionPrice.isEmpty(),
+        menuName = menuName,
+        menuOptionPrice = menuOptionPrice,
+        menuSinglePrice = menuSinglePrice
+    )
 }

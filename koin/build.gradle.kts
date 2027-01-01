@@ -114,9 +114,7 @@ android {
     }
 }
 
-fun getBuildDate(): String {
-    return if (project.hasProperty("buildDate")) project.property("buildDate").toString() else ""
-}
+fun getBuildDate(): String = if (project.hasProperty("buildDate")) project.property("buildDate").toString() else ""
 
 fun getPropertyKey(propertyKey: String): String {
     val nullableProperty: String? =

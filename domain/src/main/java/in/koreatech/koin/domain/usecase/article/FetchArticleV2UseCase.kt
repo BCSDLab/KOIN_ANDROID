@@ -8,6 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class FetchArticleV2UseCase @Inject constructor(
     private val articleRepository: ArticleRepository
 ) {
-    operator fun invoke(articleId: Int, boardId: Int): Flow<Article> =
-        articleRepository.fetchArticleV2(articleId, boardId)
+    operator fun invoke(articleId: Int, boardId: Int): Flow<Article> = articleRepository.fetchArticleV2(articleId, boardId)
 }

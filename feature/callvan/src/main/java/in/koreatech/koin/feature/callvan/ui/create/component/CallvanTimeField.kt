@@ -166,7 +166,13 @@ private fun CallvanTimePickerCard(
     }
 
     val amPmIndex = remember(isAm, amAvailable) {
-        if (!amAvailable) 0 else if (isAm) 0 else 1
+        if (!amAvailable) {
+            0
+        } else if (isAm) {
+            0
+        } else {
+            1
+        }
     }
 
     Card(

@@ -97,22 +97,21 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-fun StoreItemResponse.toStore(): Store =
-    Store(
-        uid = uid ?: 0,
-        name = name.orEmpty(),
-        phone = phone.orEmpty(),
-        isDeliveryOk = isDeliveryOk == true,
-        isCardOk = isCardOk == true,
-        isBankOk = isBankOk == true,
-        isEvent = isEvent == true,
-        isOpen = isOpen == true,
-        averageRate = averageRate,
-        reviewCount = reviewCount,
-        open = toStoreOpenData(),
-        categoryIds = categoryIds,
-        benefitDetails = toBenefitDetails()
-    )
+fun StoreItemResponse.toStore(): Store = Store(
+    uid = uid ?: 0,
+    name = name.orEmpty(),
+    phone = phone.orEmpty(),
+    isDeliveryOk = isDeliveryOk == true,
+    isCardOk = isCardOk == true,
+    isBankOk = isBankOk == true,
+    isEvent = isEvent == true,
+    isOpen = isOpen == true,
+    averageRate = averageRate,
+    reviewCount = reviewCount,
+    open = toStoreOpenData(),
+    categoryIds = categoryIds,
+    benefitDetails = toBenefitDetails()
+)
 
 private fun StoreItemResponse.toStoreOpenData(): Store.OpenData {
     val dayOfWeek = localDayOfWeekName
@@ -127,27 +126,24 @@ private fun StoreItemResponse.toStoreOpenData(): Store.OpenData {
     )
 }
 
-private fun StoreItemResponse.toBenefitDetails(): List<String> =
-    benefitDetails ?: benefitDetail?.toStringArray() ?: emptyList()
+private fun StoreItemResponse.toBenefitDetails(): List<String> = benefitDetails ?: benefitDetail?.toStringArray() ?: emptyList()
 
-fun StoreEventItemReponse.toStoreEvent(): StoreEvent =
-    StoreEvent(
-        shopId = shopId,
-        shopName = shopName ?: "",
-        eventId = eventId,
-        title = title ?: "",
-        content = content ?: "",
-        thumbnailImages = thumbnailImages ?: ArrayList<String>(),
-        startDate = startDate ?: "",
-        endDate = endDate ?: ""
-    )
+fun StoreEventItemReponse.toStoreEvent(): StoreEvent = StoreEvent(
+    shopId = shopId,
+    shopName = shopName ?: "",
+    eventId = eventId,
+    title = title ?: "",
+    content = content ?: "",
+    thumbnailImages = thumbnailImages ?: ArrayList<String>(),
+    startDate = startDate ?: "",
+    endDate = endDate ?: ""
+)
 
-fun StoreCategoriesItemResponse.toStoreCategories(): StoreCategories =
-    StoreCategories(
-        id = id,
-        imageUrl = imageUrl,
-        name = name
-    )
+fun StoreCategoriesItemResponse.toStoreCategories(): StoreCategories = StoreCategories(
+    id = id,
+    imageUrl = imageUrl,
+    name = name
+)
 
 fun StoreCategoriesItemResponse.toStoreCategoriesEntity(index: Int): StoreCategoriesEntity = StoreCategoriesEntity(
     id = id,
@@ -162,55 +158,53 @@ fun StoreCategoriesEntity.toStoreCategoriesItemResponse(): StoreCategoriesItemRe
     name = name
 )
 
-fun StoreItemWithMenusResponse.toStoreWithMenu(): StoreWithMenu =
-    StoreWithMenu(
-        uid = uid,
-        name = name,
-        phone = phone ?: "",
-        address = address ?: "",
-        description = description?.replace("\\n", System.getProperty("line.separator") ?: "\n"),
-        isDeliveryOk = isDeliveryOk ?: false,
-        deliveryPrice = deliveryPrice ?: 0,
-        isCardOk = isCardOk ?: false,
-        isBankOk = isBankOk ?: false,
-        updateAt = updateAt,
-        isEvent = isEvent ?: false,
-        open = open?.filter { it.dayOfWeek == localDayOfWeekName }?.map {
-            Store.OpenData(
-                dayOfWeek = it.dayOfWeek ?: "",
-                closed = it.closed ?: false,
-                openTime = it.openTime ?: "",
-                closeTime = it.closeTime ?: ""
-            )
-        }.orEmpty().getOrElse(0) { Store.OpenData(localDayOfWeekName, false, "00:00", "00,00") },
-        imageUrls = imageUrls ?: emptyList(),
-        shopCategories = shopCategories?.map { it.toCategory() }.orEmpty(),
-        menuCategories = menuCategories?.map { it.toCategory() }.orEmpty(),
-        bank = bank,
-        accountNumber = accountNumber
-    )
+fun StoreItemWithMenusResponse.toStoreWithMenu(): StoreWithMenu = StoreWithMenu(
+    uid = uid,
+    name = name,
+    phone = phone ?: "",
+    address = address ?: "",
+    description = description?.replace("\\n", System.getProperty("line.separator") ?: "\n"),
+    isDeliveryOk = isDeliveryOk ?: false,
+    deliveryPrice = deliveryPrice ?: 0,
+    isCardOk = isCardOk ?: false,
+    isBankOk = isBankOk ?: false,
+    updateAt = updateAt,
+    isEvent = isEvent ?: false,
+    open = open?.filter { it.dayOfWeek == localDayOfWeekName }?.map {
+        Store.OpenData(
+            dayOfWeek = it.dayOfWeek ?: "",
+            closed = it.closed ?: false,
+            openTime = it.openTime ?: "",
+            closeTime = it.closeTime ?: ""
+        )
+    }.orEmpty().getOrElse(0) { Store.OpenData(localDayOfWeekName, false, "00:00", "00,00") },
+    imageUrls = imageUrls ?: emptyList(),
+    shopCategories = shopCategories?.map { it.toCategory() }.orEmpty(),
+    menuCategories = menuCategories?.map { it.toCategory() }.orEmpty(),
+    bank = bank,
+    accountNumber = accountNumber
+)
 
-fun StoreItemWithMenusV2Response.toStoreWithMenuV2(): StoreWithMenuV2 =
-    StoreWithMenuV2(
-        uid = uid,
-        name = name,
-        phone = phone ?: "",
-        address = address ?: "",
-        description = description?.replace("\\n", System.lineSeparator() ?: "\n"),
-        isDeliveryOk = isDeliveryOk ?: false,
-        deliveryPrice = deliveryPrice ?: 0,
-        isCardOk = isCardOk ?: false,
-        isBankOk = isBankOk ?: false,
-        updateAt = updateAt,
-        isEvent = isEvent ?: false,
-        imageUrls = imageUrls ?: emptyList(),
-        shopCategories = shopCategories?.map { it.toCategory() }.orEmpty(),
-        menuCategories = menuCategories?.map { it.toCategory() }.orEmpty(),
-        bank = bank,
-        accountNumber = accountNumber,
-        openTime = openTime,
-        closeTime = closeTime
-    )
+fun StoreItemWithMenusV2Response.toStoreWithMenuV2(): StoreWithMenuV2 = StoreWithMenuV2(
+    uid = uid,
+    name = name,
+    phone = phone ?: "",
+    address = address ?: "",
+    description = description?.replace("\\n", System.lineSeparator() ?: "\n"),
+    isDeliveryOk = isDeliveryOk ?: false,
+    deliveryPrice = deliveryPrice ?: 0,
+    isCardOk = isCardOk ?: false,
+    isBankOk = isBankOk ?: false,
+    updateAt = updateAt,
+    isEvent = isEvent ?: false,
+    imageUrls = imageUrls ?: emptyList(),
+    shopCategories = shopCategories?.map { it.toCategory() }.orEmpty(),
+    menuCategories = menuCategories?.map { it.toCategory() }.orEmpty(),
+    bank = bank,
+    accountNumber = accountNumber,
+    openTime = openTime,
+    closeTime = closeTime
+)
 
 fun List<StoreMenuCategoryResponse.MenuCategory>.toCategory(): List<StoreMenuCategory> {
     val responseList = ArrayList<StoreMenuCategory>()
@@ -220,99 +214,88 @@ fun List<StoreMenuCategoryResponse.MenuCategory>.toCategory(): List<StoreMenuCat
     return responseList
 }
 
-fun StoreItemWithMenusResponse.CategoriesResponseDTO.toCategory() =
-    StoreWithMenu.Category(
-        id = id,
-        name = name
-    )
+fun StoreItemWithMenusResponse.CategoriesResponseDTO.toCategory() = StoreWithMenu.Category(
+    id = id,
+    name = name
+)
 
-fun StoreMenuResponse.toStoreMenu() =
-    StoreMenu(
-        menuCategories = menuCategories?.map { it.toStoreMenuCategories() }.orEmpty()
-    )
+fun StoreMenuResponse.toStoreMenu() = StoreMenu(
+    menuCategories = menuCategories?.map { it.toStoreMenuCategories() }.orEmpty()
+)
 
-fun StoreMenuCategoriesResponse.toStoreMenuCategories() =
-    StoreMenuCategories(
-        id = id,
-        name = name,
-        menus = menus?.map { it.toShopMenus() }.orEmpty()
-    )
+fun StoreMenuCategoriesResponse.toStoreMenuCategories() = StoreMenuCategories(
+    id = id,
+    name = name,
+    menus = menus?.map { it.toShopMenus() }.orEmpty()
+)
 
-fun LegacyShopMenusResponse.toShopMenus() =
-    LegacyShopMenus(
-        id = id,
-        name = name,
-        isHidden = isHidden,
-        isSingle = isSingle,
-        singlePrice = singlePrice,
-        optionPrices = optionPrices?.map { it.toShopMenuOptions() }.orEmpty(),
-        description = description,
-        imageUrls = imageUrls.orEmpty()
-    )
+fun LegacyShopMenusResponse.toShopMenus() = LegacyShopMenus(
+    id = id,
+    name = name,
+    isHidden = isHidden,
+    isSingle = isSingle,
+    singlePrice = singlePrice,
+    optionPrices = optionPrices?.map { it.toShopMenuOptions() }.orEmpty(),
+    description = description,
+    imageUrls = imageUrls.orEmpty()
+)
 
-fun ShopMenuOptionsResponse.toShopMenuOptions() =
-    LegacyShopMenus.ShopMenuOptions(
-        option = option ?: "",
-        price = price
-    )
+fun ShopMenuOptionsResponse.toShopMenuOptions() = LegacyShopMenus.ShopMenuOptions(
+    option = option ?: "",
+    price = price
+)
 
-fun StoreDetailEventResponse.toStoreDetailEvents(): ShopEvents =
-    ShopEvents(
-        events = events?.map { it.toStoreDetailEvent() }.orEmpty()
-    )
+fun StoreDetailEventResponse.toStoreDetailEvents(): ShopEvents = ShopEvents(
+    events = events?.map { it.toStoreDetailEvent() }.orEmpty()
+)
 
-fun StoreRegisterResponse.toStoreDetailInfo(): StoreDetailInfo =
-    StoreDetailInfo(
-        address = address,
-        mainCategoryId = mainCategoryId,
-        categoryIds = categoryIds,
-        deliveryPrice = deliveryPrice,
-        description = description,
-        imageUrls = imageUrls,
-        isBankOk = payBank,
-        isCardOk = payCard,
-        isDeliveryOk = delivery,
-        name = name,
-        operatingTime = open?.toOperatingTime() ?: emptyList(),
-        phone = phone,
-        bank = null,
-        accountNumber = null
-    )
+fun StoreRegisterResponse.toStoreDetailInfo(): StoreDetailInfo = StoreDetailInfo(
+    address = address,
+    mainCategoryId = mainCategoryId,
+    categoryIds = categoryIds,
+    deliveryPrice = deliveryPrice,
+    description = description,
+    imageUrls = imageUrls,
+    isBankOk = payBank,
+    isCardOk = payCard,
+    isDeliveryOk = delivery,
+    name = name,
+    operatingTime = open?.toOperatingTime() ?: emptyList(),
+    phone = phone,
+    bank = null,
+    accountNumber = null
+)
 
-fun StoreDetailEventResponse.StoreEventDTO.toStoreDetailEvent() =
-    ShopEvent(
-        shopId = shopId ?: 0,
-        shopName = shopName ?: "",
-        eventId = eventId ?: 0,
-        title = title ?: "",
-        content = content ?: "",
-        thumbnailImages = thumbnailImages ?: emptyList(),
-        startDate = startDate ?: "",
-        endDate = endDate ?: ""
-    )
+fun StoreDetailEventResponse.StoreEventDTO.toStoreDetailEvent() = ShopEvent(
+    shopId = shopId ?: 0,
+    shopName = shopName ?: "",
+    eventId = eventId ?: 0,
+    title = title ?: "",
+    content = content ?: "",
+    thumbnailImages = thumbnailImages ?: emptyList(),
+    startDate = startDate ?: "",
+    endDate = endDate ?: ""
+)
 
-fun StoreReviewResponse.toStoreReview() =
-    StoreReview(
-        totalCount = totalCount,
-        currentCount = currentCount,
-        totalPage = totalPage,
-        currentPage = currentPage,
-        statistics = statistics.toStoreReviewStatistics(),
-        reviews = reviews.toStoreReviewContentList()
-    )
+fun StoreReviewResponse.toStoreReview() = StoreReview(
+    totalCount = totalCount,
+    currentCount = currentCount,
+    totalPage = totalPage,
+    currentPage = currentPage,
+    statistics = statistics.toStoreReviewStatistics(),
+    reviews = reviews.toStoreReviewContentList()
+)
 
-fun StoreReviewDetailResponse.toReviewDetail(): ReviewDetail {
-    return ReviewDetail(
-        reviewId = reviewId,
-        rating = rating,
-        nickName = nickName,
-        content = content,
-        imageUrls = imageUrls,
-        menuNames = menuNames,
-        isModified = isModified,
-        createdAt = createdAt
-    )
-}
+fun StoreReviewDetailResponse.toReviewDetail(): ReviewDetail = ReviewDetail(
+    reviewId = reviewId,
+    rating = rating,
+    nickName = nickName,
+    content = content,
+    imageUrls = imageUrls,
+    menuNames = menuNames,
+    isModified = isModified,
+    createdAt = createdAt
+)
 
 fun List<OperatingTime>.toMyStoreDayOffResponse(): ArrayList<StoreDayOffResponse> {
     val responseList = ArrayList<StoreDayOffResponse>()
@@ -388,27 +371,25 @@ fun StoreMenuInfoResponse.toStoreMenuInfo(): StoreMenuInfo {
     )
 }
 
-fun StoreReviewStatisticsResponse.toStoreReviewStatistics() =
-    StoreReviewStatistics(
-        averageRating = averageRating,
-        ratings = ratings
-    )
+fun StoreReviewStatisticsResponse.toStoreReviewStatistics() = StoreReviewStatistics(
+    averageRating = averageRating,
+    ratings = ratings
+)
 
-fun List<StoreReviewContentResponse>.toStoreReviewContentList(): List<StoreReviewContent> =
-    this.map { response ->
-        StoreReviewContent(
-            reviewId = response.reviewId,
-            rating = response.rating,
-            nickName = response.nickName,
-            content = response.content,
-            imageUrls = response.imageUrls,
-            menuNames = response.menuNames,
-            isMine = response.isMine,
-            isModified = response.isModified,
-            isReported = response.isReported,
-            createdAt = response.createdAt
-        )
-    }
+fun List<StoreReviewContentResponse>.toStoreReviewContentList(): List<StoreReviewContent> = this.map { response ->
+    StoreReviewContent(
+        reviewId = response.reviewId,
+        rating = response.rating,
+        nickName = response.nickName,
+        content = response.content,
+        imageUrls = response.imageUrls,
+        menuNames = response.menuNames,
+        isMine = response.isMine,
+        isModified = response.isModified,
+        isReported = response.isReported,
+        createdAt = response.createdAt
+    )
+}
 
 fun List<StoreReport>.toReportContent(): List<StoreReviewReportsRequest.ReportContent> {
     val responseList = ArrayList<StoreReviewReportsRequest.ReportContent>()
@@ -419,61 +400,56 @@ fun List<StoreReport>.toReportContent(): List<StoreReviewReportsRequest.ReportCo
     return responseList
 }
 
-fun BenefitCategoryListResponse.toStoreBenefitCategory(): BenefitCategoryList =
-    BenefitCategoryList(
-        this.benefitCategories.map {
-            BenefitCategory(
-                id = it.id,
-                title = it.title ?: "",
-                detail = it.detail ?: "",
-                onImageUrl = it.onImageUrl ?: "",
-                offImageUrl = it.offImageUrl ?: ""
-            )
-        }
-    )
+fun BenefitCategoryListResponse.toStoreBenefitCategory(): BenefitCategoryList = BenefitCategoryList(
+    this.benefitCategories.map {
+        BenefitCategory(
+            id = it.id,
+            title = it.title ?: "",
+            detail = it.detail ?: "",
+            onImageUrl = it.onImageUrl ?: "",
+            offImageUrl = it.offImageUrl ?: ""
+        )
+    }
+)
 
-fun ShopRelatedListResponse.toShopSearchRelatedList(): ShopSearchRelatedList =
-    ShopSearchRelatedList(
-        keywords = keywords.map {
-            ShopSearchRelated(
-                keyword = it.keyword ?: "",
-                shopIds = it.shopIds ?: emptyList(),
-                shopId = it.shopId
-            )
-        }
-    )
+fun ShopRelatedListResponse.toShopSearchRelatedList(): ShopSearchRelatedList = ShopSearchRelatedList(
+    keywords = keywords.map {
+        ShopSearchRelated(
+            keyword = it.keyword ?: "",
+            shopIds = it.shopIds ?: emptyList(),
+            shopId = it.shopId
+        )
+    }
+)
 
-fun OwnerGetStoreResponse.toOwnerGetStore(): OwnerGetStore =
-    OwnerGetStore(
-        uid = uid ?: 0,
-        name = name ?: "",
-        isEvent = isEvent ?: false
-    )
+fun OwnerGetStoreResponse.toOwnerGetStore(): OwnerGetStore = OwnerGetStore(
+    uid = uid ?: 0,
+    name = name ?: "",
+    isEvent = isEvent ?: false
+)
 
-fun ShopResponse.toShop(): Shop {
-    return Shop(
-        shopId = shopId,
-        orderableShopId = orderableShopId,
-        name = name,
-        isDeliveryAvailable = isDeliveryAvailable,
-        isTakeoutAvailable = isTakeoutAvailable,
-        serviceEvent = serviceEvent,
-        minimumOrderAmount = minimumOrderAmount,
-        ratingAverage = ratingAverage,
-        reviewCount = reviewCount,
-        minimumDeliveryTip = minimumDeliveryTip,
-        maximumDeliveryTip = maximumDeliveryTip,
-        isOpen = isOpen,
-        categoryIds = categoryIds,
-        images = images.map {
-            Shop.ShopImageUrls(
-                imageUrl = it.imageUrl,
-                isThumbnail = it.isThumbnail
-            )
-        },
-        openStatus = OpenStatus.valueOf(openStatus)
-    )
-}
+fun ShopResponse.toShop(): Shop = Shop(
+    shopId = shopId,
+    orderableShopId = orderableShopId,
+    name = name,
+    isDeliveryAvailable = isDeliveryAvailable,
+    isTakeoutAvailable = isTakeoutAvailable,
+    serviceEvent = serviceEvent,
+    minimumOrderAmount = minimumOrderAmount,
+    ratingAverage = ratingAverage,
+    reviewCount = reviewCount,
+    minimumDeliveryTip = minimumDeliveryTip,
+    maximumDeliveryTip = maximumDeliveryTip,
+    isOpen = isOpen,
+    categoryIds = categoryIds,
+    images = images.map {
+        Shop.ShopImageUrls(
+            imageUrl = it.imageUrl,
+            isThumbnail = it.isThumbnail
+        )
+    },
+    openStatus = OpenStatus.valueOf(openStatus)
+)
 
 fun StoreItemResponse.toShop(): Shop {
     val isShopOpen = open?.isOpen(localDateTimeNow) ?: false
@@ -659,69 +635,66 @@ fun ShopMenusGroupResponse.toShopMenusGroup() = ShopMenusGroup(
     }
 )
 
-fun OrderableShopSearchRelatedResponse.toOrderableShopSearchRelated() =
-    OrderableShopSearchRelated(
-        searchKeyword = searchKeyword,
-        processedSearchKeyword = processedSearchKeyword,
-        shopNameSearchResultCount = shopNameSearchResultCount,
-        menuNameSearchResultCount = menuNameSearchResultCount,
-        shopNameSearchResults = shopNameSearchResults.map { result ->
-            OrderableShopSearchRelated.OrderableShopSearchShopNameResult(
-                orderableShopId = result.orderableShopId,
-                orderableShopName = result.orderableShopName
-            )
-        },
-        menuNameSearchResults = menuNameSearchResults.map { result ->
-            OrderableShopSearchRelated.OrderableShopSearchMenuNameResult(
-                orderableShopId = result.orderableShopId,
-                orderableShopName = result.orderableShopName,
-                menuName = result.menuName
-            )
-        }
-    )
+fun OrderableShopSearchRelatedResponse.toOrderableShopSearchRelated() = OrderableShopSearchRelated(
+    searchKeyword = searchKeyword,
+    processedSearchKeyword = processedSearchKeyword,
+    shopNameSearchResultCount = shopNameSearchResultCount,
+    menuNameSearchResultCount = menuNameSearchResultCount,
+    shopNameSearchResults = shopNameSearchResults.map { result ->
+        OrderableShopSearchRelated.OrderableShopSearchShopNameResult(
+            orderableShopId = result.orderableShopId,
+            orderableShopName = result.orderableShopName
+        )
+    },
+    menuNameSearchResults = menuNameSearchResults.map { result ->
+        OrderableShopSearchRelated.OrderableShopSearchMenuNameResult(
+            orderableShopId = result.orderableShopId,
+            orderableShopName = result.orderableShopName,
+            menuName = result.menuName
+        )
+    }
+)
 
-fun ShopSearchRelatedResponse.toOrderableShopSearchRelated() =
-    OrderableShopSearchRelated(
-        searchKeyword = searchKeyword,
-        processedSearchKeyword = processedSearchKeyword,
-        shopNameSearchResultCount = shopNameSearchResultCount,
-        menuNameSearchResultCount = menuNameSearchResultCount,
-        shopNameSearchResults = shopNameSearchResults.map { result ->
-            OrderableShopSearchRelated.OrderableShopSearchShopNameResult(
-                orderableShopId = result.shopId,
-                orderableShopName = result.shopName
-            )
-        },
-        menuNameSearchResults = menuNameSearchResults.map { result ->
-            OrderableShopSearchRelated.OrderableShopSearchMenuNameResult(
-                orderableShopId = result.shopId,
-                orderableShopName = result.shopName,
-                menuName = result.menuName
-            )
-        }
-    )
+fun ShopSearchRelatedResponse.toOrderableShopSearchRelated() = OrderableShopSearchRelated(
+    searchKeyword = searchKeyword,
+    processedSearchKeyword = processedSearchKeyword,
+    shopNameSearchResultCount = shopNameSearchResultCount,
+    menuNameSearchResultCount = menuNameSearchResultCount,
+    shopNameSearchResults = shopNameSearchResults.map { result ->
+        OrderableShopSearchRelated.OrderableShopSearchShopNameResult(
+            orderableShopId = result.shopId,
+            orderableShopName = result.shopName
+        )
+    },
+    menuNameSearchResults = menuNameSearchResults.map { result ->
+        OrderableShopSearchRelated.OrderableShopSearchMenuNameResult(
+            orderableShopId = result.shopId,
+            orderableShopName = result.shopName,
+            menuName = result.menuName
+        )
+    }
+)
 
-fun OrderHistoryResponse.toOrderHistoryRelated() =
-    OrderHistoryRelated(
-        totalCount = totalCount,
-        currentCount = currentCount,
-        totalPage = totalPage,
-        currentPage = currentPage,
-        orders = orders.map { result ->
-            OrderHistoryOrders(
-                id = result.id,
-                paymentId = result.paymentId,
-                orderableShopId = result.orderableShopId,
-                orderableShopName = result.orderableShopName,
-                openStatus = result.openStatus,
-                orderableShopThumbnail = result.orderableShopThumbnail,
-                orderDate = result.orderDate,
-                orderStatus = result.orderStatus,
-                orderTitle = result.orderTitle,
-                totalAmount = result.totalAmount
-            )
-        }
-    )
+fun OrderHistoryResponse.toOrderHistoryRelated() = OrderHistoryRelated(
+    totalCount = totalCount,
+    currentCount = currentCount,
+    totalPage = totalPage,
+    currentPage = currentPage,
+    orders = orders.map { result ->
+        OrderHistoryOrders(
+            id = result.id,
+            paymentId = result.paymentId,
+            orderableShopId = result.orderableShopId,
+            orderableShopName = result.orderableShopName,
+            openStatus = result.openStatus,
+            orderableShopThumbnail = result.orderableShopThumbnail,
+            orderDate = result.orderDate,
+            orderStatus = result.orderStatus,
+            orderTitle = result.orderTitle,
+            totalAmount = result.totalAmount
+        )
+    }
+)
 
 fun CartItem.toCartItemRequest() = CartItemRequest(
     quantity = quantity,

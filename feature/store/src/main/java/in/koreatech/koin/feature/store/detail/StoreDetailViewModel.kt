@@ -63,7 +63,8 @@ class StoreDetailViewModel @Inject constructor(
     private val getStoreReviewUseCase: GetStoreReviewUseCase,
     private val getCartItemsCountUseCase: GetCartItemsCountUseCase,
     private val isTokenSavedInDeviceUseCase: IsTokenSavedInDeviceUseCase
-) : ViewModel(), ContainerHost<StoreDetailState, StoreDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<StoreDetailState, StoreDetailSideEffect> {
     override val container =
         container<StoreDetailState, StoreDetailSideEffect>(StoreDetailState()) {
             val storeId = savedStateHandle.get<Int>(STORE_ID)

@@ -64,7 +64,8 @@ class ClubDetailViewModel @Inject constructor(
     private val unsubscribeClubRecruitmentUseCase: UnsubscribeClubRecruitmentUseCase,
     private val subscribeClubEventUseCase: SubscribeClubEventUseCase,
     private val unsubscribeClubEventUseCase: UnsubscribeClubEventUseCase
-) : ViewModel(), ContainerHost<ClubDetailState, ClubDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<ClubDetailState, ClubDetailSideEffect> {
     override val container = container<ClubDetailState, ClubDetailSideEffect>(
         initialState = ClubDetailState(),
         savedStateHandle = savedStateHandle

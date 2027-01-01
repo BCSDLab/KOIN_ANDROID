@@ -6,12 +6,9 @@ import javax.inject.Inject
 class OrderShopRemoteDataSource @Inject constructor(
     private val orderShopApi: OrderShopApi
 ) {
-    suspend fun getOrderableShopMenus(orderableShopId: Int) =
-        orderShopApi.getOrderableShopMenus(orderableShopId)
+    suspend fun getOrderableShopMenus(orderableShopId: Int) = orderShopApi.getOrderableShopMenus(orderableShopId)
 
-    suspend fun getOrderableShopSummary(orderableShopId: Int) =
-        orderShopApi.getOrderableShopSummary(orderableShopId)
+    suspend fun getOrderableShopSummary(orderableShopId: Int) = orderShopApi.getOrderableShopSummary(orderableShopId)
 
-    suspend fun getOrderableShopDetail(orderableShopId: Int) =
-        orderShopApi.getOrderableShopDetail(orderableShopId)
+    suspend fun getOrderableShopDetail(orderableShopId: Int) = orderShopApi.getOrderableShopDetail(orderableShopId)
 }
