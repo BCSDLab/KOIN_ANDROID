@@ -7,11 +7,11 @@ import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
-import com.google.ai.edge.litertlm.ExperimentalApi
-import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
+import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.ThinkingConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.koreatech.koin.data.util.isOnDeviceAISupported
@@ -36,14 +36,12 @@ class AILocalDataSource @Inject constructor(
         if (!(model.isFile && model.canRead())) throw KoinAIException.ModelFileNotFoundException()
         if (content.isBlank() && imageUri.isEmpty()) throw KoinAIException.DataForSummaryNotFoundException()
 
-        @OptIn(ExperimentalApi::class)
-        ExperimentalFlags.enableSpeculativeDecoding = true
-
         val engine = Engine(
             EngineConfig(
                 modelPath = model.absolutePath,
                 backend = Backend.CPU(), // Inference via GPU cause GUI glitching on few devices. So let's use CPU as backend
-                visionBackend = if (imageUri.isEmpty()) null else Backend.CPU()
+                visionBackend = if (imageUri.isEmpty()) null else Backend.CPU(),
+                speculativeDecodingConfig = SpeculativeDecodingConfig(mode = SpeculativeDecodingMode.ON)
             )
         )
 
@@ -64,7 +62,7 @@ class AILocalDataSource @Inject constructor(
         engine.use {
             engine.createConversation(conversationConfig).use { conversation ->
                 val chunks = Channel<String>(Channel.UNLIMITED)
-                conversation.sendMessageAsync(
+                conversation.sendMessageStream(
                     content,
                     object : MessageCallback {
                         override fun onMessage(message: Message) {
@@ -86,6 +84,7 @@ class AILocalDataSource @Inject constructor(
                 } catch (e: CancellationException) {
                     withContext(NonCancellable) {
                         conversation.cancelProcess()
+                        // Wait for the native terminal callback before closing the conversation.
                         while (chunks.receiveCatching().isSuccess) continue
                     }
                     throw e
