@@ -61,8 +61,8 @@ class ArticleDetailViewModel @AssistedInject constructor(
             )
         )
 
-    fun aiSummary(content: String, imagePaths: List<String>): Flow<ArticleAiSummaryState> =
-        summarizeArticleUseCase(content, imagePaths).map { it.toArticleAiSummaryState() }
+    fun aiSummary(content: String, imagePaths: List<String>): Flow<ArticleAiSummaryState> = summarizeArticleUseCase(content, imagePaths)
+        .map { it.toArticleAiSummaryState() }
 
     val hotArticles: StateFlow<List<ArticleHeaderState>> = articleRepository.fetchHotArticleHeaders()
         .map {

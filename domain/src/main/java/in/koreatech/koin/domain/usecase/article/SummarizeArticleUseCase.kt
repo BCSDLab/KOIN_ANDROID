@@ -8,6 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class SummarizeArticleUseCase @Inject constructor(
     private val articleRepository: ArticleRepository
 ) {
-    operator fun invoke(content: String, imagePaths: List<String>): Flow<ArticleAiSummary> =
-        articleRepository.summarizeArticle(content, imagePaths)
+    operator fun invoke(content: String, imagePaths: List<String>): Flow<ArticleAiSummary> = articleRepository.summarizeArticle(content, imagePaths)
 }
