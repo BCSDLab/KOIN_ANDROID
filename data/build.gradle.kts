@@ -69,6 +69,8 @@ dependencies {
 
     implementation(libs.timber)
 
+    implementation(libs.litertlm.android)
+
     implementation(libs.bundles.krossbow)
 
     testImplementation(libs.junit)

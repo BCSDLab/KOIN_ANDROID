@@ -7,6 +7,7 @@ import kotlinx.parcelize.Parcelize
 enum class AiSummaryStatus {
     SUCCESS,
     PENDING,
+    NOT_SUPPORTED,
     UNAVAILABLE;
 
     companion object {

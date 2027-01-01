@@ -216,6 +216,10 @@ com.github.skydoves:powerspinner:1.2.7
 com.google.accompanist:accompanist-drawablepainter:0.32.0
 com.google.accompanist:accompanist-pager-indicators:0.36.0
 com.google.accompanist:accompanist-pager:0.36.0
+com.google.ai.edge.litert:litert-api:2.5.0
+com.google.ai.edge.litert:litert-gpu:2.5.0
+com.google.ai.edge.litert:litert-ynnpack:2.5.0
+com.google.ai.edge.litertlm:litertlm-android:0.21.0
 com.google.android.datatransport:transport-api:3.2.0
 com.google.android.datatransport:transport-backend-cct:3.3.0
 com.google.android.datatransport:transport-runtime:3.3.0
@@ -320,6 +324,7 @@ org.hildan.krossbow:krossbow-websocket-core:9.3.0
 org.hildan.krossbow:krossbow-websocket-okhttp:9.3.0
 org.jetbrains.kotlin:kotlin-bom:1.8.22
 org.jetbrains.kotlin:kotlin-parcelize-runtime:2.4.0
+org.jetbrains.kotlin:kotlin-reflect:2.4.0
 org.jetbrains.kotlin:kotlin-stdlib-common:2.4.0
 org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.0
 org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0
@@ -332,6 +337,7 @@ org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0
 org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.11.0
 org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0
 org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
+org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.11.0
 org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0
 org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.7.0
 org.jetbrains.kotlinx:kotlinx-io-bytestring:0.7.0

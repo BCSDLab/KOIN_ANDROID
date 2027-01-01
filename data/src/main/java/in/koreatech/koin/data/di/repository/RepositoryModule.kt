@@ -30,6 +30,7 @@ import `in`.koreatech.koin.data.repository.TokenRepositoryImpl
 import `in`.koreatech.koin.data.repository.UploadUrlRepositoryImpl
 import `in`.koreatech.koin.data.repository.UserRepositoryImpl
 import `in`.koreatech.koin.data.repository.VersionRepositoryImpl
+import `in`.koreatech.koin.data.source.local.AILocalDataSource
 import `in`.koreatech.koin.data.source.local.ArticleLocalDataSource
 import `in`.koreatech.koin.data.source.local.BannerLocalDataSource
 import `in`.koreatech.koin.data.source.local.CacheLocalDataSource
@@ -203,12 +204,14 @@ object RepositoryModule {
         articleRemoteDataSource: ArticleRemoteDataSource,
         articleLocalDataSource: ArticleLocalDataSource,
         userRepository: UserRepository,
-        @IoDispatcher dispatcher: CoroutineDispatcher
+        @IoDispatcher dispatcher: CoroutineDispatcher,
+        aiLocalDataSource: AILocalDataSource
     ): ArticleRepository = ArticleRepositoryImpl(
         articleRemoteDataSource,
         articleLocalDataSource,
         userRepository,
-        CoroutineScope(SupervisorJob() + dispatcher)
+        CoroutineScope(SupervisorJob() + dispatcher),
+        aiLocalDataSource
     )
 
     @Provides
