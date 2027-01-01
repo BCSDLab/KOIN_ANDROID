@@ -7,7 +7,7 @@
 - Define repository interfaces, use cases, domain models, and domain exceptions.
 - Use `operator fun invoke(...)` for use cases.
 - Prefer `Result<T>` or `Flow<T>` for new code.
-- Keep the legacy `Pair<T?, ErrorHandler?>` pattern only for existing user/auth code.
+- Preserve the legacy `Pair<T?, ErrorHandler?>` pattern only in existing store-owner flows.
 - Do not add data access or UI concerns here.
 
 ## Focus Areas

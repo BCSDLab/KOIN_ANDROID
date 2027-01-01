@@ -1,6 +1,9 @@
 # Business Module - AGENTS.md
 
-`business` is the owner-facing app. It is Compose-first and uses Orbit MVI.
+The `business/` module is deprecated. Store-owner app development has moved to
+[KOIN_OWNER_MOBILE_V2](https://github.com/BCSDLab/KOIN_OWNER_MOBILE_V2).
+
+The existing app is Compose-first and uses Orbit MVI.
 
 ## Keep In Mind
 

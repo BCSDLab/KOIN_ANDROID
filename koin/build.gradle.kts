@@ -8,7 +8,12 @@ plugins {
     alias(libs.plugins.koin.hilt)
     alias(libs.plugins.koin.firebase)
     alias(libs.plugins.koin.oss.license)
+    alias(libs.plugins.dependency.guard)
     id("com.google.gms.google-services")
+}
+
+dependencyGuard {
+    configuration("releaseRuntimeClasspath")
 }
 
 val localProperties = Properties()

@@ -4,7 +4,7 @@
 
 ## Keep In Mind
 
-- Keep route definitions and navigation helpers centralized here.
+- Keep shared navigation contracts and helpers here. Keep routes used only within a feature in that feature module.
 - Avoid feature-specific UI logic.
 - Keep shared APIs app-agnostic unless they explicitly target the student app bridge.
 

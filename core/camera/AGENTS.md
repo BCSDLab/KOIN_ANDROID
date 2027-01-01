@@ -2,9 +2,9 @@
 
 `core/camera` is a Compose-first module for an in-app CameraX viewfinder screen.
 
-## Keep In Mind
-
-## Focus Areas
+`KoinCamera` owns the CameraX preview and capture. The calling screen requests
+camera permission via `onPermissionRequired` and handles the result via
+`onCapture`.
 
 ## Read First
 
