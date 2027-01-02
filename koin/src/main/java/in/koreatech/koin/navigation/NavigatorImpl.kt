@@ -194,10 +194,8 @@ class NavigatorImpl @Inject constructor() : Navigator {
 
     override fun navigateToChangePassword(context: Context): Intent = Intent(context, ChangePasswordActivity::class.java)
 
-    override fun navigateToTerm(context: Context, termType: TermType): Intent {
-        return Intent(context, TermActivity::class.java).apply {
-            putExtra(EXTRA_TERM_TYPE, termType.name)
-        }
+    override fun navigateToTerm(context: Context, termType: TermType): Intent = Intent(context, TermActivity::class.java).apply {
+        putExtra(EXTRA_TERM_TYPE, termType.name)
     }
 
     override fun navigateToOpenSourceLicense(context: Context): Intent = Intent(context, OssLicensesMenuActivity::class.java)
