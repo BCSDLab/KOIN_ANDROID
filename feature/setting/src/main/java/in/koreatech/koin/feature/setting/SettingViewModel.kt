@@ -22,7 +22,8 @@ class SettingViewModel @Inject constructor(
     private val getLatestVersionUseCase: GetLatestVersionUseCase,
     private val getAppLanguageUseCase: GetAppLanguageUseCase,
     private val setAppLanguageUseCase: SetAppLanguageUseCase
-) : ViewModel(), ContainerHost<SettingState, Nothing> {
+) : ViewModel(),
+    ContainerHost<SettingState, Nothing> {
 
     override val container = container<SettingState, Nothing>(SettingState())
 

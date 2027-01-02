@@ -189,13 +189,9 @@ class NavigatorImpl @Inject constructor() : Navigator {
         flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToUserInfo(context: Context): Intent {
-        return Intent(context, UserInfoActivity::class.java)
-    }
+    override fun navigateToUserInfo(context: Context): Intent = Intent(context, UserInfoActivity::class.java)
 
-    override fun navigateToChangePassword(context: Context): Intent {
-        return Intent(context, ChangePasswordActivity::class.java)
-    }
+    override fun navigateToChangePassword(context: Context): Intent = Intent(context, ChangePasswordActivity::class.java)
 
     override fun navigateToTerm(context: Context, termType: TermType): Intent {
         val term = when (termType) {
@@ -208,15 +204,9 @@ class NavigatorImpl @Inject constructor() : Navigator {
         }
     }
 
-    override fun navigateToOpenSourceLicense(context: Context): Intent {
-        return Intent(context, OssLicensesMenuActivity::class.java)
-    }
+    override fun navigateToOpenSourceLicense(context: Context): Intent = Intent(context, OssLicensesMenuActivity::class.java)
 
-    override fun navigateToDeveloperSetting(context: Context): Intent {
-        return Intent(context, DeveloperSettingActivity::class.java)
-    }
+    override fun navigateToDeveloperSetting(context: Context): Intent = Intent(context, DeveloperSettingActivity::class.java)
 
-    override fun navigateToContact(context: Context): Intent {
-        return Intent(Intent.ACTION_VIEW, URL.KOIN_ASK_FORM.toUri())
-    }
+    override fun navigateToContact(context: Context): Intent = Intent(Intent.ACTION_VIEW, URL.KOIN_ASK_FORM.toUri())
 }

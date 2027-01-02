@@ -16,9 +16,7 @@ class SettingRepositoryImpl @Inject constructor(
         settingLocalDataSource.setDeveloperSettingValue(key, value)
     }
 
-    override suspend fun getAppLanguage(): AppLanguage {
-        return AppLanguage.fromLanguageTag(appLanguageLocalDataSource.getLanguageTag())
-    }
+    override suspend fun getAppLanguage(): AppLanguage = AppLanguage.fromLanguageTag(appLanguageLocalDataSource.getLanguageTag())
 
     override suspend fun setAppLanguage(language: AppLanguage) {
         appLanguageLocalDataSource.setLanguageTag(language.languageTag)
