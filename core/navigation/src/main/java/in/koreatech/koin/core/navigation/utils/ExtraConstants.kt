@@ -15,6 +15,7 @@ const val EXTRA_POST_ID = "extra_post_id"
 const val EXTRA_NAV_TYPE = "extra_nav_type"
 const val EXTRA_RECRUITMENT_ID = "extra_recruitment_id"
 const val EXTRA_APPLICATION_ID = "extra_application_id"
+const val EXTRA_TERM_TYPE = "extra_term_type"
 
 // Must match ChangePasswordContract.RESULT_PASSWORD_CHANGED in feature/user (it cannot depend on this module).
 const val RESULT_PASSWORD_CHANGED = 1001

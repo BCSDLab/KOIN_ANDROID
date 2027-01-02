@@ -185,11 +185,6 @@
             android:exported="false"
             android:theme="@style/KAPTheme.NoActionBar" />
         <activity
-            android:name=".ui.term.TermActivity"
-            android:exported="false"
-            android:label="약관"
-            android:theme="@style/KAPTheme.NoActionBar" />
-        <activity
             android:name="com.google.android.gms.oss.licenses.OssLicensesActivity"
             android:theme="@style/KAPTheme.License" />
         <activity

@@ -533,8 +533,6 @@
     <string name="bottom_navigation_article">게시판</string>
     <string name="bottom_navigation_profile">프로필</string>
 
-    <string name="term_type_required">약관 타입을 명시해야 합니다.</string>
-    <string name="term_load_failed">약관을 불러오는 데 실패했습니다. 다시 시도해주세요</string>
 
     <string name="splash_copyright">"Copyright "</string>
     <string name="splash_company">" @ BCSD Lab "</string>

@@ -11,6 +11,10 @@
             android:name=".notification.NotificationActivity"
             android:exported="false"
             android:theme="@style/KAPTheme.NoActionBar" />
+        <activity
+            android:name=".term.TermActivity"
+            android:exported="false"
+            android:theme="@style/KAPTheme.NoActionBar" />
     </application>
 
 </manifest>
