@@ -24,7 +24,8 @@ class TermViewModel @Inject constructor(
     private val getKoinTermUseCase: GetKoinTermUseCase,
     private val getPrivacyTermUseCase: GetPrivacyTermUseCase,
     private val getMarketingTermUseCase: GetMarketingTermUseCase
-) : ViewModel(), ContainerHost<TermState, TermSideEffect> {
+) : ViewModel(),
+    ContainerHost<TermState, TermSideEffect> {
 
     private val termType = termTypeOf(savedStateHandle[EXTRA_TERM_TYPE])
 
