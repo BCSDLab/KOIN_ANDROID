@@ -42,6 +42,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.designsystem)
+
     implementation(libs.androidx.datastore.preferences)
 
     // Dependency - AndroidX Jetpack
