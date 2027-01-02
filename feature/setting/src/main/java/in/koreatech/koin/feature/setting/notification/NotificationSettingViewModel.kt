@@ -26,7 +26,8 @@ class NotificationSettingViewModel @Inject constructor(
     private val updateNotificationSubscriptionDetailUseCase: UpdateNotificationSubscriptionDetailUseCase,
     private val deleteNotificationSubscriptionUseCase: DeleteNotificationSubscriptionUseCase,
     private val deleteNotificationSubscriptionDetailUseCase: DeleteNotificationSubscriptionDetailUseCase
-) : ViewModel(), ContainerHost<NotificationSettingState, Nothing> {
+) : ViewModel(),
+    ContainerHost<NotificationSettingState, Nothing> {
 
     override val container = container<NotificationSettingState, Nothing>(NotificationSettingState())
 
@@ -109,9 +110,7 @@ class NotificationSettingViewModel @Inject constructor(
         }
     }
 
-    private fun <T> ImmutableSet<T>.withToggled(item: T, enabled: Boolean): ImmutableSet<T> {
-        return (if (enabled) this + item else this - item).toImmutableSet()
-    }
+    private fun <T> ImmutableSet<T>.withToggled(item: T, enabled: Boolean): ImmutableSet<T> = (if (enabled) this + item else this - item).toImmutableSet()
 
     private fun fetchSubscriptions() = intent {
         getNotificationPermissionInfoUseCase()
