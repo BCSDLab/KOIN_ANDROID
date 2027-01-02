@@ -11,7 +11,5 @@ class GetChatMessageUseCase @Inject constructor(
     suspend operator fun invoke(
         articleId: Int,
         chatRoomId: Int
-    ): Result<List<ChatMessage>> {
-        return chatRepository.getChatMessages(articleId, chatRoomId)
-    }
+    ): Result<List<ChatMessage>> = chatRepository.getChatMessages(articleId, chatRoomId)
 }

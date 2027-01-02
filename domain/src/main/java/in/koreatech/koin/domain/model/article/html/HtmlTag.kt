@@ -51,10 +51,8 @@ enum class HtmlTag {
     UNKNOWN
 }
 
-fun String.toHtmlTag(): HtmlTag {
-    return try {
-        HtmlTag.valueOf(this.uppercase())
-    } catch (e: IllegalArgumentException) {
-        HtmlTag.UNKNOWN
-    }
+fun String.toHtmlTag(): HtmlTag = try {
+    HtmlTag.valueOf(this.uppercase())
+} catch (e: IllegalArgumentException) {
+    HtmlTag.UNKNOWN
 }

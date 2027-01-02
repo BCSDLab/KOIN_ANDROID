@@ -20,13 +20,11 @@ class ArticleDataStore @Inject constructor(
 ) {
     private val gson = Gson()
 
-    fun fetchSearchHistory(): Flow<List<String>> {
-        return dataStore.data
-            .map { preferences ->
-                val historyJson = preferences[KEY_SEARCH_HISTORY] ?: ""
-                gson.fromJson<List<String>>(historyJson, List::class.java) ?: emptyList()
-            }
-    }
+    fun fetchSearchHistory(): Flow<List<String>> = dataStore.data
+        .map { preferences ->
+            val historyJson = preferences[KEY_SEARCH_HISTORY] ?: ""
+            gson.fromJson<List<String>>(historyJson, List::class.java) ?: emptyList()
+        }
 
     suspend fun saveSearchHistory(keyword: String) {
         dataStore.edit { preferences ->
@@ -94,9 +92,7 @@ class ArticleDataStore @Inject constructor(
         }
     }
 
-    suspend fun fetchKeywordNotiIndex(): Int {
-        return dataStore.data.first()[KEY_NOTI_INDEX] ?: 0
-    }
+    suspend fun fetchKeywordNotiIndex(): Int = dataStore.data.first()[KEY_NOTI_INDEX] ?: 0
 
     suspend fun saveKeywordNotiIndex() {
         dataStore.edit { preferences ->

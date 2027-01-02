@@ -7,6 +7,5 @@ import javax.inject.Inject
 class CreateOrGetRecruitmentDirectChatRoomUseCase @Inject constructor(
     private val recruitmentChatRepository: RecruitmentChatRepository
 ) {
-    suspend operator fun invoke(recruitmentId: Int, applicationId: Int): Result<RecruitmentChatRoom> =
-        recruitmentChatRepository.createOrGetDirectChatRoom(recruitmentId, applicationId)
+    suspend operator fun invoke(recruitmentId: Int, applicationId: Int): Result<RecruitmentChatRoom> = recruitmentChatRepository.createOrGetDirectChatRoom(recruitmentId, applicationId)
 }

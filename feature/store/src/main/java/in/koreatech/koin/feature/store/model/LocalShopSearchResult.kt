@@ -11,18 +11,16 @@ data class LocalShopSearchResult(
     val isShop: Boolean
 )
 
-fun OrderableShopSearchRelated.OrderableShopSearchShopNameResult.toLocalShopSearchResult(): LocalShopSearchResult =
-    LocalShopSearchResult(
-        shopId = orderableShopId,
-        keyword = orderableShopName,
-        shopName = orderableShopName,
-        isShop = true
-    )
+fun OrderableShopSearchRelated.OrderableShopSearchShopNameResult.toLocalShopSearchResult(): LocalShopSearchResult = LocalShopSearchResult(
+    shopId = orderableShopId,
+    keyword = orderableShopName,
+    shopName = orderableShopName,
+    isShop = true
+)
 
-fun OrderableShopSearchRelated.OrderableShopSearchMenuNameResult.toLocalShopSearchResult(): LocalShopSearchResult =
-    LocalShopSearchResult(
-        shopId = orderableShopId,
-        keyword = "$orderableShopName | $menuName",
-        shopName = orderableShopName,
-        isShop = false
-    )
+fun OrderableShopSearchRelated.OrderableShopSearchMenuNameResult.toLocalShopSearchResult(): LocalShopSearchResult = LocalShopSearchResult(
+    shopId = orderableShopId,
+    keyword = "$orderableShopName | $menuName",
+    shopName = orderableShopName,
+    isShop = false
+)

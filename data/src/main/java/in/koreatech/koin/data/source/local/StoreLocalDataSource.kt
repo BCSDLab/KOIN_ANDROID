@@ -16,15 +16,11 @@ class StoreLocalDataSource @Inject constructor(
         storeCategoriesDao.insert(storeCategories.mapIndexed { index, response -> response.toStoreCategoriesEntity(index) })
     }
 
-    suspend fun getCachedStoreCategories(): List<StoreCategoriesItemResponse> {
-        return storeCategoriesDao.getAll().map { it.toStoreCategoriesItemResponse() }
-    }
+    suspend fun getCachedStoreCategories(): List<StoreCategoriesItemResponse> = storeCategoriesDao.getAll().map { it.toStoreCategoriesItemResponse() }
 
     fun setCachedNearbyShops(nearbyShops: List<StoreItemResponse>) {
         this.nearbyShops = nearbyShops
     }
 
-    fun getCachedNearbyShops(): List<StoreItemResponse>? {
-        return this.nearbyShops.ifEmpty { null }
-    }
+    fun getCachedNearbyShops(): List<StoreItemResponse>? = this.nearbyShops.ifEmpty { null }
 }

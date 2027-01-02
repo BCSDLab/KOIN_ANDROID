@@ -75,9 +75,7 @@ class BusLocalDataSource @Inject constructor(
         )
     }
 
-    suspend fun getLastShownNoticeId(): Int {
-        return busDataStore.getLastShownNoticeId()
-    }
+    suspend fun getLastShownNoticeId(): Int = busDataStore.getLastShownNoticeId()
 
     suspend fun saveLastShownNoticeId(id: Int) {
         busDataStore.saveLastShownNoticeId(id)

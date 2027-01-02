@@ -13,13 +13,11 @@ import kotlinx.coroutines.flow.map
 class BusDataStore @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
-    suspend fun getLastShownNoticeId(): Int {
-        return dataStore.data.catch {
-            emit(emptyPreferences())
-        }.map { preferences ->
-            preferences[KEY_LAST_SHOWN_NOTICE_ID]
-        }.first()!!
-    }
+    suspend fun getLastShownNoticeId(): Int = dataStore.data.catch {
+        emit(emptyPreferences())
+    }.map { preferences ->
+        preferences[KEY_LAST_SHOWN_NOTICE_ID]
+    }.first()!!
 
     suspend fun saveLastShownNoticeId(id: Int) {
         dataStore.edit { preferences ->

@@ -29,7 +29,8 @@ class ClubModifyViewModel @Inject constructor(
     private val getClubDetailsUseCase: GetClubDetailsUseCase,
     private val modifyClubUseCase: ModifyClubUseCase,
     private val uploadImageUseCase: UploadImageUseCase
-) : ViewModel(), ContainerHost<ClubModifyState, ClubModifySideEffect> {
+) : ViewModel(),
+    ContainerHost<ClubModifyState, ClubModifySideEffect> {
     override val container = container<ClubModifyState, ClubModifySideEffect>(ClubModifyState(), savedStateHandle) {
         val clubId = savedStateHandle.get<Int>(CLUB_ID)
         checkNotNull(clubId)

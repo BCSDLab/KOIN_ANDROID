@@ -24,7 +24,8 @@ import org.orbitmvi.orbit.viewmodel.container
 class MyAppliedRecruitmentViewModel @Inject constructor(
     private val getMyAppliedRecruitmentsUseCase: GetMyAppliedRecruitmentsUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<MyAppliedRecruitmentState, MyAppliedRecruitmentSideEffect> {
+) : ViewModel(),
+    ContainerHost<MyAppliedRecruitmentState, MyAppliedRecruitmentSideEffect> {
 
     override val container: Container<MyAppliedRecruitmentState, MyAppliedRecruitmentSideEffect> =
         container(MyAppliedRecruitmentState())

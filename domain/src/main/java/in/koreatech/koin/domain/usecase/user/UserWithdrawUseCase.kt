@@ -8,10 +8,8 @@ import kotlin.Result
 class UserWithdrawUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(): Result<Unit> {
-        return suspendRunCatching {
-            userRepository.deleteDeviceToken().getOrThrow()
-            userRepository.deleteUser().getOrThrow()
-        }
+    suspend operator fun invoke(): Result<Unit> = suspendRunCatching {
+        userRepository.deleteDeviceToken().getOrThrow()
+        userRepository.deleteUser().getOrThrow()
     }
 }

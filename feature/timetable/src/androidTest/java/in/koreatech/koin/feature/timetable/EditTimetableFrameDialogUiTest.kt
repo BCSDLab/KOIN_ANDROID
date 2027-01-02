@@ -42,11 +42,10 @@ class EditTimetableFrameDialogUiTest {
     fun `기본_시간표로_선택만_하면_저장하지_않는다`() = expectEdits { click("기본 시간표로 설정하기") }
 
     @Test
-    fun `기본_시간표_이름을_바꾸고_저장하면_기본_설정을_유지한다`() =
-        expectEdits(TimetableFrame(52, "Winter", true), original = TimetableFrame(52, "Autumn", true)) {
-            rename("Winter")
-            click("저장")
-        }
+    fun `기본_시간표_이름을_바꾸고_저장하면_기본_설정을_유지한다`() = expectEdits(TimetableFrame(52, "Winter", true), original = TimetableFrame(52, "Autumn", true)) {
+        rename("Winter")
+        click("저장")
+    }
 
     @Test
     fun `일반_시간표_이름을_바꾸고_저장하면_일반_시간표로_남는다`() = expectEdits(TimetableFrame(83, "Winter", false)) {
@@ -94,8 +93,7 @@ class EditTimetableFrameDialogUiTest {
     }
 
     @Test
-    fun `삭제를_누르면_바로_삭제하지_않고_확인을_요청한다`() =
-        expectAfterDeleteRequest(0) { compose.onNodeWithText("삭제하기").assertExists() }
+    fun `삭제를_누르면_바로_삭제하지_않고_확인을_요청한다`() = expectAfterDeleteRequest(0) { compose.onNodeWithText("삭제하기").assertExists() }
 
     @Test
     fun `수정_중인_시간표의_삭제를_취소하면_삭제도_저장도_하지_않는다`() = expectAfterDeleteRequest(0, dirty = true) {
@@ -107,8 +105,7 @@ class EditTimetableFrameDialogUiTest {
     fun `삭제를_확인하면_한_번_삭제한다`() = expectAfterDeleteRequest(1) { click("삭제하기") }
 
     @Test
-    fun `이름과_기본_설정을_바꾼_뒤_삭제를_확인하면_수정은_저장하지_않고_삭제만_한다`() =
-        expectAfterDeleteRequest(1, dirty = true) { click("삭제하기") }
+    fun `이름과_기본_설정을_바꾼_뒤_삭제를_확인하면_수정은_저장하지_않고_삭제만_한다`() = expectAfterDeleteRequest(1, dirty = true) { click("삭제하기") }
 
     private fun show(frame: TimetableFrame = TimetableFrame(83, "Practice", false)) = compose.setContent {
         RebrandKoinTheme {

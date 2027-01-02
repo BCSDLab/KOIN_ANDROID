@@ -19,21 +19,19 @@ class OwnerRegisterUseCase @Inject constructor(
         shopNumber: String,
         shopId: Int?,
         shopName: String
-    ): Pair<Unit?, ErrorHandler?> {
-        return try {
-            ownerRegisterRepository.ownerRegister(
-                attachments,
-                companyNumber,
-                name,
-                password,
-                phoneNumber,
-                shopNumber,
-                shopId,
-                shopName
-            )
-            Unit to null
-        } catch (t: Throwable) {
-            null to ownerErrorHandler.handleOwnerRegisterError(t)
-        }
+    ): Pair<Unit?, ErrorHandler?> = try {
+        ownerRegisterRepository.ownerRegister(
+            attachments,
+            companyNumber,
+            name,
+            password,
+            phoneNumber,
+            shopNumber,
+            shopId,
+            shopName
+        )
+        Unit to null
+    } catch (t: Throwable) {
+        null to ownerErrorHandler.handleOwnerRegisterError(t)
     }
 }

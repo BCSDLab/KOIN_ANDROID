@@ -17,15 +17,13 @@ data class ShuttleCoursesState(
     }
 }
 
-fun ShuttleCourses.toShuttleCoursesState() =
-    ShuttleCoursesState(
-        courses =
-        courses.associate { shuttleCourse ->
-            ShuttleCourseRegionState(shuttleCourse.region) to
-                shuttleCourse.routes.map {
-                        shuttleCourseRoute ->
-                    shuttleCourseRoute.toShuttleCourseRouteState()
-                }
-        },
-        semester = semester.toShuttleSemesterState()
-    )
+fun ShuttleCourses.toShuttleCoursesState() = ShuttleCoursesState(
+    courses =
+    courses.associate { shuttleCourse ->
+        ShuttleCourseRegionState(shuttleCourse.region) to
+            shuttleCourse.routes.map { shuttleCourseRoute ->
+                shuttleCourseRoute.toShuttleCourseRouteState()
+            }
+    },
+    semester = semester.toShuttleSemesterState()
+)

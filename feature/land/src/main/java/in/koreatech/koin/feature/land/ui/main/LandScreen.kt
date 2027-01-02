@@ -199,12 +199,10 @@ internal fun LandScreen(
     }
 }
 
-internal fun calculateLandMapBottomPadding(mapBounds: Rect, sheetBounds: Rect): Int {
-    return if (mapBounds.overlaps(sheetBounds)) {
-        mapBounds.intersect(sheetBounds).height.roundToInt()
-    } else {
-        0
-    }
+internal fun calculateLandMapBottomPadding(mapBounds: Rect, sheetBounds: Rect): Int = if (mapBounds.overlaps(sheetBounds)) {
+    mapBounds.intersect(sheetBounds).height.roundToInt()
+} else {
+    0
 }
 
 private fun filterClusterLands(lands: ImmutableList<LandUiModel>, clusterIds: List<Int>): ImmutableList<LandUiModel> {

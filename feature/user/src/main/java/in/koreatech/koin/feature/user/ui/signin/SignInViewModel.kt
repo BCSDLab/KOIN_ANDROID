@@ -19,7 +19,8 @@ import org.orbitmvi.orbit.viewmodel.container
 class SignInViewModel @Inject constructor(
     private val userLoginUseCase: UserLoginUseCase,
     private val getSessionIdUseCase: GetSessionIdUseCase
-) : ViewModel(), ContainerHost<SignInState, SignInSideEffect> {
+) : ViewModel(),
+    ContainerHost<SignInState, SignInSideEffect> {
     override val container = container<SignInState, SignInSideEffect>(SignInState())
 
     fun setLoginId(loginId: String) {
@@ -68,11 +69,9 @@ class SignInViewModel @Inject constructor(
             }
     }
 
-    fun getSignUpSessionId(): String {
-        return getSessionIdUseCase(
-            sessionName = "sign_up",
-            isLoggedIn = false,
-            shouldExpireOtherSessions = true
-        )
-    }
+    fun getSignUpSessionId(): String = getSessionIdUseCase(
+        sessionName = "sign_up",
+        isLoggedIn = false,
+        shouldExpireOtherSessions = true
+    )
 }

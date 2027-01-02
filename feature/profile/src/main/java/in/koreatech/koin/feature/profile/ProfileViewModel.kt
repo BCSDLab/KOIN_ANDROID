@@ -38,7 +38,8 @@ class ProfileViewModel @Inject constructor(
     private val getTimetableLecturesUseCase: GetTimetableLecturesUseCase,
     private val getLocalTimetableLecturesUseCase: GetLocalTimetableLecturesUseCase,
     private val getNotificationsFlowUseCase: GetNotificationsFlowUseCase
-) : ViewModel(), ContainerHost<ProfileState, ProfileSideEffect> {
+) : ViewModel(),
+    ContainerHost<ProfileState, ProfileSideEffect> {
 
     override val container = container<ProfileState, ProfileSideEffect>(ProfileState())
 

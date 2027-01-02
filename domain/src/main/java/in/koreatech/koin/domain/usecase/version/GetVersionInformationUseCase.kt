@@ -33,8 +33,11 @@ class GetVersionInformationUseCase @Inject constructor(
 
             when {
                 currentMajor < latestMajor ||
-                    currentMajor == latestMajor && currentMinor < latestMinor ||
-                    currentMajor == latestMajor && currentMinor == latestMinor && currentPath < latestPath ->
+                    currentMajor == latestMajor &&
+                    currentMinor < latestMinor ||
+                    currentMajor == latestMajor &&
+                    currentMinor == latestMinor &&
+                    currentPath < latestPath ->
                     Version(currentVersion, version.latestVersion, version.title, version.content, VersionUpdatePriority.Importance)
                 else ->
                     Version(currentVersion, version.latestVersion, version.title, version.content, VersionUpdatePriority.None)

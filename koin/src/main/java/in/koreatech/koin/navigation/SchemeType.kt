@@ -26,8 +26,6 @@ enum class SchemeType(
     ;
 
     companion object {
-        fun fromType(type: String?): SchemeType? {
-            return entries.find { it.type == type }
-        }
+        fun fromType(type: String?): SchemeType? = entries.find { it.type == type }
     }
 }

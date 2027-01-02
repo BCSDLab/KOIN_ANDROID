@@ -6,9 +6,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
 
 class LoginContract : ActivityResultContract<Unit, Unit>() {
-    override fun createIntent(context: Context, input: Unit): Intent {
-        return Intent(context, SignInActivity::class.java)
-    }
+    override fun createIntent(context: Context, input: Unit): Intent = Intent(context, SignInActivity::class.java)
 
     override fun parseResult(resultCode: Int, intent: Intent?) {
     }

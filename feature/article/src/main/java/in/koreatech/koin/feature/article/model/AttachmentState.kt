@@ -18,9 +18,7 @@ fun Attachment.toAttachmentState() = AttachmentState(
 /** 파일 크기 추출
  * 본교 파일 이름은 "수강 신청 안내(129 KB)" 이런 형태임
  */
-private fun String.extractFileSize(): String? {
-    return RegexPatterns.fileSize.findAll(this).lastOrNull()?.value
-}
+private fun String.extractFileSize(): String? = RegexPatterns.fileSize.findAll(this).lastOrNull()?.value
 
 private fun String.removeFileSize(): String {
     val match = RegexPatterns.fileSize.findAll(this).lastOrNull()?.value

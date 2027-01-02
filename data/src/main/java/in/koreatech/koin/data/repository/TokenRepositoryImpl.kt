@@ -23,21 +23,13 @@ class TokenRepositoryImpl @Inject constructor(
         tokenLocalDataSource.saveAccessHistoryId(token)
     }
 
-    override suspend fun getAccessToken(): String? {
-        return tokenLocalDataSource.getAccessToken()
-    }
+    override suspend fun getAccessToken(): String? = tokenLocalDataSource.getAccessToken()
 
-    override suspend fun getRefreshToken(): String? {
-        return tokenLocalDataSource.getRefreshToken()
-    }
+    override suspend fun getRefreshToken(): String? = tokenLocalDataSource.getRefreshToken()
 
-    override suspend fun getAccessHistoryId(): String? {
-        return tokenLocalDataSource.getAccessHistoryId()
-    }
+    override suspend fun getAccessHistoryId(): String? = tokenLocalDataSource.getAccessHistoryId()
 
-    override fun getAccessTokenBlocking(): String? {
-        return runBlocking { tokenLocalDataSource.getAccessToken() }
-    }
+    override fun getAccessTokenBlocking(): String? = runBlocking { tokenLocalDataSource.getAccessToken() }
 
     override suspend fun removeToken() {
         tokenLocalDataSource.removeAccessToken()
@@ -53,9 +45,7 @@ class TokenRepositoryImpl @Inject constructor(
         userLocalDataSource.updateIsLogin(true)
     }
 
-    override fun getAccessOwnerTokenBlocking(): String? {
-        return runBlocking { tokenLocalDataSource.getOwnerAccessToken() }
-    }
+    override fun getAccessOwnerTokenBlocking(): String? = runBlocking { tokenLocalDataSource.getOwnerAccessToken() }
 
     override suspend fun removeOwnerAccessToken() {
         tokenLocalDataSource.removeOwnerAccessToken()

@@ -31,7 +31,8 @@ class RecruitmentDetailViewModel @Inject constructor(
     private val getRecruitmentDetailUseCase: GetRecruitmentDetailUseCase,
     private val deleteRecruitmentUseCase: DeleteRecruitmentUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<RecruitmentDetailState, RecruitmentDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<RecruitmentDetailState, RecruitmentDetailSideEffect> {
 
     private val postId =
         savedStateHandle.toRoute<RecruitmentNavType.RecruitmentDetail>().postId

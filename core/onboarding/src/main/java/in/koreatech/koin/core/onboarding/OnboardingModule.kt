@@ -20,9 +20,7 @@ object OnboardingModule {
         onboardingRepository: OnboardingRepository,
         getUserInfoUseCase: GetUserInfoUseCase,
         @ApplicationContext context: Context
-    ): OnboardingManager {
-        return OnboardingManager(onboardingRepository, getUserInfoUseCase, context)
-    }
+    ): OnboardingManager = OnboardingManager(onboardingRepository, getUserInfoUseCase, context)
 }
 
 @EntryPoint

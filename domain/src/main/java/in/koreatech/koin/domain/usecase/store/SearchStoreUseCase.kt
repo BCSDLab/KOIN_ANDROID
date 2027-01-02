@@ -17,17 +17,15 @@ class SearchStoreUseCase constructor(
         storeSorter: StoreSorter? = null,
         isOperating: Boolean? = null,
         isDelivery: Boolean? = null
-    ): List<Store> {
-        return withContext(coroutineDispatcher) {
-            storeRepository.getStores(
-                storeSorter = storeSorter,
-                isOperating = isOperating,
-                isDelivery = isDelivery,
-                query = search
-            )
-                .filter {
-                    if (search == "") category?.id in it.categoryIds else true
-                }
-        }
+    ): List<Store> = withContext(coroutineDispatcher) {
+        storeRepository.getStores(
+            storeSorter = storeSorter,
+            isOperating = isOperating,
+            isDelivery = isDelivery,
+            query = search
+        )
+            .filter {
+                if (search == "") category?.id in it.categoryIds else true
+            }
     }
 }

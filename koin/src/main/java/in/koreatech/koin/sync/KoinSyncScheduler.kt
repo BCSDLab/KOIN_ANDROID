@@ -59,17 +59,15 @@ class KoinSyncScheduler @Inject constructor(
         )
     }
 
-    private fun oneTimeWorkRequest(workerClass: Class<out ListenableWorker>): OneTimeWorkRequest =
-        OneTimeWorkRequest.Builder(workerClass)
-            .setConstraints(networkConstraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_DELAY_MINUTES, TimeUnit.MINUTES)
-            .build()
+    private fun oneTimeWorkRequest(workerClass: Class<out ListenableWorker>): OneTimeWorkRequest = OneTimeWorkRequest.Builder(workerClass)
+        .setConstraints(networkConstraints)
+        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_DELAY_MINUTES, TimeUnit.MINUTES)
+        .build()
 
-    private fun periodicWorkRequest(workerClass: Class<out ListenableWorker>): PeriodicWorkRequest =
-        PeriodicWorkRequest.Builder(workerClass, SYNC_INTERVAL_HOURS, TimeUnit.HOURS)
-            .setConstraints(networkConstraints)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_DELAY_MINUTES, TimeUnit.MINUTES)
-            .build()
+    private fun periodicWorkRequest(workerClass: Class<out ListenableWorker>): PeriodicWorkRequest = PeriodicWorkRequest.Builder(workerClass, SYNC_INTERVAL_HOURS, TimeUnit.HOURS)
+        .setConstraints(networkConstraints)
+        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_DELAY_MINUTES, TimeUnit.MINUTES)
+        .build()
 
     private val networkConstraints = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)

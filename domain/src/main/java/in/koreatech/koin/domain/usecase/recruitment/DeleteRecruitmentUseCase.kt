@@ -6,6 +6,5 @@ import javax.inject.Inject
 class DeleteRecruitmentUseCase @Inject constructor(
     private val recruitmentRepository: RecruitmentRepository
 ) {
-    suspend operator fun invoke(recruitmentId: Int): Result<Unit> =
-        recruitmentRepository.deleteRecruitment(recruitmentId = recruitmentId)
+    suspend operator fun invoke(recruitmentId: Int): Result<Unit> = recruitmentRepository.deleteRecruitment(recruitmentId = recruitmentId)
 }

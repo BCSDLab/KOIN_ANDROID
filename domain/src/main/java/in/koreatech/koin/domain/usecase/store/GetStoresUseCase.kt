@@ -14,14 +14,12 @@ class GetStoresUseCase @Inject constructor(
         storeSorter: StoreSorter? = StoreSorter.NONE,
         isOperating: Boolean? = null,
         isDelivery: Boolean? = null
-    ): List<Store> {
-        return storeRepository.getStores(
-            storeSorter = storeSorter,
-            isOperating = isOperating,
-            isDelivery = isDelivery
-        )
-            .filter {
-                category?.id in it.categoryIds
-            }
-    }
+    ): List<Store> = storeRepository.getStores(
+        storeSorter = storeSorter,
+        isOperating = isOperating,
+        isDelivery = isDelivery
+    )
+        .filter {
+            category?.id in it.categoryIds
+        }
 }

@@ -10,5 +10,7 @@ data class FindIdVerificationState(
     val verificationMethodState: VerificationMethodState = VerificationMethodState.None,
     val verificationCode: String = "",
     val verificationCodeState: VerificationCodeState = VerificationCodeState.None,
-    val verificationTimeLeft: Int = 180
+    val verificationTimeLeft: Int = 180,
+    val verificationSendId: Int = 0,
+    val verificationRestrictedUntil: Long? = null
 )

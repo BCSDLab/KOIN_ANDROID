@@ -16,8 +16,7 @@ data class DepartmentDetailState(
     val visibleUiState: DepartmentSearchUiState
         get() = if (isSearching) searchUiState else contentUiState
 
-    override fun withSearch(query: String, searchUiState: DepartmentSearchUiState) =
-        copy(query = query, searchUiState = searchUiState)
+    override fun withSearch(query: String, searchUiState: DepartmentSearchUiState) = copy(query = query, searchUiState = searchUiState)
 }
 
 sealed interface DepartmentDetailSideEffect {

@@ -15,13 +15,11 @@ class NotificationCleanupWorker @AssistedInject constructor(
     @Assisted workerParameters: WorkerParameters,
     private val notificationRepository: NotificationRepository
 ) : CoroutineWorker(appContext, workerParameters) {
-    override suspend fun doWork(): Result {
-        return notificationRepository.deleteOldNotificationsFromLocal(LocalDateTime.now().minusDays(RETENTION_DAYS))
-            .fold(
-                onSuccess = { Result.success() },
-                onFailure = { Result.retry() }
-            )
-    }
+    override suspend fun doWork(): Result = notificationRepository.deleteOldNotificationsFromLocal(LocalDateTime.now().minusDays(RETENTION_DAYS))
+        .fold(
+            onSuccess = { Result.success() },
+            onFailure = { Result.retry() }
+        )
 
     private companion object {
         const val RETENTION_DAYS = 14L

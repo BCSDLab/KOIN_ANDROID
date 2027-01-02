@@ -12,7 +12,5 @@ class SessionLocalDataSource @Inject constructor(
         platform: String,
         sessionTime: Int,
         shouldExpireOtherSessions: Boolean
-    ): String {
-        return sessionDataStore.getSessionId(sessionName, isLoggedIn, platform, sessionTime, shouldExpireOtherSessions)
-    }
+    ): String = sessionDataStore.getSessionId(sessionName, isLoggedIn, platform, sessionTime, shouldExpireOtherSessions)
 }

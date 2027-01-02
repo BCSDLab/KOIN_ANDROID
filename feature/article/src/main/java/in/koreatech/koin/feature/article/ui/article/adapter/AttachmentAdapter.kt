@@ -50,16 +50,12 @@ class AttachmentAdapter(
                 override fun areItemsTheSame(
                     oldItem: AttachmentState,
                     newItem: AttachmentState
-                ): Boolean {
-                    return oldItem.url == newItem.url
-                }
+                ): Boolean = oldItem.url == newItem.url
 
                 override fun areContentsTheSame(
                     oldItem: AttachmentState,
                     newItem: AttachmentState
-                ): Boolean {
-                    return oldItem == newItem
-                }
+                ): Boolean = oldItem == newItem
             }
     }
 }

@@ -14,15 +14,13 @@ class PostGeneralRegisterUseCase @Inject constructor(
         gender: String,
         email: String,
         nickname: String
-    ): Result<Unit> {
-        return signupRepository.postGeneralRegister(
-            name = name,
-            phoneNumber = phoneNumber,
-            loginId = loginId,
-            password = password,
-            gender = gender,
-            email = email,
-            nickname = nickname
-        )
-    }
+    ): Result<Unit> = signupRepository.postGeneralRegister(
+        name = name,
+        phoneNumber = phoneNumber,
+        loginId = loginId,
+        password = password,
+        gender = gender,
+        email = email,
+        nickname = nickname
+    )
 }

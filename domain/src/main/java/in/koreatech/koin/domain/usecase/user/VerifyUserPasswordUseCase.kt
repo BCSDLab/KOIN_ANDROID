@@ -8,7 +8,5 @@ import kotlin.Result
 class VerifyUserPasswordUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(password: String): Result<Unit> {
-        return userRepository.verifyPassword(password.toSHA256())
-    }
+    suspend operator fun invoke(password: String): Result<Unit> = userRepository.verifyPassword(password.toSHA256())
 }

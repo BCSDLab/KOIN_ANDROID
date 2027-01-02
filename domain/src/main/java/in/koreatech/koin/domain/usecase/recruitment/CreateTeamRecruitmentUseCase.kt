@@ -20,19 +20,18 @@ class CreateTeamRecruitmentUseCase @Inject constructor(
         description: String,
         relatedUrl: String?,
         qualification: String?
-    ): Result<Int> =
-        recruitmentRepository.createTeamRecruitment(
-            category = category,
-            title = title,
-            meetingType = meetingType,
-            activityStartDate = activityStartDate,
-            activityEndDate = activityEndDate,
-            deadlineDate = deadlineDate,
-            recruitmentType = recruitmentType,
-            maxParticipants = maxParticipants,
-            roles = roles,
-            description = description,
-            relatedUrl = relatedUrl,
-            qualification = qualification
-        )
+    ): Result<Int> = recruitmentRepository.createTeamRecruitment(
+        category = category,
+        title = title,
+        meetingType = meetingType,
+        activityStartDate = activityStartDate,
+        activityEndDate = activityEndDate,
+        deadlineDate = deadlineDate,
+        recruitmentType = recruitmentType,
+        maxParticipants = maxParticipants,
+        roles = roles,
+        description = description,
+        relatedUrl = relatedUrl,
+        qualification = qualification
+    )
 }

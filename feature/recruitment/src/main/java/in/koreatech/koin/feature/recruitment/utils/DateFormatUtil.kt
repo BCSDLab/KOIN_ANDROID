@@ -12,5 +12,4 @@ fun LocalDate.toDateText(): String = this.format(DATE_FORMATTER)
 
 fun LocalDate.toApiDateText(): String = this.format(API_DATE_FORMATTER)
 
-fun String.toStableLocalDate(): StableLocalDate =
-    LocalDate.parse(substringBefore(" "), API_DATE_FORMATTER).toStable()
+fun String.toStableLocalDate(): StableLocalDate = LocalDate.parse(substringBefore(" "), API_DATE_FORMATTER).toStable()

@@ -6,7 +6,5 @@ import javax.inject.Inject
 class OwnerHasStoreUseCase @Inject constructor(
     private val ownerShopRepository: OwnerShopRepository
 ) {
-    operator fun invoke(): Boolean {
-        return ownerShopRepository.getOwnerStoreSize()
-    }
+    operator fun invoke(): Boolean = ownerShopRepository.getOwnerStoreSize()
 }

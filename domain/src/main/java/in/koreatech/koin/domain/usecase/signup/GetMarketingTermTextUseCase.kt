@@ -6,8 +6,7 @@ import javax.inject.Inject
 class GetMarketingTermTextUseCase @Inject constructor(
     private val signupRepository: SignupRepository
 ) {
-    suspend operator fun invoke(): Result<String> =
-        kotlin.runCatching {
-            signupRepository.getMarketingTermText()
-        }
+    suspend operator fun invoke(): Result<String> = kotlin.runCatching {
+        signupRepository.getMarketingTermText()
+    }
 }

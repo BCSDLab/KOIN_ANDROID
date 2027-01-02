@@ -69,7 +69,8 @@ class ChatViewModel @Inject internal constructor(
     private val sharedConnection: SharedChatConnection,
     private val getConnectionState: GetChatConnectionStateUseCase,
     private val subscribeRoom: SubscribeChatRoomEventsUseCase
-) : ViewModel(), ContainerHost<ChatState, ChatSideEffect> {
+) : ViewModel(),
+    ContainerHost<ChatState, ChatSideEffect> {
     private val domainType = ChatDomain.valueOf(checkNotNull(savedStateHandle[EXTRA_CHAT_DOMAIN_TYPE])).toChatDomainType()
     private val contextId: Int = checkNotNull(savedStateHandle[EXTRA_CHAT_CONTEXT_ID])
     private val applicationId: Int? = savedStateHandle[EXTRA_APPLICATION_ID]
@@ -130,7 +131,8 @@ class ChatViewModel @Inject internal constructor(
                 requestedRoomId
             }
             val room = getRooms(domainType).getOrThrow().singleOrNull {
-                it.domainType == domainType && it.contextId == contextId &&
+                it.domainType == domainType &&
+                    it.contextId == contextId &&
                     (resolvedRoomId == null || it.chatRoomId == resolvedRoomId)
             } ?: throw KoinChatException.RoomNotFoundException()
             getChatRoomInfo(room.roomId).getOrThrow()
@@ -194,7 +196,8 @@ class ChatViewModel @Inject internal constructor(
                     }
                 }.retryWhen { error, _ ->
                     val shouldRetry = error is UnknownHostException ||
-                        error is WebSocketConnectionException && error.cause is UnknownHostException
+                        error is WebSocketConnectionException &&
+                        error.cause is UnknownHostException
                     if (shouldRetry) delay(RECONNECT_DELAY_MS)
                     shouldRetry
                 }.catch {

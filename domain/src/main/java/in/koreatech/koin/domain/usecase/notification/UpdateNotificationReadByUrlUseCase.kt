@@ -10,10 +10,8 @@ class UpdateNotificationReadByUrlUseCase @Inject constructor(
     suspend operator fun invoke(
         originUrl: String,
         isRead: Boolean
-    ): Result<Notification> {
-        return notificationRepository.updateNotificationReadByUrl(
-            url = originUrl,
-            isRead = isRead
-        )
-    }
+    ): Result<Notification> = notificationRepository.updateNotificationReadByUrl(
+        url = originUrl,
+        isRead = isRead
+    )
 }

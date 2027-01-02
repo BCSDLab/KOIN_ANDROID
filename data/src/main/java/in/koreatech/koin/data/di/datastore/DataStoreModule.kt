@@ -48,47 +48,35 @@ object DataStoreModule {
     @Singleton
     fun provideArticleDataStore(
         @ApplicationContext context: Context
-    ): ArticleDataStore {
-        return ArticleDataStore(context.articleDataStore)
-    }
+    ): ArticleDataStore = ArticleDataStore(context.articleDataStore)
 
     @Provides
     @Singleton
     fun provideTimetableDataStore(
         @ApplicationContext context: Context
-    ): TimetableDataStore {
-        return TimetableDataStore(context.timetableDataStore)
-    }
+    ): TimetableDataStore = TimetableDataStore(context.timetableDataStore)
 
     @Provides
     @Singleton
     fun provideBusDataStore(
         @ApplicationContext context: Context
-    ): BusDataStore {
-        return BusDataStore(context.busDataStore)
-    }
+    ): BusDataStore = BusDataStore(context.busDataStore)
 
     @Provides
     @Singleton
     fun provideBannerDataStore(
         @ApplicationContext context: Context
-    ): BannerDataStore {
-        return BannerDataStore(context.bannerDataStore)
-    }
+    ): BannerDataStore = BannerDataStore(context.bannerDataStore)
 
     @Provides
     @Singleton
     fun provideSessionDataStore(
         @ApplicationContext context: Context
-    ): SessionDataStore {
-        return SessionDataStore(context.sessionDataStore)
-    }
+    ): SessionDataStore = SessionDataStore(context.sessionDataStore)
 
     @Provides
     @Singleton
     fun provideSettingDataStore(
         @ApplicationContext context: Context
-    ): SettingDataStore {
-        return SettingDataStore(context.settingDataStore)
-    }
+    ): SettingDataStore = SettingDataStore(context.settingDataStore)
 }

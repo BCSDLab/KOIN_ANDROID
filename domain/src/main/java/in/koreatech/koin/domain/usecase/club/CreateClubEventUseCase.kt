@@ -14,15 +14,13 @@ class CreateClubEventUseCase @Inject constructor(
         endDate: String,
         introduce: String,
         content: String?
-    ): Result<Unit> {
-        return clubRepository.createClubEvent(
-            clubId,
-            name,
-            imageUrls,
-            startDate,
-            endDate,
-            introduce,
-            content
-        )
-    }
+    ): Result<Unit> = clubRepository.createClubEvent(
+        clubId,
+        name,
+        imageUrls,
+        startDate,
+        endDate,
+        introduce,
+        content
+    )
 }

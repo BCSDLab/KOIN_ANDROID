@@ -13,14 +13,12 @@ class CreateClubRecruitmentUseCase @Inject constructor(
         isAlwaysRecruiting: Boolean,
         imageUrl: String,
         content: String
-    ): Result<Unit> {
-        return clubRepository.createClubRecruitment(
-            clubId,
-            startDate,
-            endDate,
-            isAlwaysRecruiting,
-            imageUrl,
-            content.ifEmpty { null }
-        )
-    }
+    ): Result<Unit> = clubRepository.createClubRecruitment(
+        clubId,
+        startDate,
+        endDate,
+        isAlwaysRecruiting,
+        imageUrl,
+        content.ifEmpty { null }
+    )
 }

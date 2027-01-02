@@ -15,7 +15,8 @@ interface Navigator {
     fun navigateTo(
         context: Context,
         type: Pair<String, String?> = Pair("", ""), // SchemeType
-        vararg args: Pair<String, Any?> // Extra IDs
+        // Extra IDs
+        vararg args: Pair<String, Any?>
     ): Intent
 
     fun navigateToScheme(

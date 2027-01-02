@@ -8,7 +8,5 @@ class SubscribeClubRecruitmentUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(
         clubId: Int
-    ): Result<Unit> {
-        return clubRepository.subscribeClubRecruitment(clubId)
-    }
+    ): Result<Unit> = clubRepository.subscribeClubRecruitment(clubId)
 }

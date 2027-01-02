@@ -25,7 +25,8 @@ class ApplicantDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getApplicantDetailUseCase: GetApplicantDetailUseCase,
     private val updateApplicationStatusUseCase: UpdateApplicationStatusUseCase
-) : ViewModel(), ContainerHost<ApplicantDetailState, ApplicantDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<ApplicantDetailState, ApplicantDetailSideEffect> {
 
     private val route = savedStateHandle.toRoute<RecruitmentNavType.ApplicantDetail>()
 

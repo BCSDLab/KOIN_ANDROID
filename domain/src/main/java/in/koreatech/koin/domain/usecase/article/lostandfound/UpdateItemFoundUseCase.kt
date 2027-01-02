@@ -8,7 +8,5 @@ class UpdateItemFoundUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(
         articleId: Int
-    ): Result<Unit> {
-        return articleRepository.updateItemFound(articleId)
-    }
+    ): Result<Unit> = articleRepository.updateItemFound(articleId)
 }

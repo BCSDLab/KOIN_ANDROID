@@ -23,25 +23,15 @@ import kotlinx.coroutines.runBlocking
 class OwnerShopRepositoryImpl @Inject constructor(
     private val ownerRemoteDataSource: OwnerRemoteDataSource
 ) : OwnerShopRepository {
-    override suspend fun getMyShopList(): List<OwnerGetStore> {
-        return ownerRemoteDataSource.getMyShopList().map { it.toOwnerGetStore() }
-    }
+    override suspend fun getMyShopList(): List<OwnerGetStore> = ownerRemoteDataSource.getMyShopList().map { it.toOwnerGetStore() }
 
-    override suspend fun getOwnerShopInfo(storeId: Int): StoreDetailInfo {
-        return ownerRemoteDataSource.getOwnerShopInfo(storeId).toStoreDetailInfo()
-    }
+    override suspend fun getOwnerShopInfo(storeId: Int): StoreDetailInfo = ownerRemoteDataSource.getOwnerShopInfo(storeId).toStoreDetailInfo()
 
-    override suspend fun getOwnerShopMenus(storeId: Int): StoreMenu {
-        return ownerRemoteDataSource.getOwnerShopMenus(storeId).toStoreMenu()
-    }
+    override suspend fun getOwnerShopMenus(storeId: Int): StoreMenu = ownerRemoteDataSource.getOwnerShopMenus(storeId).toStoreMenu()
 
-    override suspend fun getOwnerShopEvents(storeId: Int): ShopEvents {
-        return ownerRemoteDataSource.getOwnerShopEvents(storeId).toStoreDetailEvents()
-    }
+    override suspend fun getOwnerShopEvents(storeId: Int): ShopEvents = ownerRemoteDataSource.getOwnerShopEvents(storeId).toStoreDetailEvents()
 
-    override suspend fun getStoreMenuInfo(menuId: Int): StoreMenuInfo {
-        return ownerRemoteDataSource.getStoreMenuInfo(menuId).toStoreMenuInfo()
-    }
+    override suspend fun getStoreMenuInfo(menuId: Int): StoreMenuInfo = ownerRemoteDataSource.getStoreMenuInfo(menuId).toStoreMenuInfo()
 
     override suspend fun deleteOwnerShopEvent(
         storeId: Int,
@@ -73,25 +63,21 @@ class OwnerShopRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getOwnerStoreSize(): Boolean {
-        return runBlocking {
-            ownerRemoteDataSource.getMyShopList().isEmpty()
-        }
+    override fun getOwnerStoreSize(): Boolean = runBlocking {
+        ownerRemoteDataSource.getMyShopList().isEmpty()
     }
 
     override suspend fun registerEvent(
         storeId: Int,
         event: EventInfo
-    ) {
-        return ownerRemoteDataSource.postOwnerShopEvent(
-            storeId,
-            OwnerEventResponse(
-                content = event.content,
-                endDate = event.endDate,
-                startDate = event.startDate,
-                title = event.title,
-                thumbnailImages = event.thumbnailImages
-            )
+    ) = ownerRemoteDataSource.postOwnerShopEvent(
+        storeId,
+        OwnerEventResponse(
+            content = event.content,
+            endDate = event.endDate,
+            startDate = event.startDate,
+            title = event.title,
+            thumbnailImages = event.thumbnailImages
         )
-    }
+    )
 }

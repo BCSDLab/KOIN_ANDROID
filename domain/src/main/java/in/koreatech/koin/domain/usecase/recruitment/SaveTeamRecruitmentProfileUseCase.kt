@@ -14,12 +14,11 @@ class SaveTeamRecruitmentProfileUseCase @Inject constructor(
         skills: List<String>,
         activities: List<TeamRecruitmentActivityInput>,
         selfIntroduction: String
-    ): Result<TeamRecruitmentProfile> =
-        recruitmentRepository.saveTeamRecruitmentProfile(
-            profileNickname = profileNickname,
-            preferredRole = preferredRole,
-            skills = skills,
-            activities = activities,
-            selfIntroduction = selfIntroduction
-        )
+    ): Result<TeamRecruitmentProfile> = recruitmentRepository.saveTeamRecruitmentProfile(
+        profileNickname = profileNickname,
+        preferredRole = preferredRole,
+        skills = skills,
+        activities = activities,
+        selfIntroduction = selfIntroduction
+    )
 }

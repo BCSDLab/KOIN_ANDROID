@@ -120,49 +120,31 @@ class SchemeActivity : ActivityBase() {
         }
     }
 
-    private fun getExtraIds(url: String): List<Pair<String, Any?>> {
-        return listOf(
-            Pair(EXTRA_ID, getIdFromUrl(url)),
-            Pair(EXTRA_ARTICLE_ID, getArticleIdFromUrl(url)),
-            Pair(EXTRA_CHAT_ROOM_ID, getChatRoomIdFromUrl(url)),
-            Pair(EXTRA_BOARD_ID, getBoardIdFromUrl(url)),
-            Pair(EXTRA_CLUB_ID, getClubIdFromUrl(url)),
-            Pair(EXTRA_EVENT_ID, getEventIdFromUrl(url)),
-            Pair(EXTRA_POST_ID, getPostIdFromUrl(url))
-        ).filter { it.second != null }
-    }
+    private fun getExtraIds(url: String): List<Pair<String, Any?>> = listOf(
+        Pair(EXTRA_ID, getIdFromUrl(url)),
+        Pair(EXTRA_ARTICLE_ID, getArticleIdFromUrl(url)),
+        Pair(EXTRA_CHAT_ROOM_ID, getChatRoomIdFromUrl(url)),
+        Pair(EXTRA_BOARD_ID, getBoardIdFromUrl(url)),
+        Pair(EXTRA_CLUB_ID, getClubIdFromUrl(url)),
+        Pair(EXTRA_EVENT_ID, getEventIdFromUrl(url)),
+        Pair(EXTRA_POST_ID, getPostIdFromUrl(url))
+    ).filter { it.second != null }
 
-    private fun getIdFromUrl(url: String): Int? {
-        return url.toUri().getQueryParameter("id")?.toIntOrNull()
-    }
+    private fun getIdFromUrl(url: String): Int? = url.toUri().getQueryParameter("id")?.toIntOrNull()
 
-    private fun getArticleIdFromUrl(url: String): Int? {
-        return url.toUri().getQueryParameter("articleId")?.toIntOrNull()
-    }
+    private fun getArticleIdFromUrl(url: String): Int? = url.toUri().getQueryParameter("articleId")?.toIntOrNull()
 
-    private fun getChatRoomIdFromUrl(url: String): Int? {
-        return url.toUri().getQueryParameter("chatRoomId")?.toIntOrNull()
-    }
+    private fun getChatRoomIdFromUrl(url: String): Int? = url.toUri().getQueryParameter("chatRoomId")?.toIntOrNull()
 
-    private fun getBoardIdFromUrl(url: String): Int? {
-        return url.toUri().getQueryParameter("board-id")?.toIntOrNull()
-    }
+    private fun getBoardIdFromUrl(url: String): Int? = url.toUri().getQueryParameter("board-id")?.toIntOrNull()
 
-    private fun getKeywordFromUrl(url: String): String? {
-        return url.toUri().getQueryParameter("keyword")
-    }
+    private fun getKeywordFromUrl(url: String): String? = url.toUri().getQueryParameter("keyword")
 
-    private fun getClubIdFromUrl(url: String): Int? {
-        return url.toUri().getQueryParameter("clubId")?.toIntOrNull()
-    }
+    private fun getClubIdFromUrl(url: String): Int? = url.toUri().getQueryParameter("clubId")?.toIntOrNull()
 
-    private fun getEventIdFromUrl(url: String): Int? {
-        return url.toUri().getQueryParameter("eventId")?.toIntOrNull()
-    }
+    private fun getEventIdFromUrl(url: String): Int? = url.toUri().getQueryParameter("eventId")?.toIntOrNull()
 
-    private fun getPostIdFromUrl(url: String): Int? {
-        return url.toUri().getQueryParameter("postId")?.toIntOrNull()
-    }
+    private fun getPostIdFromUrl(url: String): Int? = url.toUri().getQueryParameter("postId")?.toIntOrNull()
 
     private fun navigateToActivity(intent: Intent) {
         startActivity(intent)

@@ -6,9 +6,8 @@ import javax.inject.Inject
 class GetCurrentVersionCodeUseCase @Inject constructor(
     private val versionRepository: VersionRepository
 ) {
-    suspend operator fun invoke(): Result<Int> =
-        runCatching {
-            versionRepository.getCurrentVersionCode()
-                ?: return Result.failure(NullPointerException("Failed to load client application version"))
-        }
+    suspend operator fun invoke(): Result<Int> = runCatching {
+        versionRepository.getCurrentVersionCode()
+            ?: return Result.failure(NullPointerException("Failed to load client application version"))
+    }
 }

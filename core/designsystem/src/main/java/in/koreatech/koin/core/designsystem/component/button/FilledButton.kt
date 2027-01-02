@@ -78,40 +78,39 @@ fun FilledButton(
 
 @Composable
 @Stable
-internal fun filledButtonColorByType(type: FilledButtonColors): ButtonColors =
-    when (type) {
-        FilledButtonColors.Primary ->
-            ButtonColors(
-                containerColor = KoinTheme.colors.primary500,
-                contentColor = KoinTheme.colors.neutral0,
-                disabledContainerColor = KoinTheme.colors.neutral300,
-                disabledContentColor = KoinTheme.colors.neutral600
-            )
+internal fun filledButtonColorByType(type: FilledButtonColors): ButtonColors = when (type) {
+    FilledButtonColors.Primary ->
+        ButtonColors(
+            containerColor = KoinTheme.colors.primary500,
+            contentColor = KoinTheme.colors.neutral0,
+            disabledContainerColor = KoinTheme.colors.neutral300,
+            disabledContentColor = KoinTheme.colors.neutral600
+        )
 
-        FilledButtonColors.Warning ->
-            ButtonColors(
-                containerColor = KoinTheme.colors.sub500,
-                contentColor = KoinTheme.colors.neutral0,
-                disabledContainerColor = KoinTheme.colors.neutral300,
-                disabledContentColor = KoinTheme.colors.neutral600
-            )
+    FilledButtonColors.Warning ->
+        ButtonColors(
+            containerColor = KoinTheme.colors.sub500,
+            contentColor = KoinTheme.colors.neutral0,
+            disabledContainerColor = KoinTheme.colors.neutral300,
+            disabledContentColor = KoinTheme.colors.neutral600
+        )
 
-        FilledButtonColors.Danger ->
-            ButtonColors(
-                containerColor = KoinTheme.colors.danger700,
-                contentColor = KoinTheme.colors.neutral0,
-                disabledContainerColor = KoinTheme.colors.neutral300,
-                disabledContentColor = KoinTheme.colors.neutral600
-            )
+    FilledButtonColors.Danger ->
+        ButtonColors(
+            containerColor = KoinTheme.colors.danger700,
+            contentColor = KoinTheme.colors.neutral0,
+            disabledContainerColor = KoinTheme.colors.neutral300,
+            disabledContentColor = KoinTheme.colors.neutral600
+        )
 
-        FilledButtonColors.Success ->
-            ButtonColors(
-                containerColor = KoinTheme.colors.success700,
-                contentColor = KoinTheme.colors.neutral0,
-                disabledContainerColor = KoinTheme.colors.neutral300,
-                disabledContentColor = KoinTheme.colors.neutral600
-            )
-    }
+    FilledButtonColors.Success ->
+        ButtonColors(
+            containerColor = KoinTheme.colors.success700,
+            contentColor = KoinTheme.colors.neutral0,
+            disabledContainerColor = KoinTheme.colors.neutral300,
+            disabledContentColor = KoinTheme.colors.neutral600
+        )
+}
 
 @Preview
 @Composable

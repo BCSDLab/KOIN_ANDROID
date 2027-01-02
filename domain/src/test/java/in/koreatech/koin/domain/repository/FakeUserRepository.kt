@@ -46,13 +46,9 @@ class FakeUserRepository : UserRepository {
         TODO("Not yet implemented")
     }
 
-    override suspend fun requestPasswordResetEmail(email: String): Result<Unit> {
-        return Result.failure(NotImplementedError())
-    }
+    override suspend fun requestPasswordResetEmail(email: String): Result<Unit> = Result.failure(NotImplementedError())
 
-    override suspend fun deleteUser(): Result<Unit> {
-        return Result.failure(NotImplementedError())
-    }
+    override suspend fun deleteUser(): Result<Unit> = Result.failure(NotImplementedError())
 
     override suspend fun isUserEmailDuplicated(email: String): Result<Boolean> {
         TODO("Not yet implemented")
@@ -67,13 +63,9 @@ class FakeUserRepository : UserRepository {
         User.Anonymous -> TODO()
     }
 
-    override suspend fun deleteDeviceToken(): Result<Unit> {
-        return Result.failure(NotImplementedError())
-    }
+    override suspend fun deleteDeviceToken(): Result<Unit> = Result.failure(NotImplementedError())
 
-    override suspend fun verifyPassword(hashedPassword: String): Result<Unit> {
-        return Result.failure(NotImplementedError())
-    }
+    override suspend fun verifyPassword(hashedPassword: String): Result<Unit> = Result.failure(NotImplementedError())
 
     override suspend fun updateUserPassword(hashedPassword: String): Result<Unit> {
         TODO("Not yet implemented")

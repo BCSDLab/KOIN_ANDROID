@@ -17,7 +17,6 @@ internal class AndroidLibraryConventionPlugin : Plugin<Project> {
         with(target) {
             with(pluginManager) {
                 apply(libs.findPlugin("androidLibrary").get().get().pluginId)
-                apply(libs.findPlugin("kotlin-android").get().get().pluginId)
                 apply(libs.findPlugin("ksp").get().get().pluginId)
                 apply(libs.findPlugin("ktlint").get().get().pluginId)
                 apply(libs.findPlugin("detekt").get().get().pluginId)

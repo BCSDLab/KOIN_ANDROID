@@ -160,9 +160,7 @@ class OnboardingManager @Inject internal constructor(
 
     fun getShouldOnboardFlow(type: OnboardingType) = onboardingRepository.getShouldOnboardingFlow(type.name)
 
-    suspend fun getShouldOnboard(type: OnboardingType): Boolean {
-        return onboardingRepository.getShouldOnboarding(type.name)
-    }
+    suspend fun getShouldOnboard(type: OnboardingType): Boolean = onboardingRepository.getShouldOnboarding(type.name)
 
     suspend fun updateShouldOnboard(
         type: OnboardingType,
@@ -220,13 +218,11 @@ class OnboardingManager @Inject internal constructor(
         type: OnboardingType,
         arrowDirection: ArrowDirection,
         arrowPosition: Float
-    ): Balloon {
-        return createBuilder(
-            type = type,
-            arrowDirection = arrowDirection,
-            arrowPosition = arrowPosition
-        ).build()
-    }
+    ): Balloon = createBuilder(
+        type = type,
+        arrowDirection = arrowDirection,
+        arrowPosition = arrowPosition
+    ).build()
 
     private fun Balloon.showAlign(
         view: View,
@@ -314,5 +310,4 @@ class OnboardingManager @Inject internal constructor(
     }
 }
 
-private fun User.Student.requiresAdditionalInfo(): Boolean =
-    name == null || phoneNumber == null || major == null || studentNumber == null
+private fun User.Student.requiresAdditionalInfo(): Boolean = name == null || phoneNumber == null || major == null || studentNumber == null

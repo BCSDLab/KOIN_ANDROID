@@ -11,11 +11,9 @@ class GetChatRoomUseCase @Inject constructor(
     suspend operator fun invoke(
         articleId: Int,
         chatRoomId: Int?
-    ): Result<ChatRoom> {
-        return if (chatRoomId == null) {
-            chatRepository.getChatRoomFromArticleId(articleId)
-        } else {
-            chatRepository.getChatRoom(articleId, chatRoomId)
-        }
+    ): Result<ChatRoom> = if (chatRoomId == null) {
+        chatRepository.getChatRoomFromArticleId(articleId)
+    } else {
+        chatRepository.getChatRoom(articleId, chatRoomId)
     }
 }

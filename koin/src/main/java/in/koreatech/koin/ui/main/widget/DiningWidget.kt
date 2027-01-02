@@ -289,7 +289,8 @@ fun DiningEmptyContent() {
     Box(
         contentAlignment = Alignment.Center
     ) {
-        Column { // Placeholder
+        Column {
+            // Placeholder
             Text(
                 modifier = Modifier.padding(16.dp),
                 style = KoinTheme.typography.bold16,

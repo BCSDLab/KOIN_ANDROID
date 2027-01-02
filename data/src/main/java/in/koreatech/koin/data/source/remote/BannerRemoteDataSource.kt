@@ -11,11 +11,7 @@ class BannerRemoteDataSource @Inject constructor(
     suspend fun getBannersByCategory(
         categoryId: Int,
         platform: String
-    ): BannerListResponse {
-        return bannerApi.getBannersByCategory(categoryId, platform)
-    }
+    ): BannerListResponse = bannerApi.getBannersByCategory(categoryId, platform)
 
-    suspend fun getBannerCategories(): BannerCategoryListResponse {
-        return bannerApi.getBannerCategories()
-    }
+    suspend fun getBannerCategories(): BannerCategoryListResponse = bannerApi.getBannerCategories()
 }

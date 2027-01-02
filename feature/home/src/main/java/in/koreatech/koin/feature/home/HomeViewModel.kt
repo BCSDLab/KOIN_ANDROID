@@ -39,7 +39,8 @@ class HomeViewModel @Inject constructor(
     private val getNotificationsFlowUseCase: GetNotificationsFlowUseCase,
     private val syncHomeUseCase: SyncHomeUseCase,
     private val networkConnectivityService: NetworkConnectivityService
-) : ViewModel(), ContainerHost<HomeState, HomeSideEffect> {
+) : ViewModel(),
+    ContainerHost<HomeState, HomeSideEffect> {
     override val container = container<HomeState, HomeSideEffect>(HomeState()) {
         syncHome()
         getDining()

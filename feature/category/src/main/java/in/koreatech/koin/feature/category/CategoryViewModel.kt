@@ -26,7 +26,8 @@ import timber.log.Timber
 class CategoryViewModel @Inject constructor(
     private val isTokenSavedInDeviceUseCase: IsTokenSavedInDeviceUseCase,
     private val getNotificationsFlowUseCase: GetNotificationsFlowUseCase
-) : ViewModel(), ContainerHost<CategoryState, CategorySideEffect> {
+) : ViewModel(),
+    ContainerHost<CategoryState, CategorySideEffect> {
     override val container = container<CategoryState, CategorySideEffect>(CategoryState()) {
         checkLoginStatus()
         observeNotifications()

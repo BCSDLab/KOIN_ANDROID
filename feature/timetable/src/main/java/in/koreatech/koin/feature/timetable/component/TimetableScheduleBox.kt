@@ -73,23 +73,21 @@ private fun semesterTitle(
     }
 }
 
-private fun String.toYearAndSemester(): Pair<String, String>? {
-    return try {
-        val content = this.split("-")
-        when (content.size) {
-            1 -> {
-                val year = content.getOrNull(0)?.substring(0, 4).orEmpty()
-                val semester = content.getOrNull(0)?.substring(4).orEmpty()
-                year to semester
-            }
-
-            2 -> content.getOrNull(0).orEmpty() to content.getOrNull(1).orEmpty()
-
-            else -> "" to ""
+private fun String.toYearAndSemester(): Pair<String, String>? = try {
+    val content = this.split("-")
+    when (content.size) {
+        1 -> {
+            val year = content.getOrNull(0)?.substring(0, 4).orEmpty()
+            val semester = content.getOrNull(0)?.substring(4).orEmpty()
+            year to semester
         }
-    } catch (e: Exception) {
-        null
+
+        2 -> content.getOrNull(0).orEmpty() to content.getOrNull(1).orEmpty()
+
+        else -> "" to ""
     }
+} catch (e: Exception) {
+    null
 }
 
 @Preview

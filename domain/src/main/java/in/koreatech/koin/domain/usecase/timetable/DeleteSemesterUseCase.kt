@@ -9,7 +9,5 @@ import javax.inject.Inject
 class DeleteSemesterUseCase @Inject constructor(
     private val timetableRepository: TimetableRepository
 ) {
-    suspend operator fun invoke(semester: String): Result<Unit> {
-        return timetableRepository.deleteAllTimetableFrame(semester)
-    }
+    suspend operator fun invoke(semester: String): Result<Unit> = timetableRepository.deleteAllTimetableFrame(semester)
 }

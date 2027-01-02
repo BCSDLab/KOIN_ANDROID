@@ -4,6 +4,8 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.core.designsystem.util.enableEdgeToEdgeWithLightStatusBar
@@ -12,8 +14,8 @@ import `in`.koreatech.koin.core.navigation.utils.EXTRA_APPLICATION_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_CONTEXT_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_DOMAIN_TYPE
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_ROOM_ID
-import `in`.koreatech.koin.feature.chat.navigation.ChatNavHost
 import `in`.koreatech.koin.feature.chat.navigation.ChatNavType
+import `in`.koreatech.koin.feature.chat.navigation.koinChatGraph
 
 @AndroidEntryPoint
 class ChatActivity : ComponentActivity() {
@@ -27,7 +29,13 @@ class ChatActivity : ComponentActivity() {
         val startDestination = startDestination()
         setContent {
             RebrandKoinTheme {
-                ChatNavHost(startDestination)
+                val navController = rememberNavController()
+                NavHost(
+                    navController = navController,
+                    startDestination = startDestination
+                ) {
+                    koinChatGraph(navController)
+                }
             }
         }
     }

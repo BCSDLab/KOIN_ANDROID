@@ -6,7 +6,5 @@ import javax.inject.Inject
 class FindLoginIdBySms @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(phone: String, verificationCode: String): Result<String> {
-        return userRepository.findLoginIdBySms(phone, verificationCode)
-    }
+    suspend operator fun invoke(phone: String, verificationCode: String): Result<String> = userRepository.findLoginIdBySms(phone, verificationCode)
 }

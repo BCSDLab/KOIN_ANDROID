@@ -8,7 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class GetChatConnectionStateUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    operator fun invoke(): Flow<ChatConnectionState> {
-        return chatRepository.observeConnectionState()
-    }
+    operator fun invoke(): Flow<ChatConnectionState> = chatRepository.observeConnectionState()
 }

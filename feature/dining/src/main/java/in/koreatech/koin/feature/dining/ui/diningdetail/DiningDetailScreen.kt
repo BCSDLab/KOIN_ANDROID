@@ -191,7 +191,8 @@ fun DiningDetailScreen(
     val activity = LocalActivity.current
     val context = LocalContext.current
 
-    LaunchedEffect(Unit) { // userState NPE error in viewModel init{}; Flow is null
+    LaunchedEffect(Unit) {
+        // userState NPE error in viewModel init{}; Flow is null
         viewModel.getDining()
         snapshotFlow { userState }
             .collect { state ->

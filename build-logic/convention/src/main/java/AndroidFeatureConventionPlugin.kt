@@ -1,7 +1,7 @@
 import com.android.build.api.dsl.LibraryExtension
 import `in`.koreatech.convention.configureAndroidCompose
+import `in`.koreatech.convention.configureAndroidLibrary
 import `in`.koreatech.convention.configureAndroidLint
-import `in`.koreatech.convention.configureAndroidProject
 import `in`.koreatech.convention.configureAndroidTest
 import `in`.koreatech.convention.configureDetekt
 import `in`.koreatech.convention.configureKtlint
@@ -19,7 +19,6 @@ internal class AndroidFeatureConventionPlugin : Plugin<Project> {
         with(target) {
             with(pluginManager) {
                 apply(libs.findPlugin("androidLibrary").get().get().pluginId)
-                apply(libs.findPlugin("kotlin-android").get().get().pluginId)
                 apply(libs.findPlugin("kotlin-parcelize").get().get().pluginId)
                 apply(libs.findPlugin("ksp").get().get().pluginId)
                 apply(libs.findPlugin("ktlint").get().get().pluginId)
@@ -29,7 +28,7 @@ internal class AndroidFeatureConventionPlugin : Plugin<Project> {
             }
 
             extensions.configure<LibraryExtension> {
-                configureAndroidProject(this)
+                configureAndroidLibrary(this)
                 configureAndroidCompose(this)
                 configureTest()
                 configureAndroidTest()

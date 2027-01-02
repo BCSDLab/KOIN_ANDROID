@@ -25,7 +25,8 @@ private val ISO_DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_
 @Suppress("TooManyFunctions")
 class RecruitmentCreateViewModel @Inject constructor(
     private val createTeamRecruitmentUseCase: CreateTeamRecruitmentUseCase
-) : ViewModel(), ContainerHost<RecruitmentCreateState, RecruitmentCreateSideEffect> {
+) : ViewModel(),
+    ContainerHost<RecruitmentCreateState, RecruitmentCreateSideEffect> {
 
     override val container = container<RecruitmentCreateState, RecruitmentCreateSideEffect>(
         RecruitmentCreateState()

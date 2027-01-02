@@ -72,7 +72,7 @@ class ArticleSearchViewModel @Inject constructor(
 
         articleRepository.fetchSearchedArticles(trimmedQuery, null, 1, 20)
             .onStart {
-                _isLoading.value = true
+                mutableIsLoading.value = true
                 _searchResultUiState.tryEmit(SearchUiState.Loading)
             }.onEach {
                 if (it.articleHeaders.isEmpty()) {
@@ -86,7 +86,7 @@ class ArticleSearchViewModel @Inject constructor(
             }.catch {
                 _searchResultUiState.tryEmit(SearchUiState.Error)
             }.onCompletion { e ->
-                _isLoading.value = false
+                mutableIsLoading.value = false
             }.launchIn(viewModelScope)
     }
 

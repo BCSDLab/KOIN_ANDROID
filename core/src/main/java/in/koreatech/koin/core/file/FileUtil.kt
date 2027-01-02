@@ -11,11 +11,9 @@ class FileUtil private constructor() {
     companion object {
         private var instance: FileUtil? = null
 
-        fun getInstance(): FileUtil {
-            return instance ?: synchronized(this) {
-                instance ?: FileUtil().also {
-                    instance = it
-                }
+        fun getInstance(): FileUtil = instance ?: synchronized(this) {
+            instance ?: FileUtil().also {
+                instance = it
             }
         }
     }

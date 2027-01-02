@@ -7,7 +7,5 @@ import kotlin.Result
 class DeleteDeviceTokenUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(): Result<Unit> {
-        return userRepository.deleteDeviceToken()
-    }
+    suspend operator fun invoke(): Result<Unit> = userRepository.deleteDeviceToken()
 }
