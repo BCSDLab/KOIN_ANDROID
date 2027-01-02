@@ -10,11 +10,9 @@ class GetOwnerShopListUseCase @Inject constructor(
     private val storeRepository: OwnerShopRepository,
     private val errorHandler: OwnerErrorHandler
 ) {
-    suspend operator fun invoke(): Pair<List<OwnerGetStore>, ErrorHandler?> {
-        return try {
-            storeRepository.getMyShopList() to null
-        } catch (throwable: Throwable) {
-            emptyList<OwnerGetStore>() to errorHandler.handleGetOwnerShopListError(throwable)
-        }
+    suspend operator fun invoke(): Pair<List<OwnerGetStore>, ErrorHandler?> = try {
+        storeRepository.getMyShopList() to null
+    } catch (throwable: Throwable) {
+        emptyList<OwnerGetStore>() to errorHandler.handleGetOwnerShopListError(throwable)
     }
 }

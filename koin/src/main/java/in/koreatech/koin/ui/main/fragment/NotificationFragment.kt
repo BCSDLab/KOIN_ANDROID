@@ -18,15 +18,13 @@ class NotificationFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                RebrandKoinTheme {
-                    NotificationScreen(
-                        onBack = { findNavController().popBackStack() }
-                    )
-                }
+    ): View = ComposeView(requireContext()).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        setContent {
+            RebrandKoinTheme {
+                NotificationScreen(
+                    onBack = { findNavController().popBackStack() }
+                )
             }
         }
     }

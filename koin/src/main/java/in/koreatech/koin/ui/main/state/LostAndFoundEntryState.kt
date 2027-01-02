@@ -7,8 +7,7 @@ data class LostAndFoundEntryState(
     val foundCount: Int
 )
 
-fun ArticleLostAndFoundStats.toLostAndFoundEntryState() =
-    LostAndFoundEntryState(
-        postCount = foundCount + notFoundCount,
-        foundCount = foundCount
-    )
+fun ArticleLostAndFoundStats.toLostAndFoundEntryState() = LostAndFoundEntryState(
+    postCount = foundCount + notFoundCount,
+    foundCount = foundCount
+)

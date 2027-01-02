@@ -415,7 +415,9 @@ class TimetableActivityTest {
                 val weekday = Regex("(?:^|[\\s,/(])$day(?:요일)?\\s*(?:[0-9]|$)")
                 val hasMeeting = compose.onAllNodesWithText(day, substring = true, useUnmergedTree = true).fetchSemanticsNodes().any { node ->
                     val bounds = node.boundsInRoot
-                    !bounds.isEmpty && bounds.top >= heading.bottom && bounds.bottom <= footer.top &&
+                    !bounds.isEmpty &&
+                        bounds.top >= heading.bottom &&
+                        bounds.bottom <= footer.top &&
                         node.config[SemanticsProperties.Text].any { weekday.containsMatchIn(it.text) }
                 }
                 assertTrue("$day 수업 시간도 상세에 표시되어야 한다", hasMeeting)

@@ -41,33 +41,23 @@ class UserRemoteDataSource(
     private val userApi: UserApi,
     private val userAuthApi: UserAuthApi
 ) {
-    suspend fun getToken(loginRequest: LoginRequest): AuthResponse {
-        return userApi.getToken(loginRequest)
-    }
+    suspend fun getToken(loginRequest: LoginRequest): AuthResponse = userApi.getToken(loginRequest)
 
-    suspend fun getOwnerToken(ownerLoginRequest: OwnerLoginRequest): OwnerAuthResponse {
-        return userApi.getOwnerToken(ownerLoginRequest)
-    }
+    suspend fun getOwnerToken(ownerLoginRequest: OwnerLoginRequest): OwnerAuthResponse = userApi.getOwnerToken(ownerLoginRequest)
 
     suspend fun ownerTokenIsValid() {
         userAuthApi.getOwnerTokenIsValid()
     }
 
-    suspend fun getStudentUserInfo(): StudentUserResponse {
-        return userAuthApi.getStudentUser()
-    }
+    suspend fun getStudentUserInfo(): StudentUserResponse = userAuthApi.getStudentUser()
 
-    suspend fun getGeneralUserInfo(): GeneralUserResponse {
-        return userAuthApi.getGeneralUser()
-    }
+    suspend fun getGeneralUserInfo(): GeneralUserResponse = userAuthApi.getGeneralUser()
 
     suspend fun sendRegisterEmail(studentInfoRequest: StudentInfoRequest) {
         userApi.postRegister(studentInfoRequest)
     }
 
-    suspend fun sendPasswordResetEmail(idRequest: IdRequest) {
-        return userApi.postPasswordReset(idRequest)
-    }
+    suspend fun sendPasswordResetEmail(idRequest: IdRequest) = userApi.postPasswordReset(idRequest)
 
     suspend fun deleteUser() {
         userAuthApi.deleteUser()
@@ -77,19 +67,13 @@ class UserRemoteDataSource(
         userApi.checkEmail(email)
     }
 
-    suspend fun updateStudentUser(studentUserRequest: StudentUserRequest): StudentUserResponse {
-        return userAuthApi.putStudentUser(studentUserRequest)
-    }
+    suspend fun updateStudentUser(studentUserRequest: StudentUserRequest): StudentUserResponse = userAuthApi.putStudentUser(studentUserRequest)
 
     suspend fun updateStudentAcademicInfo(
         studentAcademicInfoRequest: StudentAcademicInfoRequest
-    ): StudentAcademicInfoResponse {
-        return userAuthApi.putStudentAcademicInfo(studentAcademicInfoRequest)
-    }
+    ): StudentAcademicInfoResponse = userAuthApi.putStudentAcademicInfo(studentAcademicInfoRequest)
 
-    suspend fun updateGeneralUser(generalUserRequest: GeneralUserRequest): GeneralUserResponse {
-        return userAuthApi.putGeneralUser(generalUserRequest)
-    }
+    suspend fun updateGeneralUser(generalUserRequest: GeneralUserRequest): GeneralUserResponse = userAuthApi.putGeneralUser(generalUserRequest)
 
     suspend fun updateUserPassword(password: String) {
         userAuthApi.updateUserPassword(NewPasswordRequest(password))
@@ -107,17 +91,11 @@ class UserRemoteDataSource(
         userAuthApi.checkPassword(passwordRequest)
     }
 
-    suspend fun updateABTestToken(): ABTestTokenResponse {
-        return userAuthApi.updateABTestToken()
-    }
+    suspend fun updateABTestToken(): ABTestTokenResponse = userAuthApi.updateABTestToken()
 
-    suspend fun postABTestAssign(abTestRequest: ABTestRequest): ABTestResponse {
-        return userAuthApi.postABTestAssign(abTestRequest)
-    }
+    suspend fun postABTestAssign(abTestRequest: ABTestRequest): ABTestResponse = userAuthApi.postABTestAssign(abTestRequest)
 
-    suspend fun getUserType(): UserTypeResponse {
-        return userAuthApi.getUserType()
-    }
+    suspend fun getUserType(): UserTypeResponse = userAuthApi.getUserType()
 
     suspend fun checkPhoneNumberDuplicate(phone: String) {
         userApi.checkPhoneNumberDuplicate(phone)
@@ -139,13 +117,9 @@ class UserRemoteDataSource(
         userApi.postGeneralRegister(generalInfoRequest)
     }
 
-    suspend fun sendSMS(smsSendRequest: SmsSendRequest): CodeRequestCountResponse {
-        return userApi.smsSend(smsSendRequest)
-    }
+    suspend fun sendSMS(smsSendRequest: SmsSendRequest): CodeRequestCountResponse = userApi.smsSend(smsSendRequest)
 
-    suspend fun sendEmail(emailSendRequest: EmailSendRequest): CodeRequestCountResponse {
-        return userApi.emailSend(emailSendRequest)
-    }
+    suspend fun sendEmail(emailSendRequest: EmailSendRequest): CodeRequestCountResponse = userApi.emailSend(emailSendRequest)
 
     suspend fun verifyCode(smsVerifyRequest: SmsVerifyRequest) {
         userApi.codeVerify(smsVerifyRequest)
@@ -183,11 +157,7 @@ class UserRemoteDataSource(
         userApi.checkPhoneExists(CheckPhoneExistsRequest(phone))
     }
 
-    suspend fun findLoginIdByEmail(emailVerifyRequest: EmailVerifyRequest): LoginIdResponse {
-        return userApi.findIdByEmail(emailVerifyRequest)
-    }
+    suspend fun findLoginIdByEmail(emailVerifyRequest: EmailVerifyRequest): LoginIdResponse = userApi.findIdByEmail(emailVerifyRequest)
 
-    suspend fun findLoginIdBySms(smsVerifyRequest: SmsVerifyRequest): LoginIdResponse {
-        return userApi.findIdBySms(smsVerifyRequest)
-    }
+    suspend fun findLoginIdBySms(smsVerifyRequest: SmsVerifyRequest): LoginIdResponse = userApi.findIdBySms(smsVerifyRequest)
 }

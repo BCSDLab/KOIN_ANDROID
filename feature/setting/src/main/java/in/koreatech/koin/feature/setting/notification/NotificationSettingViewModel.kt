@@ -26,7 +26,8 @@ class NotificationSettingViewModel @Inject constructor(
     private val updateNotificationSubscriptionDetailUseCase: UpdateNotificationSubscriptionDetailUseCase,
     private val deleteNotificationSubscriptionUseCase: DeleteNotificationSubscriptionUseCase,
     private val deleteNotificationSubscriptionDetailUseCase: DeleteNotificationSubscriptionDetailUseCase
-) : ViewModel(), ContainerHost<NotificationSettingState, Nothing> {
+) : ViewModel(),
+    ContainerHost<NotificationSettingState, Nothing> {
 
     override val container = container<NotificationSettingState, Nothing>(NotificationSettingState())
 
@@ -36,7 +37,14 @@ class NotificationSettingViewModel @Inject constructor(
     fun onPermissionChecked(isGranted: Boolean) = intent {
         reduce { state.copy(isPermissionGranted = isGranted) }
         if (isGranted) {
-            fetchSubscriptions()
+            // A refetch during a toggle could overwrite the optimistic value with the pre-toggle server value.
+            if (inFlightSubscribes.isEmpty() && inFlightDetailSubscribes.isEmpty()) {
+                // Show the spinner only before the first successful load, so later resumes do not flicker.
+                if (!state.isSubscriptionsLoaded) {
+                    reduce { state.copy(isLoading = true) }
+                }
+                fetchSubscriptions()
+            }
         } else {
             reduce { state.copy(isLoading = false) }
         }
@@ -102,26 +110,33 @@ class NotificationSettingViewModel @Inject constructor(
         }
     }
 
-    private fun <T> ImmutableSet<T>.withToggled(item: T, enabled: Boolean): ImmutableSet<T> {
-        return (if (enabled) this + item else this - item).toImmutableSet()
-    }
+    private fun <T> ImmutableSet<T>.withToggled(item: T, enabled: Boolean): ImmutableSet<T> = (if (enabled) this + item else this - item).toImmutableSet()
 
     private fun fetchSubscriptions() = intent {
         getNotificationPermissionInfoUseCase()
             .onSuccess { info ->
+                val serverSubscribes = info.subscribes
+                    .filter { it.isPermit }
+                    .map { it.type }
+                    .toSet()
+                val serverDetailSubscribes = info.subscribes
+                    .flatMap { it.detailSubscribes }
+                    .filter { it.isPermit }
+                    .map { it.type }
+                    .toSet()
                 reduce {
+                    // Toggles in progress keep their optimistic value; the response may predate them.
                     state.copy(
                         isLoading = false,
                         isSubscriptionsLoaded = true,
-                        subscribes = info.subscribes
-                            .filter { it.isPermit }
-                            .map { it.type }
-                            .toImmutableSet(),
-                        detailSubscribes = info.subscribes
-                            .flatMap { it.detailSubscribes }
-                            .filter { it.isPermit }
-                            .map { it.type }
-                            .toImmutableSet()
+                        subscribes = (
+                            serverSubscribes - state.pendingSubscribes +
+                                (state.subscribes intersect state.pendingSubscribes)
+                            ).toImmutableSet(),
+                        detailSubscribes = (
+                            serverDetailSubscribes - state.pendingDetailSubscribes +
+                                (state.detailSubscribes intersect state.pendingDetailSubscribes)
+                            ).toImmutableSet()
                     )
                 }
             }

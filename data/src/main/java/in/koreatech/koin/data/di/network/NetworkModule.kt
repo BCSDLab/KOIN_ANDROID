@@ -25,25 +25,22 @@ import org.hildan.krossbow.websocket.okhttp.OkHttpWebSocketClient
 object NetworkModule {
     @Provides
     @Singleton
-    fun provideHttpLoggingInterceptor() =
-        HttpLoggingInterceptor().apply {
-            level =
-                if (CoreBuildConfig.IS_DEBUG || CoreBuildConfig.IS_QA) {
-                    HttpLoggingInterceptor.Level.BODY
-                } else {
-                    HttpLoggingInterceptor.Level.HEADERS
-                }
-        }
+    fun provideHttpLoggingInterceptor() = HttpLoggingInterceptor().apply {
+        level =
+            if (CoreBuildConfig.IS_DEBUG || CoreBuildConfig.IS_QA) {
+                HttpLoggingInterceptor.Level.BODY
+            } else {
+                HttpLoggingInterceptor.Level.HEADERS
+            }
+    }
 
     @ServerUrl
     @Provides
     @Singleton
-    fun provideServerUrl(): String {
-        return if (CoreBuildConfig.IS_DEBUG || CoreBuildConfig.IS_QA) {
-            URLConstant.BASE_URL_STAGE
-        } else {
-            URLConstant.BASE_URL_PRODUCTION
-        }
+    fun provideServerUrl(): String = if (CoreBuildConfig.IS_DEBUG || CoreBuildConfig.IS_QA) {
+        URLConstant.BASE_URL_STAGE
+    } else {
+        URLConstant.BASE_URL_PRODUCTION
     }
 
     @Provides
@@ -64,14 +61,12 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideStompClient(okHttpWebSocketClient: OkHttpWebSocketClient): StompClient {
-        return StompClient(okHttpWebSocketClient) {
-            heartBeat =
-                HeartBeat(
-                    minSendPeriod = 4000.milliseconds, // Follow backend recommendation
-                    expectedPeriod = 4000.milliseconds
-                )
-        }
+    fun provideStompClient(okHttpWebSocketClient: OkHttpWebSocketClient): StompClient = StompClient(okHttpWebSocketClient) {
+        heartBeat =
+            HeartBeat(
+                minSendPeriod = 4000.milliseconds, // Follow backend recommendation
+                expectedPeriod = 4000.milliseconds
+            )
     }
 
     @Provides
@@ -81,12 +76,10 @@ object NetworkModule {
         tokenLocalDataSource: TokenLocalDataSource,
         stompClient: StompClient,
         json: Json
-    ): KoinStomp {
-        return KoinStomp(
-            baseUrl = baseUrl,
-            tokenProvider = { tokenLocalDataSource.getAccessToken() ?: "" },
-            stompClient = stompClient,
-            json = json
-        )
-    }
+    ): KoinStomp = KoinStomp(
+        baseUrl = baseUrl,
+        tokenProvider = { tokenLocalDataSource.getAccessToken() ?: "" },
+        stompClient = stompClient,
+        json = json
+    )
 }

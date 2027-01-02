@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetClubEventUseCase @Inject constructor(
     private val clubRepository: ClubRepository
 ) {
-    suspend operator fun invoke(clubId: Int, eventId: Int): Result<ClubEvent> {
-        return clubRepository.getClubEvent(clubId, eventId)
-    }
+    suspend operator fun invoke(clubId: Int, eventId: Int): Result<ClubEvent> = clubRepository.getClubEvent(clubId, eventId)
 }

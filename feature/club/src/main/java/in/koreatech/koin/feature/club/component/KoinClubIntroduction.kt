@@ -58,8 +58,7 @@ private fun getScreenWidth(context: Context): Int {
     }
 }
 
-private fun fullHtml(width: Int, html: String): String {
-    return """
+private fun fullHtml(width: Int, html: String): String = """
         <html>
         <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -71,5 +70,4 @@ private fun fullHtml(width: Int, html: String): String {
         $html
         </body>
         </html>
-    """.trimIndent()
-}
+""".trimIndent()

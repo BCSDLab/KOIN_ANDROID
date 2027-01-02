@@ -8,14 +8,12 @@ import javax.inject.Inject
 class GetOwnerShopInfoUseCase @Inject constructor(
     private val storeRepository: OwnerShopRepository
 ) {
-    suspend operator fun invoke(storeId: Int): Result<StoreDetailInfo?> {
-        return try {
-            if (storeId < 0) {
-                throw IllegalArgumentException(ERROR_OWNERSHOP_NOT_SET)
-            }
-            Result.success(storeRepository.getOwnerShopInfo(storeId))
-        } catch (throwable: Throwable) {
-            Result.failure(throwable)
+    suspend operator fun invoke(storeId: Int): Result<StoreDetailInfo?> = try {
+        if (storeId < 0) {
+            throw IllegalArgumentException(ERROR_OWNERSHOP_NOT_SET)
         }
+        Result.success(storeRepository.getOwnerShopInfo(storeId))
+    } catch (throwable: Throwable) {
+        Result.failure(throwable)
     }
 }

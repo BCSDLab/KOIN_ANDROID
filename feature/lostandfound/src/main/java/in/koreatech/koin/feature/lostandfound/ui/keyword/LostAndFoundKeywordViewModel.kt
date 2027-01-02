@@ -39,7 +39,8 @@ class LostAndFoundKeywordViewModel @Inject constructor(
     private val deleteNotificationSubscriptionUseCase: DeleteNotificationSubscriptionUseCase,
     private val getNotificationPermissionInfoUseCase: GetNotificationPermissionInfoUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<LostAndFoundKeywordState, LostAndFoundKeywordSideEffect> {
+) : ViewModel(),
+    ContainerHost<LostAndFoundKeywordState, LostAndFoundKeywordSideEffect> {
 
     override val container = container<LostAndFoundKeywordState, LostAndFoundKeywordSideEffect>(
         LostAndFoundKeywordState()

@@ -18,19 +18,17 @@ class ModifyClubUseCase @Inject constructor(
         openChat: String,
         phoneNumber: String,
         isLikeHidden: Boolean
-    ): Result<Unit> {
-        return clubRepository.modifyClub(
-            clubId = clubId,
-            name = name,
-            imageUrl = imageUrl,
-            clubCategoryId = clubCategoryId,
-            location = location,
-            description = description.ifEmpty { null },
-            instagram = instagram.ifEmpty { null },
-            googleForm = googleForm.ifEmpty { null },
-            openChat = openChat.ifEmpty { null },
-            phoneNumber = phoneNumber,
-            isLikeHidden = isLikeHidden
-        )
-    }
+    ): Result<Unit> = clubRepository.modifyClub(
+        clubId = clubId,
+        name = name,
+        imageUrl = imageUrl,
+        clubCategoryId = clubCategoryId,
+        location = location,
+        description = description.ifEmpty { null },
+        instagram = instagram.ifEmpty { null },
+        googleForm = googleForm.ifEmpty { null },
+        openChat = openChat.ifEmpty { null },
+        phoneNumber = phoneNumber,
+        isLikeHidden = isLikeHidden
+    )
 }

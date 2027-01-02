@@ -6,6 +6,5 @@ import javax.inject.Inject
 class MarkChatReadUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(roomId: String, messageId: String): Result<Unit> =
-        chatRepository.markChatRead(roomId, messageId)
+    suspend operator fun invoke(roomId: String, messageId: String): Result<Unit> = chatRepository.markChatRead(roomId, messageId)
 }

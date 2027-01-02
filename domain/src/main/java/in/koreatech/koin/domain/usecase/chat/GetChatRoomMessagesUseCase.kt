@@ -12,6 +12,5 @@ class GetChatRoomMessagesUseCase @Inject constructor(
         afterMessageId: String? = null,
         beforeMessageId: String? = null,
         limit: Int = 100
-    ): Result<List<ChatRoomMessage>> =
-        chatRepository.getChatRoomMessages(roomId, afterMessageId, beforeMessageId, limit)
+    ): Result<List<ChatRoomMessage>> = chatRepository.getChatRoomMessages(roomId, afterMessageId, beforeMessageId, limit)
 }

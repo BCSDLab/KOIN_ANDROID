@@ -47,16 +47,13 @@ class FakeCallvanAuthApi : CallvanAuthApi {
         callvanChatMessageRequest: CallvanChatMessageRequest
     ) = throw NotImplementedError()
 
-    override suspend fun getCallvanChatMessages(postId: Int): CallvanChatMessageResponse =
-        throw NotImplementedError()
+    override suspend fun getCallvanChatMessages(postId: Int): CallvanChatMessageResponse = throw NotImplementedError()
 
-    override suspend fun getCallvanPostDetail(postId: Int): CallvanPostDetailResponse =
-        throw NotImplementedError()
+    override suspend fun getCallvanPostDetail(postId: Int): CallvanPostDetailResponse = throw NotImplementedError()
 
     override suspend fun closeCallvanPost(postId: Int) = throw NotImplementedError()
 
-    override suspend fun getNotifications(): List<CallvanNotificationResponse> =
-        throw NotImplementedError()
+    override suspend fun getNotifications(): List<CallvanNotificationResponse> = throw NotImplementedError()
 
     override suspend fun deleteAllNotifications() = throw NotImplementedError()
 
@@ -74,6 +71,5 @@ class FakeCallvanAuthApi : CallvanAuthApi {
 
     override suspend fun reopenCallvanPost(postId: Int) = throw NotImplementedError()
 
-    override suspend fun getCallvanRestriction(): CallvanRestrictionResponse =
-        throw NotImplementedError()
+    override suspend fun getCallvanRestriction(): CallvanRestrictionResponse = throw NotImplementedError()
 }

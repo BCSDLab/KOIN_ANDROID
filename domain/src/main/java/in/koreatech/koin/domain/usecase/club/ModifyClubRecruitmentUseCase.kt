@@ -13,14 +13,12 @@ class ModifyClubRecruitmentUseCase @Inject constructor(
         isAlwaysRecruiting: Boolean,
         imageUrl: String,
         content: String
-    ): Result<Unit> {
-        return clubRepository.modifyClubRecruitment(
-            clubId,
-            startDate,
-            endDate,
-            isAlwaysRecruiting,
-            imageUrl,
-            content.ifEmpty { null }
-        )
-    }
+    ): Result<Unit> = clubRepository.modifyClubRecruitment(
+        clubId,
+        startDate,
+        endDate,
+        isAlwaysRecruiting,
+        imageUrl,
+        content.ifEmpty { null }
+    )
 }

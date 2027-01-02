@@ -14,21 +14,19 @@ import retrofit2.HttpException
 class CoopShopErrorHandlerImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : CoopShopErrorHandler {
-    override fun handleGetCoopShopAllError(throwable: Throwable): ErrorHandler =
-        throwable.handleCommonError(context) {
-            unknownErrorHandler(context)
-        }
+    override fun handleGetCoopShopAllError(throwable: Throwable): ErrorHandler = throwable.handleCommonError(context) {
+        unknownErrorHandler(context)
+    }
 
-    override fun handleGetCoopShopError(throwable: Throwable): ErrorHandler =
-        throwable.handleCommonError(context) {
-            when (it) {
-                is HttpException -> {
-                    when (it.code()) {
-                        404 -> ErrorHandler(it.message())
-                        else -> ErrorHandler(context.getString(R.string.error_network))
-                    }
+    override fun handleGetCoopShopError(throwable: Throwable): ErrorHandler = throwable.handleCommonError(context) {
+        when (it) {
+            is HttpException -> {
+                when (it.code()) {
+                    404 -> ErrorHandler(it.message())
+                    else -> ErrorHandler(context.getString(R.string.error_network))
                 }
-                else -> ErrorHandler(context.getString(R.string.error_network_unknown))
-            }.withUnknown(context)
-        }
+            }
+            else -> ErrorHandler(context.getString(R.string.error_network_unknown))
+        }.withUnknown(context)
+    }
 }

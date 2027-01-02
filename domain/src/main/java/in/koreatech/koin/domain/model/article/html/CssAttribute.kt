@@ -48,10 +48,6 @@ enum class CssAttribute {
     TEXT_SHADOW
 }
 
-fun String.toCssAttribute(): CssAttribute {
-    return CssAttribute.valueOf(this.trim().replaceDashToUnderbar().uppercase())
-}
+fun String.toCssAttribute(): CssAttribute = CssAttribute.valueOf(this.trim().replaceDashToUnderbar().uppercase())
 
-private fun String.replaceDashToUnderbar(): String {
-    return this.replace("-", "_")
-}
+private fun String.replaceDashToUnderbar(): String = this.replace("-", "_")

@@ -48,23 +48,19 @@ class DeptRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getDepts(): List<Dept> {
-        return deptRemoteDataSource.getAllDepts().map {
-            Dept(
-                name = it.name,
-                curriculumUrl = it.curriculumLinkUrl,
-                codes = it.deptNums
-            )
-        }
+    override suspend fun getDepts(): List<Dept> = deptRemoteDataSource.getAllDepts().map {
+        Dept(
+            name = it.name,
+            curriculumUrl = it.curriculumLinkUrl,
+            codes = it.deptNums
+        )
     }
 
-    override suspend fun getDeptNames(): List<String> {
-        return try {
-            deptRemoteDataSource.getAllDepts().map {
-                it.name
-            }
-        } catch (t: Throwable) {
-            deptLocalDataSource.getDeptNames()
+    override suspend fun getDeptNames(): List<String> = try {
+        deptRemoteDataSource.getAllDepts().map {
+            it.name
         }
+    } catch (t: Throwable) {
+        deptLocalDataSource.getDeptNames()
     }
 }

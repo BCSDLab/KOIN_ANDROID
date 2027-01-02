@@ -21,13 +21,11 @@ data class LostAndFoundWriteArticleItemState(
     val images: List<String> = emptyList()
 ) : Parcelable
 
-fun LostAndFoundWriteArticleItemState.toArticleLostAndFoundUpload(): ArticleLostAndFoundUpload {
-    return ArticleLostAndFoundUpload(
-        type = lostOrFoundType.name,
-        category = category.getCategoryKoreanWord(),
-        foundPlace = foundPlace.trim(),
-        foundDate = foundDate.toString(),
-        content = content,
-        images = images.map { it }
-    )
-}
+fun LostAndFoundWriteArticleItemState.toArticleLostAndFoundUpload(): ArticleLostAndFoundUpload = ArticleLostAndFoundUpload(
+    type = lostOrFoundType.name,
+    category = category.getCategoryKoreanWord(),
+    foundPlace = foundPlace.trim(),
+    foundDate = foundDate.toString(),
+    content = content,
+    images = images.map { it }
+)

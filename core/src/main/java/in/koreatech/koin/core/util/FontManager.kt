@@ -39,38 +39,34 @@ object FontManager {
     private fun getFromAsset(
         context: Context,
         font: KoinFontType
-    ): Typeface {
-        return when (font) {
-            KoinFontType.PRETENDARD_BOLD -> {
-                Typeface.createFromAsset(context.assets, PRETENDARD_BOLD_ASSET) ?: Typeface.DEFAULT_BOLD
-            }
+    ): Typeface = when (font) {
+        KoinFontType.PRETENDARD_BOLD -> {
+            Typeface.createFromAsset(context.assets, PRETENDARD_BOLD_ASSET) ?: Typeface.DEFAULT_BOLD
+        }
 
-            KoinFontType.PRETENDARD_MEDIUM -> {
-                Typeface.createFromAsset(context.assets, PRETENDARD_MEDIUM_ASSET) ?: Typeface.DEFAULT
-            }
+        KoinFontType.PRETENDARD_MEDIUM -> {
+            Typeface.createFromAsset(context.assets, PRETENDARD_MEDIUM_ASSET) ?: Typeface.DEFAULT
+        }
 
-            KoinFontType.PRETENDARD_REGULAR -> {
-                Typeface.createFromAsset(context.assets, PRETENDARD_REGULAR_ASSET) ?: Typeface.DEFAULT
-            }
+        KoinFontType.PRETENDARD_REGULAR -> {
+            Typeface.createFromAsset(context.assets, PRETENDARD_REGULAR_ASSET) ?: Typeface.DEFAULT
         }
     }
 
     private fun getFromResource(
         context: Context,
         font: KoinFontType
-    ): Typeface {
-        return when (font) {
-            KoinFontType.PRETENDARD_BOLD -> {
-                ResourcesCompat.getFont(context, PRETENDARD_BOLD_ID) ?: Typeface.DEFAULT_BOLD
-            }
+    ): Typeface = when (font) {
+        KoinFontType.PRETENDARD_BOLD -> {
+            ResourcesCompat.getFont(context, PRETENDARD_BOLD_ID) ?: Typeface.DEFAULT_BOLD
+        }
 
-            KoinFontType.PRETENDARD_MEDIUM -> {
-                ResourcesCompat.getFont(context, PRETENDARD_MEDIUM_ID) ?: Typeface.DEFAULT
-            }
+        KoinFontType.PRETENDARD_MEDIUM -> {
+            ResourcesCompat.getFont(context, PRETENDARD_MEDIUM_ID) ?: Typeface.DEFAULT
+        }
 
-            KoinFontType.PRETENDARD_REGULAR -> {
-                ResourcesCompat.getFont(context, PRETENDARD_REGULAR_ID) ?: Typeface.DEFAULT
-            }
+        KoinFontType.PRETENDARD_REGULAR -> {
+            ResourcesCompat.getFont(context, PRETENDARD_REGULAR_ID) ?: Typeface.DEFAULT
         }
     }
 

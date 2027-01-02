@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetStoreCountUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(): Result<StoreCount> {
-        return storeRepository.getStoreCount()
-    }
+    suspend operator fun invoke(): Result<StoreCount> = storeRepository.getStoreCount()
 }

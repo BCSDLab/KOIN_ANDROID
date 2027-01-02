@@ -6,6 +6,4 @@ enum class OpenStatus {
     CLOSED
 }
 
-fun OpenStatus.isOpen(): Boolean {
-    return this == OpenStatus.OPERATING
-}
+fun OpenStatus.isOpen(): Boolean = this == OpenStatus.OPERATING

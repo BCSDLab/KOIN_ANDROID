@@ -22,9 +22,7 @@ class NotificationRemoteDataSource @Inject constructor(
         userAuthApi.updateSubscriptionDetail(type)
     }
 
-    suspend fun deleteSubscription(type: String): Response<Unit?> =
-        userAuthApi.deleteSubscription(type)
+    suspend fun deleteSubscription(type: String): Response<Unit?> = userAuthApi.deleteSubscription(type)
 
-    suspend fun deleteSubscriptionDetail(type: String): Response<Unit?> =
-        userAuthApi.deleteSubscriptionDetail(type)
+    suspend fun deleteSubscriptionDetail(type: String): Response<Unit?> = userAuthApi.deleteSubscriptionDetail(type)
 }

@@ -22,7 +22,8 @@ class ClubRecruitCreateViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val uploadImageUseCase: UploadImageUseCase,
     private val createClubRecruitmentUseCase: CreateClubRecruitmentUseCase
-) : ViewModel(), ContainerHost<ClubRecruitCreateState, ClubRecruitCreateSideEffect> {
+) : ViewModel(),
+    ContainerHost<ClubRecruitCreateState, ClubRecruitCreateSideEffect> {
 
     override val container = container<ClubRecruitCreateState, ClubRecruitCreateSideEffect>(ClubRecruitCreateState(), savedStateHandle) {
         val clubId = savedStateHandle.get<Int>(CLUB_ID)

@@ -18,20 +18,19 @@ class RegisterStoreUseCase @Inject constructor(
         operatingTime: List<OperatingTime>,
         isDeliveryOk: Boolean, // 배달 가능 여부
         isCardOk: Boolean, // 카드결제 여부
-        isBankOk: Boolean // 계좌이체 여부
-    ): Result<Unit> {
-        return ownerRegisterRepository.storeRegister(
-            name = name,
-            category = category,
-            address = address,
-            imageUri = imageUri,
-            phoneNumber = phoneNumber,
-            deliveryPrice = deliveryPrice, // 배달비
-            description = description,
-            operatingTime = operatingTime,
-            isDeliveryOk = isDeliveryOk, // 배달 가능 여부
-            isCardOk = isCardOk, // 카드결제 여부
-            isBankOk = isBankOk // 계좌이체 여부
-        )
-    }
+        // 계좌이체 여부
+        isBankOk: Boolean
+    ): Result<Unit> = ownerRegisterRepository.storeRegister(
+        name = name,
+        category = category,
+        address = address,
+        imageUri = imageUri,
+        phoneNumber = phoneNumber,
+        deliveryPrice = deliveryPrice, // 배달비
+        description = description,
+        operatingTime = operatingTime,
+        isDeliveryOk = isDeliveryOk, // 배달 가능 여부
+        isCardOk = isCardOk, // 카드결제 여부
+        isBankOk = isBankOk // 계좌이체 여부
+    )
 }

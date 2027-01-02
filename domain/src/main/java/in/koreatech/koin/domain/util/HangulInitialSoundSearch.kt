@@ -35,11 +35,9 @@ object HangulInitialSoundSearch {
 
     private fun isHangul(char: Char) = char.code in HANGUL_BEGIN_UNICODE..HANGUL_LAST_UNICODE
 
-    private fun getInitialSounds(charSequence: CharSequence): CharSequence {
-        return charSequence.map { c ->
-            if (isHangul(c)) getInitialSound(c) else c
-        }.joinToString("")
-    }
+    private fun getInitialSounds(charSequence: CharSequence): CharSequence = charSequence.map { c ->
+        if (isHangul(c)) getInitialSound(c) else c
+    }.joinToString("")
 
     /**
      * 초성검색을 지원하는 문자열 검색에 활용하는 매칭 함수

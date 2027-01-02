@@ -6,6 +6,7 @@ import `in`.koreatech.koin.feature.user.model.VerificationCodeState
 import `in`.koreatech.koin.feature.user.model.VerificationMethodState
 
 data class SignUpVerificationState(
+    val isVerificationRequestInProgress: Boolean = false,
     val name: String = "",
     val gender: Gender = Gender.Unknown,
     val phoneNumber: String = "",
@@ -13,7 +14,8 @@ data class SignUpVerificationState(
     val verificationCode: String = "",
     val verificationCodeState: VerificationCodeState = VerificationCodeState.None,
     val verificationTimeLeft: Int = 180,
-    val verificationSendId: Int = 0
+    val verificationSendId: Int = 0,
+    val verificationRestrictedUntil: Long? = null
 )
 
 val SignUpVerificationState.isNameValid: Boolean

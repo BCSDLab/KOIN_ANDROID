@@ -9,7 +9,5 @@ class GetChatListUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
     @Deprecated("Use GetLostItemChatListUseCase")
-    suspend operator fun invoke(): Flow<List<ChatListItem>> {
-        return chatRepository.getChatRoomList()
-    }
+    suspend operator fun invoke(): Flow<List<ChatListItem>> = chatRepository.getChatRoomList()
 }

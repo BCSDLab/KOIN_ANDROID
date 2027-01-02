@@ -7,7 +7,9 @@ import androidx.fragment.app.Fragment
 import `in`.koreatech.koin.core.progressdialog.CustomProgressDialog
 import `in`.koreatech.koin.core.progressdialog.IProgressDialog
 
-open class BaseFragment : Fragment(), IProgressDialog {
+open class BaseFragment :
+    Fragment(),
+    IProgressDialog {
     private var customProgressDialog: CustomProgressDialog? = null
     private lateinit var context: Context
 

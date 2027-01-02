@@ -34,71 +34,51 @@ object LocalDataSourceModule {
     fun provideSignupLocalDataSource(
         @ApplicationContext applicationContext: Context,
         @IoDispatcher dispatcherIO: CoroutineDispatcher
-    ): SignupTermsLocalDataSource {
-        return SignupTermsLocalDataSource(applicationContext, dispatcherIO)
-    }
+    ): SignupTermsLocalDataSource = SignupTermsLocalDataSource(applicationContext, dispatcherIO)
 
     @Provides
     @Singleton
     fun provideTokenLocalDataSource(
         @ApplicationContext applicationContext: Context,
         @IoDispatcher dispatcherIO: CoroutineDispatcher
-    ): TokenLocalDataSource {
-        return TokenLocalDataSource(applicationContext, dispatcherIO)
-    }
+    ): TokenLocalDataSource = TokenLocalDataSource(applicationContext, dispatcherIO)
 
     @Provides
     @Singleton
     fun provideVersionLocalDataSource(
         @ApplicationContext applicationContext: Context
-    ): VersionLocalDataSource {
-        return VersionLocalDataSource(applicationContext)
-    }
+    ): VersionLocalDataSource = VersionLocalDataSource(applicationContext)
 
     @Provides
     @Singleton
     fun provideDeptLocalDataSource(
         @ApplicationContext applicationContext: Context
-    ): DeptLocalDataSource {
-        return DeptLocalDataSource(applicationContext)
-    }
+    ): DeptLocalDataSource = DeptLocalDataSource(applicationContext)
 
     @Provides
     @Singleton
     fun provideUserLocalDataSource(
         @ApplicationContext applicationContext: Context,
         abTestDao: ABTestDao
-    ): UserLocalDataSource {
-        return UserLocalDataSource(applicationContext, abTestDao)
-    }
+    ): UserLocalDataSource = UserLocalDataSource(applicationContext, abTestDao)
 
     @Provides
     @Singleton
-    fun provideArticleLocalDataSource(articleDataStore: ArticleDataStore): ArticleLocalDataSource {
-        return ArticleLocalDataSource(articleDataStore)
-    }
+    fun provideArticleLocalDataSource(articleDataStore: ArticleDataStore): ArticleLocalDataSource = ArticleLocalDataSource(articleDataStore)
 
     @Provides
     @Singleton
-    fun provideStoreLocalDataSource(storeCategoriesDao: StoreCategoriesDao): StoreLocalDataSource {
-        return StoreLocalDataSource(storeCategoriesDao)
-    }
+    fun provideStoreLocalDataSource(storeCategoriesDao: StoreCategoriesDao): StoreLocalDataSource = StoreLocalDataSource(storeCategoriesDao)
 
     @Provides
     @Singleton
-    fun provideSessionLocalDataSource(sessionDataStore: SessionDataStore): SessionLocalDataSource {
-        return SessionLocalDataSource(sessionDataStore)
-    }
+    fun provideSessionLocalDataSource(sessionDataStore: SessionDataStore): SessionLocalDataSource = SessionLocalDataSource(sessionDataStore)
 
     @Provides
     @Singleton
-    fun provideSettingLocalDataSource(settingDataStore: SettingDataStore): SettingLocalDataSource {
-        return SettingLocalDataSource(settingDataStore)
-    }
+    fun provideSettingLocalDataSource(settingDataStore: SettingDataStore): SettingLocalDataSource = SettingLocalDataSource(settingDataStore)
 
     @Provides
     @Singleton
-    fun provideCacheLocalDataSource(cacheMetadataDao: CacheMetadataDao): CacheLocalDataSource {
-        return CacheLocalDataSource(cacheMetadataDao)
-    }
+    fun provideCacheLocalDataSource(cacheMetadataDao: CacheMetadataDao): CacheLocalDataSource = CacheLocalDataSource(cacheMetadataDao)
 }

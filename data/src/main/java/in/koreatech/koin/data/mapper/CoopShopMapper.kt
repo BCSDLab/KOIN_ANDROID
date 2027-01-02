@@ -9,18 +9,16 @@ import `in`.koreatech.koin.domain.model.coopshop.OpenCloseTimeInfo
 import `in`.koreatech.koin.domain.model.coopshop.checkIfNotOpen
 import `in`.koreatech.koin.domain.model.coopshop.toCoopShopDayType
 
-fun CoopShopResponse.toCoopShop(semester: String, updatedAt: String): CoopShop {
-    return CoopShop(
-        id = id,
-        name = name,
-        semester = semester,
-        opens = opens.groupByDayOfWeek(),
-        phone = phone.orEmpty(),
-        location = location,
-        remarks = remarks.orEmpty(),
-        updatedAt = updatedAt
-    )
-}
+fun CoopShopResponse.toCoopShop(semester: String, updatedAt: String): CoopShop = CoopShop(
+    id = id,
+    name = name,
+    semester = semester,
+    opens = opens.groupByDayOfWeek(),
+    phone = phone.orEmpty(),
+    location = location,
+    remarks = remarks.orEmpty(),
+    updatedAt = updatedAt
+)
 
 fun CoopShop.toCoopShopEntity(coopNameId: Int? = null) = CoopShopEntity(
     id = id,
@@ -45,17 +43,16 @@ fun CoopShopEntity.toCoopShop() = CoopShop(
     updatedAt = updatedAt
 )
 
-fun List<OpenCloseInfoResponse>.groupByDayOfWeek(): List<OpenCloseInfo> =
-    this.groupBy { it.dayOfWeek }.map { (day, infoList) ->
-        OpenCloseInfo(
-            dayOfWeek = day.toCoopShopDayType,
-            opensByDayType =
-            infoList.map { info ->
-                OpenCloseTimeInfo(
-                    type = info.type.orEmpty(),
-                    openTime = info.openTime.orEmpty().checkIfNotOpen,
-                    closeTime = info.closeTime.orEmpty().checkIfNotOpen
-                )
-            }
-        )
-    }
+fun List<OpenCloseInfoResponse>.groupByDayOfWeek(): List<OpenCloseInfo> = this.groupBy { it.dayOfWeek }.map { (day, infoList) ->
+    OpenCloseInfo(
+        dayOfWeek = day.toCoopShopDayType,
+        opensByDayType =
+        infoList.map { info ->
+            OpenCloseTimeInfo(
+                type = info.type.orEmpty(),
+                openTime = info.openTime.orEmpty().checkIfNotOpen,
+                closeTime = info.closeTime.orEmpty().checkIfNotOpen
+            )
+        }
+    )
+}

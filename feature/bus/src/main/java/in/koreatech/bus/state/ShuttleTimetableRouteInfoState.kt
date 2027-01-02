@@ -10,9 +10,8 @@ data class ShuttleTimetableRouteInfoState(
     val arrivalTimes: List<String>
 )
 
-fun ShuttleTimetableRouteInfo.toShuttleTimetableRouteInfoState() =
-    ShuttleTimetableRouteInfoState(
-        name = name,
-        detail = detail,
-        arrivalTimes = arrivalTimes
-    )
+fun ShuttleTimetableRouteInfo.toShuttleTimetableRouteInfoState() = ShuttleTimetableRouteInfoState(
+    name = name,
+    detail = detail,
+    arrivalTimes = arrivalTimes
+)

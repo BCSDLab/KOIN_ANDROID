@@ -7,6 +7,5 @@ import javax.inject.Inject
 class GetChatRoomInfoUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(roomId: String): Result<ChatRoomInfo> =
-        chatRepository.getChatRoomInfo(roomId)
+    suspend operator fun invoke(roomId: String): Result<ChatRoomInfo> = chatRepository.getChatRoomInfo(roomId)
 }

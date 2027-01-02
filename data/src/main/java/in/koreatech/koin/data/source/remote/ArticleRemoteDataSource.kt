@@ -25,53 +25,35 @@ class ArticleRemoteDataSource @Inject constructor(
         boardId: Int,
         page: Int,
         limit: Int
-    ): ArticlePaginationResponse {
-        return articleApi.fetchArticlePagination(boardId, page, limit)
-    }
+    ): ArticlePaginationResponse = articleApi.fetchArticlePagination(boardId, page, limit)
 
     suspend fun fetchArticle(
         articleId: Int,
         boardId: Int
-    ): ArticleResponse {
-        return articleApi.fetchArticle(articleId, boardId)
-    }
+    ): ArticleResponse = articleApi.fetchArticle(articleId, boardId)
 
     suspend fun fetchArticleV2(
         articleId: Int,
         boardId: Int
-    ): ArticleV2Response {
-        return articleApi.fetchArticleV2(articleId, boardId)
-    }
+    ): ArticleV2Response = articleApi.fetchArticleV2(articleId, boardId)
 
     suspend fun fetchPreviousArticle(
         articleId: Int,
         boardId: Int
-    ): ArticleResponse {
-        return articleApi.fetchArticle(articleId, boardId)
-    }
+    ): ArticleResponse = articleApi.fetchArticle(articleId, boardId)
 
     suspend fun fetchNextArticle(
         articleId: Int,
         boardId: Int
-    ): ArticleResponse {
-        return articleApi.fetchArticle(articleId, boardId)
-    }
+    ): ArticleResponse = articleApi.fetchArticle(articleId, boardId)
 
-    suspend fun fetchHotArticles(): List<ArticleResponse> {
-        return articleApi.fetchHotArticles()
-    }
+    suspend fun fetchHotArticles(): List<ArticleResponse> = articleApi.fetchHotArticles()
 
-    suspend fun fetchMyKeyword(type: KeywordType): ArticleKeywordWrapperResponse {
-        return articleAuthApi.fetchMyKeyword(type)
-    }
+    suspend fun fetchMyKeyword(type: KeywordType): ArticleKeywordWrapperResponse = articleAuthApi.fetchMyKeyword(type)
 
-    suspend fun fetchKeywordSuggestions(type: KeywordType): KeywordsResponse {
-        return articleAuthApi.fetchKeywordSuggestions(type)
-    }
+    suspend fun fetchKeywordSuggestions(type: KeywordType): KeywordsResponse = articleAuthApi.fetchKeywordSuggestions(type)
 
-    suspend fun saveKeyword(type: KeywordType, keyword: String): ArticleKeywordWrapperResponse.ArticleKeywordResponse {
-        return articleAuthApi.saveKeyword(type, ArticleKeywordRequest(keyword))
-    }
+    suspend fun saveKeyword(type: KeywordType, keyword: String): ArticleKeywordWrapperResponse.ArticleKeywordResponse = articleAuthApi.saveKeyword(type, ArticleKeywordRequest(keyword))
 
     suspend fun deleteKeyword(id: Int) {
         articleAuthApi.deleteKeyword(id)
@@ -82,13 +64,9 @@ class ArticleRemoteDataSource @Inject constructor(
         boardId: Int?,
         page: Int,
         limit: Int
-    ): ArticlePaginationResponse {
-        return articleApi.fetchSearchedArticles(query, boardId, page, limit)
-    }
+    ): ArticlePaginationResponse = articleApi.fetchSearchedArticles(query, boardId, page, limit)
 
-    suspend fun fetchMostSearchedKeywords(count: Int): KeywordsResponse {
-        return articleApi.fetchMostSearchedKeywords(count)
-    }
+    suspend fun fetchMostSearchedKeywords(count: Int): KeywordsResponse = articleApi.fetchMostSearchedKeywords(count)
 
     suspend fun fetchArticleLostAndFoundPaginationV2(
         type: String?,
@@ -99,47 +77,37 @@ class ArticleRemoteDataSource @Inject constructor(
         sort: String?,
         author: String?,
         title: String?
-    ): ArticleLostAndFoundPaginationResponse {
-        return articleAuthApi.fetchArticleLostAndFoundPaginationV2(
-            type = type,
-            page = page,
-            limit = limit,
-            category = category,
-            foundStatus = foundStatus,
-            sort = sort,
-            author = author,
-            title = title?.takeIf { it.isNotBlank() }
-        )
-    }
+    ): ArticleLostAndFoundPaginationResponse = articleAuthApi.fetchArticleLostAndFoundPaginationV2(
+        type = type,
+        page = page,
+        limit = limit,
+        category = category,
+        foundStatus = foundStatus,
+        sort = sort,
+        author = author,
+        title = title?.takeIf { it.isNotBlank() }
+    )
 
     suspend fun fetchSearchedLostAndFoundArticles(
         query: String,
         page: Int,
         limit: Int
-    ): ArticleLostAndFoundPaginationResponse {
-        return articleApi.fetchSearchedLostAndFoundArticles(query, page, limit)
+    ): ArticleLostAndFoundPaginationResponse = articleApi.fetchSearchedLostAndFoundArticles(query, page, limit)
+
+    suspend fun fetchArticleLostAndFoundV2(articleId: Int): ArticleLostAndFoundResponse = articleAuthApi.fetchArticleLostAndFoundV2(articleId)
+
+    suspend fun uploadArticleLostAndFound(articleLostAndFound: List<ArticleLostAndFoundUpload>): Result<ArticleLostAndFoundResponse> = try {
+        val response = articleAuthApi.uploadArticleLostAndFound(articleLostAndFound.toArticleLostAndFoundRequest())
+        Result.success(response.body()!!)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 
-    suspend fun fetchArticleLostAndFoundV2(articleId: Int): ArticleLostAndFoundResponse {
-        return articleAuthApi.fetchArticleLostAndFoundV2(articleId)
-    }
-
-    suspend fun uploadArticleLostAndFound(articleLostAndFound: List<ArticleLostAndFoundUpload>): Result<ArticleLostAndFoundResponse> {
-        return try {
-            val response = articleAuthApi.uploadArticleLostAndFound(articleLostAndFound.toArticleLostAndFoundRequest())
-            Result.success(response.body()!!)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
-    }
-
-    suspend fun deleteArticleLostAndFound(articleId: Int): Result<Unit> {
-        return try {
-            articleAuthApi.deleteArticleLostAndFound(articleId)
-            Result.success(Unit)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+    suspend fun deleteArticleLostAndFound(articleId: Int): Result<Unit> = try {
+        articleAuthApi.deleteArticleLostAndFound(articleId)
+        Result.success(Unit)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 
     suspend fun reportLostAndFoundArticle(

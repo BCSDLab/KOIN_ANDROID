@@ -8,7 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class CartValidateUseCase @Inject constructor(
     private val cartRepository: CartRepository
 ) {
-    suspend operator fun invoke(): Flow<CartValidate> {
-        return cartRepository.getCartValidate()
-    }
+    suspend operator fun invoke(): Flow<CartValidate> = cartRepository.getCartValidate()
 }

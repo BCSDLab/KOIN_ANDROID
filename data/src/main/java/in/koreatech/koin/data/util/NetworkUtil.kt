@@ -6,14 +6,10 @@ import `in`.koreatech.koin.domain.error.KoinErrorException
 import `in`.koreatech.koin.domain.error.KoinUnknownErrorException
 import retrofit2.HttpException
 
-fun HttpException.getErrorResponse(): ErrorResponse {
-    return Gson().fromJson(response()?.errorBody()?.string(), ErrorResponse::class.java)
-}
+fun HttpException.getErrorResponse(): ErrorResponse = Gson().fromJson(response()?.errorBody()?.string(), ErrorResponse::class.java)
 
-fun ErrorResponse.toKoinUnknownErrorException(): KoinUnknownErrorException {
-    return KoinUnknownErrorException(this.code, this.message, this.errorTraceId).apply {
-        message = this@toKoinUnknownErrorException.message
-    }
+fun ErrorResponse.toKoinUnknownErrorException(): KoinUnknownErrorException = KoinUnknownErrorException(this.code, this.message, this.errorTraceId).apply {
+    message = this@toKoinUnknownErrorException.message
 }
 
 @Deprecated(

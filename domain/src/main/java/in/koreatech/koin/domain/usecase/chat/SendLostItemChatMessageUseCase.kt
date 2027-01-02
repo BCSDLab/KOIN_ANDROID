@@ -12,6 +12,5 @@ class SendLostItemChatMessageUseCase @Inject constructor(
         chatRoomId: Int,
         content: String,
         isImage: Boolean
-    ): Result<ChatRoomMessage> =
-        chatRepository.sendLostItemChatMessage(articleId, chatRoomId, content, isImage)
+    ): Result<ChatRoomMessage> = chatRepository.sendLostItemChatMessage(articleId, chatRoomId, content, isImage)
 }

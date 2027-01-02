@@ -50,75 +50,51 @@ class StoreRemoteDataSource @Inject constructor(
     private val storeAuthApi: StoreAuthApi,
     private val userAuthApi: UserAuthApi
 ) {
-    suspend fun getStoreItems(): List<StoreItemResponse> {
-        return storeApi.getShopList().shops
-    }
+    suspend fun getStoreItems(): List<StoreItemResponse> = storeApi.getShopList().shops
 
     suspend fun getStoreItemsWithSorting(
         storeSorter: StoreSorter?,
         query: String?
-    ): List<StoreItemResponse> {
-        return if (storeSorter != null) {
-            storeApi.getShopListWithSorting(storeSorter.name, query).shops
-        } else {
-            storeApi.getShopListWithSorting(StoreSorter.NONE.name, query).shops
-        }
+    ): List<StoreItemResponse> = if (storeSorter != null) {
+        storeApi.getShopListWithSorting(storeSorter.name, query).shops
+    } else {
+        storeApi.getShopListWithSorting(StoreSorter.NONE.name, query).shops
     }
 
     suspend fun getStoreItemsWithOneFilter(
         storeSorter: StoreSorter?,
         filter: String,
         query: String?
-    ): List<StoreItemResponse> {
-        return if (storeSorter != null) {
-            storeApi.getShopListWithOneFilter(storeSorter.name, filter, query).shops
-        } else {
-            storeApi.getShopListWithOneFilter(StoreSorter.NONE.name, filter, query).shops
-        }
+    ): List<StoreItemResponse> = if (storeSorter != null) {
+        storeApi.getShopListWithOneFilter(storeSorter.name, filter, query).shops
+    } else {
+        storeApi.getShopListWithOneFilter(StoreSorter.NONE.name, filter, query).shops
     }
 
     suspend fun getStoreItemsWithTwoFilter(
         storeSorter: StoreSorter?,
         query: String?
-    ): List<StoreItemResponse> {
-        return if (storeSorter != null) {
-            storeApi.getShopListWithTwoFilter(storeSorter.name, query = query).shops
-        } else {
-            storeApi.getShopListWithTwoFilter(StoreSorter.NONE.name, query = query).shops
-        }
+    ): List<StoreItemResponse> = if (storeSorter != null) {
+        storeApi.getShopListWithTwoFilter(storeSorter.name, query = query).shops
+    } else {
+        storeApi.getShopListWithTwoFilter(StoreSorter.NONE.name, query = query).shops
     }
 
-    suspend fun getStoreEvents(): List<StoreEventItemReponse> {
-        return storeApi.getEventShopList().events
-    }
+    suspend fun getStoreEvents(): List<StoreEventItemReponse> = storeApi.getEventShopList().events
 
-    suspend fun getStoreCategories(): List<StoreCategoriesItemResponse> {
-        return storeApi.getCategories().shop_categories
-    }
+    suspend fun getStoreCategories(): List<StoreCategoriesItemResponse> = storeApi.getCategories().shop_categories
 
-    suspend fun getStoreMenu(storeUid: Int): StoreItemWithMenusResponse {
-        return storeApi.getStore(storeUid)
-    }
+    suspend fun getStoreMenu(storeUid: Int): StoreItemWithMenusResponse = storeApi.getStore(storeUid)
 
-    suspend fun getStoreMenuV2(storeUid: Int): StoreItemWithMenusV2Response {
-        return storeApi.getStoreV2(storeUid)
-    }
+    suspend fun getStoreMenuV2(storeUid: Int): StoreItemWithMenusV2Response = storeApi.getStoreV2(storeUid)
 
-    suspend fun getStoreMenuCategory(storeUid: Int): List<StoreMenuCategoryResponse.MenuCategory> {
-        return storeApi.getStoreMenuCategory(storeUid).menuCategories
-    }
+    suspend fun getStoreMenuCategory(storeUid: Int): List<StoreMenuCategoryResponse.MenuCategory> = storeApi.getStoreMenuCategory(storeUid).menuCategories
 
-    suspend fun getShopMenus(storeUid: Int): StoreMenuResponse {
-        return storeApi.getShopMenus(storeUid)
-    }
+    suspend fun getShopMenus(storeUid: Int): StoreMenuResponse = storeApi.getShopMenus(storeUid)
 
-    suspend fun getShopEvents(storeUid: Int): StoreDetailEventResponse {
-        return storeApi.getShopEvents(storeUid)
-    }
+    suspend fun getShopEvents(storeUid: Int): StoreDetailEventResponse = storeApi.getShopEvents(storeUid)
 
-    suspend fun getStoreReviews(storeUid: Int): StoreReviewResponse {
-        return userAuthApi.getShopReviewsWithAuth(storeUid)
-    }
+    suspend fun getStoreReviews(storeUid: Int): StoreReviewResponse = userAuthApi.getShopReviewsWithAuth(storeUid)
 
     suspend fun writeReview(
         shopId: Int,
@@ -145,9 +121,7 @@ class StoreRemoteDataSource @Inject constructor(
     suspend fun searchReview(
         reviewId: Int,
         shopId: Int
-    ): StoreReviewDetailResponse {
-        return storeApi.searchReview(reviewId, shopId)
-    }
+    ): StoreReviewDetailResponse = storeApi.searchReview(reviewId, shopId)
 
     suspend fun postReviewReports(
         storeUid: Int,
@@ -161,66 +135,40 @@ class StoreRemoteDataSource @Inject constructor(
         )
     }
 
-    suspend fun getStoreBenefitShopList(uid: Int): StoreBenefitResponse {
-        return storeApi.getBenefitShopList(uid)
-    }
+    suspend fun getStoreBenefitShopList(uid: Int): StoreBenefitResponse = storeApi.getBenefitShopList(uid)
 
-    suspend fun getStoreBenefitCategories(): BenefitCategoryListResponse {
-        return storeApi.getBenefitCategories()
-    }
+    suspend fun getStoreBenefitCategories(): BenefitCategoryListResponse = storeApi.getBenefitCategories()
 
-    suspend fun getShopSearchRelated(query: String): ShopRelatedListResponse {
-        return storeApi.getShopSearchRelated(query)
-    }
+    suspend fun getShopSearchRelated(query: String): ShopRelatedListResponse = storeApi.getShopSearchRelated(query)
 
-    suspend fun getShopSearchRelatedV2(keyword: String): ShopSearchRelatedResponse {
-        return storeApi.getShopSearchRelatedV2(keyword)
-    }
+    suspend fun getShopSearchRelatedV2(keyword: String): ShopSearchRelatedResponse = storeApi.getShopSearchRelatedV2(keyword)
 
     suspend fun getOrderableShops(
         sorter: String?,
         filter: List<String>?,
         categoryFilter: Int?,
         minimumOrderAmount: Int?
-    ): List<ShopResponse> {
-        return storeApi.getOrderableShops(sorter, filter, categoryFilter, minimumOrderAmount)
-    }
+    ): List<ShopResponse> = storeApi.getOrderableShops(sorter, filter, categoryFilter, minimumOrderAmount)
 
     suspend fun getNearbyShops(
         sorter: String = StoreSorter.NONE.name,
         filter: List<String>? = null,
         query: String? = null
-    ): StoreResponse {
-        return storeApi.getNearbyShops(sorter, filter, query)
-    }
+    ): StoreResponse = storeApi.getNearbyShops(sorter, filter, query)
 
-    suspend fun getOrderableShopSummary(shopId: Int): ShopSummaryResponse {
-        return storeApi.getOrderableShopSummary(shopId)
-    }
+    suspend fun getOrderableShopSummary(shopId: Int): ShopSummaryResponse = storeApi.getOrderableShopSummary(shopId)
 
-    suspend fun getOrderableShopDetail(shopId: Int): ShopDetailResponse {
-        return storeApi.getOrderableShopDetail(shopId)
-    }
+    suspend fun getOrderableShopDetail(shopId: Int): ShopDetailResponse = storeApi.getOrderableShopDetail(shopId)
 
-    suspend fun getOrderableShopDelivery(shopId: Int): ShopDeliveryAvailableResponse {
-        return storeApi.getOrderableShopDelivery(shopId)
-    }
+    suspend fun getOrderableShopDelivery(shopId: Int): ShopDeliveryAvailableResponse = storeApi.getOrderableShopDelivery(shopId)
 
-    suspend fun getOrderableShopMenus(shopId: Int): List<ShopMenusResponse> {
-        return storeApi.getOrderableShopMenus(shopId)
-    }
+    suspend fun getOrderableShopMenus(shopId: Int): List<ShopMenusResponse> = storeApi.getOrderableShopMenus(shopId)
 
-    suspend fun getOrderableShopMenu(shopId: Int, menuId: Int): ShopMenuResponse {
-        return storeApi.getOrderableShopMenu(shopId, menuId)
-    }
+    suspend fun getOrderableShopMenu(shopId: Int, menuId: Int): ShopMenuResponse = storeApi.getOrderableShopMenu(shopId, menuId)
 
-    suspend fun getOrderableShopMenuGroups(shopId: Int): List<ShopMenusGroupResponse> {
-        return storeApi.getOrderableShopMenuGroups(shopId)
-    }
+    suspend fun getOrderableShopMenuGroups(shopId: Int): List<ShopMenusGroupResponse> = storeApi.getOrderableShopMenuGroups(shopId)
 
-    suspend fun getOrderableShopSearchRelated(keyword: String): OrderableShopSearchRelatedResponse {
-        return storeApi.getOrderableShopSearchRelated(keyword)
-    }
+    suspend fun getOrderableShopSearchRelated(keyword: String): OrderableShopSearchRelatedResponse = storeApi.getOrderableShopSearchRelated(keyword)
 
     suspend fun updateCartItem(
         cartMenuItemId: Int,
@@ -240,41 +188,25 @@ class StoreRemoteDataSource @Inject constructor(
         storeAuthApi.addCartItem(cartAddRequest)
     }
 
-    suspend fun getCartItems(type: String): CartResponse {
-        return storeAuthApi.getCartItems(type)
-    }
+    suspend fun getCartItems(type: String): CartResponse = storeAuthApi.getCartItems(type)
 
     suspend fun validateCartItems(orderType: String) {
         storeAuthApi.validateCartItems(orderType)
     }
 
-    suspend fun getCartSummary(orderableShopId: Int): CartSummaryResponse {
-        return storeAuthApi.getCartSummary(orderableShopId)
-    }
+    suspend fun getCartSummary(orderableShopId: Int): CartSummaryResponse = storeAuthApi.getCartSummary(orderableShopId)
 
-    suspend fun getCartPaymentSummary(type: String): CartPaymentSummaryResponse {
-        return storeAuthApi.getCartPaymentSummary(type)
-    }
+    suspend fun getCartPaymentSummary(type: String): CartPaymentSummaryResponse = storeAuthApi.getCartPaymentSummary(type)
 
-    suspend fun getCartItemEdit(cartMenuItemId: Int): CartItemEditResponse {
-        return storeAuthApi.getCartItemEdit(cartMenuItemId)
-    }
+    suspend fun getCartItemEdit(cartMenuItemId: Int): CartItemEditResponse = storeAuthApi.getCartItemEdit(cartMenuItemId)
 
-    suspend fun resetCart(): Response<Unit> {
-        return storeAuthApi.resetCart()
-    }
+    suspend fun resetCart(): Response<Unit> = storeAuthApi.resetCart()
 
-    suspend fun deleteCartItem(cartMenuItemId: Int): Response<Unit> {
-        return storeAuthApi.deleteCartItem(cartMenuItemId)
-    }
+    suspend fun deleteCartItem(cartMenuItemId: Int): Response<Unit> = storeAuthApi.deleteCartItem(cartMenuItemId)
 
-    suspend fun getCartItemsCount(): CartItemsCountResponse {
-        return storeAuthApi.getCartItemsCount()
-    }
+    suspend fun getCartItemsCount(): CartItemsCountResponse = storeAuthApi.getCartItemsCount()
 
-    suspend fun getOrderInProgress(): List<OrderInProgressResponse> {
-        return storeAuthApi.getOrderInProgress()
-    }
+    suspend fun getOrderInProgress(): List<OrderInProgressResponse> = storeAuthApi.getOrderInProgress()
 
     suspend fun getOrderHistories(
         page: Int?,
@@ -283,15 +215,9 @@ class StoreRemoteDataSource @Inject constructor(
         status: String?,
         type: String?,
         query: String?
-    ): OrderHistoryResponse {
-        return storeAuthApi.getOrderHistories(page, limit, period, status, type, query)
-    }
+    ): OrderHistoryResponse = storeAuthApi.getOrderHistories(page, limit, period, status, type, query)
 
-    suspend fun getStoreCount(): StoreCountResponse {
-        return storeApi.getShopsCount()
-    }
+    suspend fun getStoreCount(): StoreCountResponse = storeApi.getShopsCount()
 
-    suspend fun getStoreEventCount(): StoreEventCountResponse {
-        return storeApi.getShopsEventCount()
-    }
+    suspend fun getStoreEventCount(): StoreEventCountResponse = storeApi.getShopsEventCount()
 }

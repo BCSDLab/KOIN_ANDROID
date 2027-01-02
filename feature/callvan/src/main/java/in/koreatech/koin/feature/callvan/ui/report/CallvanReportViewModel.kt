@@ -25,7 +25,8 @@ class CallvanReportViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val reportCallvanUserUseCase: ReportCallvanUserUseCase,
     private val uploadImageUseCase: UploadImageUseCase
-) : ViewModel(), ContainerHost<CallvanReportState, CallvanReportSideEffect> {
+) : ViewModel(),
+    ContainerHost<CallvanReportState, CallvanReportSideEffect> {
 
     override val container = container<CallvanReportState, CallvanReportSideEffect>(
         CallvanReportState()
@@ -136,9 +137,7 @@ class CallvanReportViewModel @Inject constructor(
         return true
     }
 
-    private suspend fun SimpleSyntax<CallvanReportState, CallvanReportSideEffect>.validateSecondStep(): Boolean {
-        return validateFirstStep()
-    }
+    private suspend fun SimpleSyntax<CallvanReportState, CallvanReportSideEffect>.validateSecondStep(): Boolean = validateFirstStep()
 
     companion object {
         const val TOTAL_STEPS = 2

@@ -9,7 +9,5 @@ class VerifySmsCodeUseCase @Inject constructor(
     suspend operator fun invoke(
         phoneNumber: String,
         verificationCode: String
-    ): Result<Unit> {
-        return userRepository.verifyCertificationCode(phoneNumber, verificationCode)
-    }
+    ): Result<Unit> = userRepository.verifyCertificationCode(phoneNumber, verificationCode)
 }

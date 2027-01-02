@@ -8,12 +8,11 @@ import kotlinx.coroutines.flow.retryWhen
 class FetchMyKeywordUseCase @Inject constructor(
     private val articleRepository: ArticleRepository
 ) {
-    operator fun invoke(): Flow<List<String>> =
-        articleRepository.fetchMyKeyword().retryWhen { cause, attempt ->
-            if (attempt < 3) {
-                true
-            } else {
-                throw cause
-            }
+    operator fun invoke(): Flow<List<String>> = articleRepository.fetchMyKeyword().retryWhen { cause, attempt ->
+        if (attempt < 3) {
+            true
+        } else {
+            throw cause
         }
+    }
 }

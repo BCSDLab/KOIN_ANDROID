@@ -78,5 +78,6 @@ data class CartAddState(
         get() = options.all { optionGroup ->
             optionGroup.minSelect <= optionGroup.options.count { it.optionSelected } &&
                 optionGroup.maxSelect >= optionGroup.options.count { it.optionSelected }
-        } && orderableShopMenuPriceId != -1
+        } &&
+            orderableShopMenuPriceId != -1
 }

@@ -6,11 +6,9 @@ import javax.inject.Inject
 class SendSignupSmsCodeUseCase @Inject constructor(
     private val ownerSignupRepository: OwnerSignupRepository
 ) {
-    suspend operator fun invoke(phoneNumber: String): Result<Unit> {
-        return try {
-            ownerSignupRepository.requestSmsVerificationCode(phoneNumber)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+    suspend operator fun invoke(phoneNumber: String): Result<Unit> = try {
+        ownerSignupRepository.requestSmsVerificationCode(phoneNumber)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 }

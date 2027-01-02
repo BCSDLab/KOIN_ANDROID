@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetNotificationPermissionInfoUseCase @Inject constructor(
     private val notificationRepository: NotificationRepository
 ) {
-    suspend operator fun invoke(): Result<NotificationPermissionInfo> {
-        return notificationRepository.getPermissionInfo()
-    }
+    suspend operator fun invoke(): Result<NotificationPermissionInfo> = notificationRepository.getPermissionInfo()
 }

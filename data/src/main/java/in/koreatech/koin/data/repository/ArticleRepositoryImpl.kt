@@ -104,72 +104,54 @@ class ArticleRepositoryImpl @Inject constructor(
         boardId: Int,
         page: Int,
         limit: Int
-    ): Flow<ArticlePagination> {
-        return flow {
-            emit(
-                articleRemoteDataSource.fetchArticlePagination(boardId, page, limit)
-                    .toArticlePagination()
-            )
-        }
+    ): Flow<ArticlePagination> = flow {
+        emit(
+            articleRemoteDataSource.fetchArticlePagination(boardId, page, limit)
+                .toArticlePagination()
+        )
     }
 
     @Deprecated("Use fetchArticleV2 instead")
     override fun fetchArticle(
         articleId: Int,
         boardId: Int
-    ): Flow<Article> {
-        return flow {
-            emit(articleRemoteDataSource.fetchArticle(articleId, boardId).toArticle())
-        }
+    ): Flow<Article> = flow {
+        emit(articleRemoteDataSource.fetchArticle(articleId, boardId).toArticle())
     }
 
     override fun fetchArticleV2(
         articleId: Int,
         boardId: Int
-    ): Flow<Article> {
-        return flow {
-            emit(articleRemoteDataSource.fetchArticleV2(articleId, boardId).toArticle())
-        }
+    ): Flow<Article> = flow {
+        emit(articleRemoteDataSource.fetchArticleV2(articleId, boardId).toArticle())
     }
 
     override fun fetchPreviousArticle(
         articleId: Int,
         boardId: Int
-    ): Flow<Article> {
-        return flow {
-            emit(articleRemoteDataSource.fetchPreviousArticle(articleId, boardId).toArticle())
-        }
+    ): Flow<Article> = flow {
+        emit(articleRemoteDataSource.fetchPreviousArticle(articleId, boardId).toArticle())
     }
 
     override fun fetchNextArticle(
         articleId: Int,
         boardId: Int
-    ): Flow<Article> {
-        return flow {
-            emit(articleRemoteDataSource.fetchNextArticle(articleId, boardId).toArticle())
+    ): Flow<Article> = flow {
+        emit(articleRemoteDataSource.fetchNextArticle(articleId, boardId).toArticle())
+    }
+
+    override fun fetchHotArticleHeaders(): Flow<List<ArticleHeader>> = hotArticleHeaders
+
+    override fun fetchMyKeyword(): Flow<List<String>> = myArticleKeywords.map { response ->
+        response.map {
+            it.keyword
         }
     }
 
-    override fun fetchHotArticleHeaders(): Flow<List<ArticleHeader>> {
-        return hotArticleHeaders
-    }
+    override fun fetchMyLostItemKeyword(): Flow<List<String>> = myLostItemKeywords.map { response -> response.map { it.keyword } }
 
-    override fun fetchMyKeyword(): Flow<List<String>> {
-        return myArticleKeywords.map { response ->
-            response.map {
-                it.keyword
-            }
-        }
-    }
-
-    override fun fetchMyLostItemKeyword(): Flow<List<String>> {
-        return myLostItemKeywords.map { response -> response.map { it.keyword } }
-    }
-
-    override fun fetchKeywordSuggestions(type: KeywordType): Flow<List<String>> {
-        return flow {
-            emit(articleRemoteDataSource.fetchKeywordSuggestions(type).keywords)
-        }
+    override fun fetchKeywordSuggestions(type: KeywordType): Flow<List<String>> = flow {
+        emit(articleRemoteDataSource.fetchKeywordSuggestions(type).keywords)
     }
 
     override fun saveKeyword(type: KeywordType, keyword: String): Flow<Unit> {
@@ -236,16 +218,12 @@ class ArticleRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun fetchKeywordNotiIndex(): Flow<Int> {
-        return flow {
-            emit(articleLocalDataSource.fetchKeywordNotiIndex())
-        }
+    override fun fetchKeywordNotiIndex(): Flow<Int> = flow {
+        emit(articleLocalDataSource.fetchKeywordNotiIndex())
     }
 
-    override fun saveKeywordNotiIndex(): Flow<Unit> {
-        return flow {
-            emit(articleLocalDataSource.saveKeywordNotiIndex())
-        }
+    override fun saveKeywordNotiIndex(): Flow<Unit> = flow {
+        emit(articleLocalDataSource.saveKeywordNotiIndex())
     }
 
     override fun fetchSearchedArticles(
@@ -253,114 +231,86 @@ class ArticleRepositoryImpl @Inject constructor(
         boardId: Int?,
         page: Int,
         limit: Int
-    ): Flow<ArticlePagination> {
-        return flow {
-            emit(
-                articleRemoteDataSource.fetchSearchedArticles(query, boardId, page, limit)
-                    .toArticlePagination()
-            )
-        }
+    ): Flow<ArticlePagination> = flow {
+        emit(
+            articleRemoteDataSource.fetchSearchedArticles(query, boardId, page, limit)
+                .toArticlePagination()
+        )
     }
 
-    override fun fetchMostSearchedKeywords(count: Int): Flow<List<String>> {
-        return flow {
-            emit(articleRemoteDataSource.fetchMostSearchedKeywords(count).keywords)
-        }
+    override fun fetchMostSearchedKeywords(count: Int): Flow<List<String>> = flow {
+        emit(articleRemoteDataSource.fetchMostSearchedKeywords(count).keywords)
     }
 
-    override fun fetchSearchHistory(): Flow<List<String>> {
-        return articleLocalDataSource.fetchSearchHistory()
+    override fun fetchSearchHistory(): Flow<List<String>> = articleLocalDataSource.fetchSearchHistory()
+
+    override fun saveSearchHistory(query: String): Flow<Unit> = flow {
+        emit(articleLocalDataSource.saveSearchHistory(query))
     }
 
-    override fun saveSearchHistory(query: String): Flow<Unit> {
-        return flow {
-            emit(articleLocalDataSource.saveSearchHistory(query))
-        }
+    override fun deleteSearchHistory(query: String): Flow<Unit> = flow {
+        emit(articleLocalDataSource.deleteSearchHistory(query))
     }
 
-    override fun deleteSearchHistory(query: String): Flow<Unit> {
-        return flow {
-            emit(articleLocalDataSource.deleteSearchHistory(query))
-        }
-    }
-
-    override fun clearSearchHistory(): Flow<Unit> {
-        return flow {
-            emit(articleLocalDataSource.clearSearchHistory())
-        }
+    override fun clearSearchHistory(): Flow<Unit> = flow {
+        emit(articleLocalDataSource.clearSearchHistory())
     }
 
     override fun fetchArticleLostAndFoundPaginationV2(
         filterParams: LostAndFoundFilterParams
-    ): Flow<ArticleLostAndFoundPagination> {
-        return flow {
-            emit(
-                articleRemoteDataSource.fetchArticleLostAndFoundPaginationV2(
-                    type = filterParams.type,
-                    page = filterParams.page,
-                    limit = filterParams.limit,
-                    category = filterParams.category,
-                    foundStatus = filterParams.foundStatus,
-                    sort = filterParams.sort,
-                    author = filterParams.author,
-                    title = filterParams.title
-                ).toArticleLostAndFoundPagination()
-            )
-        }
+    ): Flow<ArticleLostAndFoundPagination> = flow {
+        emit(
+            articleRemoteDataSource.fetchArticleLostAndFoundPaginationV2(
+                type = filterParams.type,
+                page = filterParams.page,
+                limit = filterParams.limit,
+                category = filterParams.category,
+                foundStatus = filterParams.foundStatus,
+                sort = filterParams.sort,
+                author = filterParams.author,
+                title = filterParams.title
+            ).toArticleLostAndFoundPagination()
+        )
     }
 
-    override fun fetchSearchedLostAndFoundArticles(query: String, page: Int, limit: Int): Flow<ArticleLostAndFoundPagination> {
-        return flow {
-            emit(
-                articleRemoteDataSource.fetchSearchedLostAndFoundArticles(query, page, limit)
-                    .toArticleLostAndFoundPagination()
-            )
-        }
+    override fun fetchSearchedLostAndFoundArticles(query: String, page: Int, limit: Int): Flow<ArticleLostAndFoundPagination> = flow {
+        emit(
+            articleRemoteDataSource.fetchSearchedLostAndFoundArticles(query, page, limit)
+                .toArticleLostAndFoundPagination()
+        )
     }
 
-    override fun fetchArticleLostAndFoundV2(articleId: Int): Flow<ArticleLostAndFound> {
-        return flow {
-            emit(
-                articleRemoteDataSource.fetchArticleLostAndFoundV2(articleId).toArticleLostAndFound()
-            )
-        }
+    override fun fetchArticleLostAndFoundV2(articleId: Int): Flow<ArticleLostAndFound> = flow {
+        emit(
+            articleRemoteDataSource.fetchArticleLostAndFoundV2(articleId).toArticleLostAndFound()
+        )
     }
 
     override suspend fun uploadArticleLostAndFound(
         articleLostAndFoundList: List<ArticleLostAndFoundUpload>
-    ): Result<ArticleLostAndFound> {
-        return articleRemoteDataSource.uploadArticleLostAndFound(articleLostAndFoundList).map { it.toArticleLostAndFound() }
-    }
+    ): Result<ArticleLostAndFound> = articleRemoteDataSource.uploadArticleLostAndFound(articleLostAndFoundList).map { it.toArticleLostAndFound() }
 
-    override suspend fun deleteArticleLostAndFound(articleId: Int): Result<Unit> {
-        return articleRemoteDataSource.deleteArticleLostAndFound(articleId)
-    }
+    override suspend fun deleteArticleLostAndFound(articleId: Int): Result<Unit> = articleRemoteDataSource.deleteArticleLostAndFound(articleId)
 
     override suspend fun reportLostAndFoundArticle(
         articleId: Int,
         articleLostAndFoundList: List<ArticleLostAndFoundReportItem>
-    ): Result<Unit> {
-        return articleRemoteDataSource.reportLostAndFoundArticle(articleId, articleLostAndFoundList.toRequest())
-    }
+    ): Result<Unit> = articleRemoteDataSource.reportLostAndFoundArticle(articleId, articleLostAndFoundList.toRequest())
 
-    override suspend fun fetchArticleLostAndFoundStats(): Result<ArticleLostAndFoundStats> {
-        return suspendRunCatching {
-            articleRemoteDataSource.fetchArticleLostAndFoundStats().toArticleLostAndFoundStats()
-        }.mapHttpFailure { }
-    }
+    override suspend fun fetchArticleLostAndFoundStats(): Result<ArticleLostAndFoundStats> = suspendRunCatching {
+        articleRemoteDataSource.fetchArticleLostAndFoundStats().toArticleLostAndFoundStats()
+    }.mapHttpFailure { }
 
     override suspend fun updateItemFound(
         articleId: Int
-    ): Result<Unit> {
-        return suspendRunCatching {
-            val response = articleRemoteDataSource.updateItemFound(articleId)
-            if (response.isSuccessful) {
-                Unit
-            } else {
-                throw HttpException(response)
-            }
-        }.mapHttpFailure { }
-    }
+    ): Result<Unit> = suspendRunCatching {
+        val response = articleRemoteDataSource.updateItemFound(articleId)
+        if (response.isSuccessful) {
+            Unit
+        } else {
+            throw HttpException(response)
+        }
+    }.mapHttpFailure { }
 
     override suspend fun modifyArticleLostAndFound(
         articleId: Int,
@@ -370,29 +320,27 @@ class ArticleRepositoryImpl @Inject constructor(
         content: String?,
         newImage: List<String>?,
         deleteImageIds: List<Int>?
-    ): Result<Unit> {
-        return suspendRunCatching {
-            val response = articleRemoteDataSource.modifyArticleLostAndFound(
-                articleId,
-                ArticleModifyRequest(
-                    category,
-                    foundPlace,
-                    foundDate,
-                    content,
-                    newImage,
-                    deleteImageIds
-                )
+    ): Result<Unit> = suspendRunCatching {
+        val response = articleRemoteDataSource.modifyArticleLostAndFound(
+            articleId,
+            ArticleModifyRequest(
+                category,
+                foundPlace,
+                foundDate,
+                content,
+                newImage,
+                deleteImageIds
             )
-            if (response.isSuccessful) {
-                Unit
-            } else {
-                throw HttpException(response)
-            }
-        }.mapHttpFailure {
-            on(400) throws KoinArticleException.CanNotFoundItemException()
-            on(401) throws KoinArticleException.UnauthorizedUserException()
-            on(403) throws KoinArticleException.ForbiddenAuthor()
-            on(404) throws KoinArticleException.NotFoundImage()
+        )
+        if (response.isSuccessful) {
+            Unit
+        } else {
+            throw HttpException(response)
         }
+    }.mapHttpFailure {
+        on(400) throws KoinArticleException.CanNotFoundItemException()
+        on(401) throws KoinArticleException.UnauthorizedUserException()
+        on(403) throws KoinArticleException.ForbiddenAuthor()
+        on(404) throws KoinArticleException.NotFoundImage()
     }
 }

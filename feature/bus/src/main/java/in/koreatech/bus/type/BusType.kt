@@ -18,13 +18,11 @@ enum class BusType(
 
     @Composable
     @ReadOnlyComposable
-    fun getTabEventValue(): String {
-        return when (this) {
-            SHUTTLE -> stringResource(R.string.tab_shuttle)
-            EXPRESS -> stringResource(R.string.tab_express)
-            CITY -> stringResource(R.string.tab_city)
-            else -> ""
-        }
+    fun getTabEventValue(): String = when (this) {
+        SHUTTLE -> stringResource(R.string.tab_shuttle)
+        EXPRESS -> stringResource(R.string.tab_express)
+        CITY -> stringResource(R.string.tab_city)
+        else -> ""
     }
 
     companion object {

@@ -20,9 +20,8 @@ data class DepartmentTaskState(
     val phoneNumber: String
 )
 
-fun Department.toDepartmentState() =
-    DepartmentState(
-        name = name,
-        isSingleContact = isSingleContact,
-        tasks = contacts.map { DepartmentTaskState(name = it.task, phoneNumber = it.phoneNumber) }.toImmutableList()
-    )
+fun Department.toDepartmentState() = DepartmentState(
+    name = name,
+    isSingleContact = isSingleContact,
+    tasks = contacts.map { DepartmentTaskState(name = it.task, phoneNumber = it.phoneNumber) }.toImmutableList()
+)

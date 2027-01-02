@@ -19,7 +19,8 @@ import org.orbitmvi.orbit.viewmodel.container
 internal class LandDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getLandDetailUseCase: GetLandDetailUseCase
-) : ViewModel(), ContainerHost<LandDetailState, LandDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<LandDetailState, LandDetailSideEffect> {
     private val route: LandNavType.LandDetail = savedStateHandle.toRoute()
 
     override val container = container<LandDetailState, LandDetailSideEffect>(

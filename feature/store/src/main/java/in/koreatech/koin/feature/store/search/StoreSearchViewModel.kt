@@ -24,7 +24,8 @@ class StoreSearchViewModel @Inject constructor(
     private val getOrderableShopSearchRelatedUseCase: GetOrderableShopSearchRelatedUseCase,
     private val getRelatedStoreV2UseCase: GetRelatedStoreV2UseCase,
     private val getStoreCategoriesUseCase: GetStoreCategoriesUseCase
-) : ViewModel(), ContainerHost<StoreSearchState, StoreSearchSideEffect> {
+) : ViewModel(),
+    ContainerHost<StoreSearchState, StoreSearchSideEffect> {
     override val container = container<StoreSearchState, StoreSearchSideEffect>(StoreSearchState()) {
         val isOrderableShop = savedStateHandle.get<Boolean>(IS_ORDERABLE_SHOP) ?: true
 

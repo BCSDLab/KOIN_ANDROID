@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetMenuInfoUseCase @Inject constructor(
     private val ownerShopRepository: OwnerShopRepository
 ) {
-    suspend operator fun invoke(menuId: Int): StoreMenuInfo {
-        return ownerShopRepository.getStoreMenuInfo(menuId)
-    }
+    suspend operator fun invoke(menuId: Int): StoreMenuInfo = ownerShopRepository.getStoreMenuInfo(menuId)
 }

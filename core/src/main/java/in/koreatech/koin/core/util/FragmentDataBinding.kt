@@ -9,8 +9,7 @@ import androidx.lifecycle.LifecycleOwner
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
-class FragmentDataBindingProperty<T : ViewDataBinding> :
-    ReadOnlyProperty<Fragment, T> {
+class FragmentDataBindingProperty<T : ViewDataBinding> : ReadOnlyProperty<Fragment, T> {
     private var binding: T? = null
 
     override fun getValue(
@@ -48,6 +47,4 @@ class FragmentDataBindingProperty<T : ViewDataBinding> :
 }
 
 @Suppress("unused")
-inline fun <reified T : ViewDataBinding> Fragment.dataBinding(): ReadOnlyProperty<Fragment, T> {
-    return FragmentDataBindingProperty()
-}
+inline fun <reified T : ViewDataBinding> Fragment.dataBinding(): ReadOnlyProperty<Fragment, T> = FragmentDataBindingProperty()

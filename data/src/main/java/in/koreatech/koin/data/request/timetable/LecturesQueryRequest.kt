@@ -26,42 +26,38 @@ data class LectureQueryRequest(
     val memo: String
 )
 
-fun TimetableLecture.toCustomLectureQueryRequest() =
-    LectureQueryRequest(
-        classTitle = classTitle,
-        classInfos = classInfos.map { it.toClassInfoRequest() },
-        professor = professor,
-        lectureId = null,
-        grades = "0",
-        memo = ""
-    )
+fun TimetableLecture.toCustomLectureQueryRequest() = LectureQueryRequest(
+    classTitle = classTitle,
+    classInfos = classInfos.map { it.toClassInfoRequest() },
+    professor = professor,
+    lectureId = null,
+    grades = "0",
+    memo = ""
+)
 
-fun TimetableLecture.toLectureQueryRequest() =
-    LectureQueryRequest(
-        classTitle = null,
-        classInfos = null,
-        professor = null,
-        lectureId = lectureId,
-        grades = "0",
-        memo = ""
-    )
+fun TimetableLecture.toLectureQueryRequest() = LectureQueryRequest(
+    classTitle = null,
+    classInfos = null,
+    professor = null,
+    lectureId = lectureId,
+    grades = "0",
+    memo = ""
+)
 
-fun Lecture.toCustomLectureQueryRequest(classInfos: List<TimetableLectureClassInfoRequest>) =
-    LectureQueryRequest(
-        classTitle = name,
-        classInfos = classInfos,
-        professor = professor,
-        lectureId = null,
-        grades = "0",
-        memo = ""
-    )
+fun Lecture.toCustomLectureQueryRequest(classInfos: List<TimetableLectureClassInfoRequest>) = LectureQueryRequest(
+    classTitle = name,
+    classInfos = classInfos,
+    professor = professor,
+    lectureId = null,
+    grades = "0",
+    memo = ""
+)
 
-fun Lecture.toLectureQueryRequest() =
-    LectureQueryRequest(
-        classTitle = null,
-        classInfos = null,
-        professor = null,
-        lectureId = id,
-        grades = "0",
-        memo = ""
-    )
+fun Lecture.toLectureQueryRequest() = LectureQueryRequest(
+    classTitle = null,
+    classInfos = null,
+    professor = null,
+    lectureId = id,
+    grades = "0",
+    memo = ""
+)

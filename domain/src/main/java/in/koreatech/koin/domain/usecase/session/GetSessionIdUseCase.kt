@@ -12,7 +12,5 @@ class GetSessionIdUseCase @Inject constructor(
         platform: String = "ANDROID",
         sessionTime: Int = 900,
         shouldExpireOtherSessions: Boolean = false
-    ): String {
-        return sessionRepository.getSessionId(sessionName, isLoggedIn, platform, sessionTime, shouldExpireOtherSessions)
-    }
+    ): String = sessionRepository.getSessionId(sessionName, isLoggedIn, platform, sessionTime, shouldExpireOtherSessions)
 }

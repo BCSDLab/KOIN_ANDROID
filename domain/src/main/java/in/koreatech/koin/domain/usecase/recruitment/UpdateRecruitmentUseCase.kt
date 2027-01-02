@@ -8,6 +8,5 @@ import javax.inject.Inject
 class UpdateRecruitmentUseCase @Inject constructor(
     private val recruitmentRepository: RecruitmentRepository
 ) {
-    suspend operator fun invoke(recruitmentId: Int, update: RecruitmentUpdate): Result<RecruitmentDetail> =
-        recruitmentRepository.updateRecruitment(recruitmentId = recruitmentId, update = update)
+    suspend operator fun invoke(recruitmentId: Int, update: RecruitmentUpdate): Result<RecruitmentDetail> = recruitmentRepository.updateRecruitment(recruitmentId = recruitmentId, update = update)
 }

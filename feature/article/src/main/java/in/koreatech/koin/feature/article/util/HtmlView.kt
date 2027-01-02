@@ -56,7 +56,8 @@ class HtmlView @JvmOverloads constructor(
         html.children.forEachIndexed { i, self ->
             when (self.tag) {
                 HtmlTag.P, HtmlTag.DIV, HtmlTag.SPAN, HtmlTag.A, HtmlTag.BR, HtmlTag.LI, HtmlTag.OL, HtmlTag.UL -> {
-                    if (lastAddedView is TextView && // 직전 View가 TextView이고
+                    if (lastAddedView is TextView &&
+                        // 직전 View가 TextView이고
                         lastAddedView.textAlignment == self.styles[CssAttribute.TEXT_ALIGN].parseTextAlignment()
                     ) { // Text-align이 같으면 TextView 재사용
                         val frontLineBreak = when (self.tag) {
@@ -109,17 +110,15 @@ class HtmlView @JvmOverloads constructor(
         }
     }
 
-    private fun createListMarker(selfTag: HtmlTag, parentTag: HtmlTag, index: Int): String {
-        return when (selfTag) {
-            HtmlTag.LI -> {
-                when (parentTag) {
-                    HtmlTag.UL -> "• "
-                    HtmlTag.OL -> "${index + 1}. "
-                    else -> "• "
-                }
+    private fun createListMarker(selfTag: HtmlTag, parentTag: HtmlTag, index: Int): String = when (selfTag) {
+        HtmlTag.LI -> {
+            when (parentTag) {
+                HtmlTag.UL -> "• "
+                HtmlTag.OL -> "${index + 1}. "
+                else -> "• "
             }
-            else -> ""
         }
+        else -> ""
     }
 
     private fun drawImage(self: HtmlElement): ImageView {
@@ -140,9 +139,7 @@ class HtmlView @JvmOverloads constructor(
                     model: Any?,
                     target: Target<Drawable>,
                     isFirstResource: Boolean
-                ): Boolean {
-                    return false
-                }
+                ): Boolean = false
 
                 override fun onResourceReady(
                     resource: Drawable,

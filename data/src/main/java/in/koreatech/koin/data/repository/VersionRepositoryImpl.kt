@@ -10,17 +10,11 @@ class VersionRepositoryImpl @Inject constructor(
     private val versionLocalDataSource: VersionLocalDataSource,
     private val versionRemoteDataSource: VersionRemoteDataSource
 ) : VersionRepository {
-    override suspend fun getCurrentVersion(): String? {
-        return versionLocalDataSource.getCurrentVersionName()
-    }
+    override suspend fun getCurrentVersion(): String? = versionLocalDataSource.getCurrentVersionName()
 
-    override suspend fun getLatestVersionFromRemote(): Version {
-        return versionRemoteDataSource.getAndroidAppVersion().toVersion()
-    }
+    override suspend fun getLatestVersionFromRemote(): Version = versionRemoteDataSource.getAndroidAppVersion().toVersion()
 
-    override suspend fun getOwnerLatestVersionFromRemote(): Version {
-        return versionRemoteDataSource.getOwnerAppVersion().toVersion()
-    }
+    override suspend fun getOwnerLatestVersionFromRemote(): Version = versionRemoteDataSource.getOwnerAppVersion().toVersion()
 
     override suspend fun updateLatestVersionCode(versionCode: Int) {
         versionLocalDataSource.updateLatestVersionCode(versionCode)
@@ -30,19 +24,11 @@ class VersionRepositoryImpl @Inject constructor(
         versionLocalDataSource.updateLatestVersionName(versionName)
     }
 
-    override suspend fun getLatestVersionCode(): Int? {
-        return versionLocalDataSource.getLatestVersionCode()
-    }
+    override suspend fun getLatestVersionCode(): Int? = versionLocalDataSource.getLatestVersionCode()
 
-    override suspend fun getLatestVersionName(): String? {
-        return versionLocalDataSource.getLatestVersionName()
-    }
+    override suspend fun getLatestVersionName(): String? = versionLocalDataSource.getLatestVersionName()
 
-    override suspend fun getCurrentVersionCode(): Int? {
-        return versionLocalDataSource.getCurrentVersionCode()
-    }
+    override suspend fun getCurrentVersionCode(): Int? = versionLocalDataSource.getCurrentVersionCode()
 
-    override suspend fun getCurrentVersionName(): String? {
-        return versionLocalDataSource.getCurrentVersionName()
-    }
+    override suspend fun getCurrentVersionName(): String? = versionLocalDataSource.getCurrentVersionName()
 }

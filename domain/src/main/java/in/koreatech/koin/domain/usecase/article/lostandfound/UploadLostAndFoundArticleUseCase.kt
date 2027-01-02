@@ -8,6 +8,5 @@ import javax.inject.Inject
 class UploadLostAndFoundArticleUseCase @Inject constructor(
     private val articleRepository: ArticleRepository
 ) {
-    suspend operator fun invoke(articleLostAndFoundList: List<ArticleLostAndFoundUpload>): Result<ArticleLostAndFound> =
-        articleRepository.uploadArticleLostAndFound(articleLostAndFoundList)
+    suspend operator fun invoke(articleLostAndFoundList: List<ArticleLostAndFoundUpload>): Result<ArticleLostAndFound> = articleRepository.uploadArticleLostAndFound(articleLostAndFoundList)
 }

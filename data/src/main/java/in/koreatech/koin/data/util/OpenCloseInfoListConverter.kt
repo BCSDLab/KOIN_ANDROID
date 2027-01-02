@@ -11,6 +11,5 @@ class OpenCloseInfoListConverter {
     fun fromString(value: String): List<OpenCloseInfo> = Json.decodeFromString<List<CachedOpenCloseInfo>>(value).map { it.toOpenCloseInfo() }
 
     @TypeConverter
-    fun toString(value: List<OpenCloseInfo>): String =
-        Json.encodeToString(value.map(CachedOpenCloseInfo::from))
+    fun toString(value: List<OpenCloseInfo>): String = Json.encodeToString(value.map(CachedOpenCloseInfo::from))
 }

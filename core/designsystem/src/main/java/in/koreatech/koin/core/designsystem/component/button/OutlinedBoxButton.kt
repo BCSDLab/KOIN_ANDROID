@@ -109,41 +109,39 @@ fun OutlinedBoxButton(
 
 @Composable
 @Stable
-internal fun outlinedBoxButtonColorByType(type: OutlinedBoxButtonColors): ButtonColors =
-    when (type) {
-        OutlinedBoxButtonColors.Primary ->
-            ButtonColors(
-                containerColor = KoinTheme.colors.neutral0,
-                contentColor = KoinTheme.colors.primary500,
-                disabledContainerColor = KoinTheme.colors.neutral400,
-                disabledContentColor = KoinTheme.colors.neutral500
-            )
+internal fun outlinedBoxButtonColorByType(type: OutlinedBoxButtonColors): ButtonColors = when (type) {
+    OutlinedBoxButtonColors.Primary ->
+        ButtonColors(
+            containerColor = KoinTheme.colors.neutral0,
+            contentColor = KoinTheme.colors.primary500,
+            disabledContainerColor = KoinTheme.colors.neutral400,
+            disabledContentColor = KoinTheme.colors.neutral500
+        )
 
-        OutlinedBoxButtonColors.Neutral ->
-            ButtonColors(
-                containerColor = KoinTheme.colors.neutral0,
-                contentColor = KoinTheme.colors.neutral500,
-                disabledContainerColor = KoinTheme.colors.neutral400,
-                disabledContentColor = KoinTheme.colors.neutral500
-            )
-    }
+    OutlinedBoxButtonColors.Neutral ->
+        ButtonColors(
+            containerColor = KoinTheme.colors.neutral0,
+            contentColor = KoinTheme.colors.neutral500,
+            disabledContainerColor = KoinTheme.colors.neutral400,
+            disabledContentColor = KoinTheme.colors.neutral500
+        )
+}
 
 @Composable
 @Stable
-internal fun outlinedBoxButtonBorderByType(type: OutlinedBoxButtonColors): BorderStroke =
-    when (type) {
-        OutlinedBoxButtonColors.Primary ->
-            BorderStroke(
-                1.0.dp,
-                color = KoinTheme.colors.primary500
-            )
+internal fun outlinedBoxButtonBorderByType(type: OutlinedBoxButtonColors): BorderStroke = when (type) {
+    OutlinedBoxButtonColors.Primary ->
+        BorderStroke(
+            1.0.dp,
+            color = KoinTheme.colors.primary500
+        )
 
-        OutlinedBoxButtonColors.Neutral ->
-            BorderStroke(
-                1.0.dp,
-                color = KoinTheme.colors.neutral500
-            )
-    }
+    OutlinedBoxButtonColors.Neutral ->
+        BorderStroke(
+            1.0.dp,
+            color = KoinTheme.colors.neutral500
+        )
+}
 
 @Preview
 @Composable

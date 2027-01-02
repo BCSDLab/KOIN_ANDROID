@@ -7,7 +7,9 @@ enum class AppLanguage(val languageTag: String) {
     companion object {
         val Default: AppLanguage = KOREAN
 
-        fun fromLanguageTag(languageTag: String?): AppLanguage =
-            entries.firstOrNull { it.languageTag == languageTag } ?: Default
+        fun fromLanguageTag(languageTag: String?): AppLanguage {
+            val language = languageTag?.substringBefore('-')
+            return entries.firstOrNull { it.languageTag.substringBefore('-') == language } ?: Default
+        }
     }
 }

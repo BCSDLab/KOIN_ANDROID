@@ -95,73 +95,51 @@ class NavigatorImpl @Inject constructor() : Navigator {
         return intent
     }
 
-    override fun navigateToScheme(context: Context, extraUrl: String): Intent {
-        return context.buildIntent(SchemeActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_URL, extraUrl)
-        }
+    override fun navigateToScheme(context: Context, extraUrl: String): Intent = context.buildIntent(SchemeActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+        putExtra(EXTRA_URL, extraUrl)
     }
 
-    override fun navigateToSignIn(context: Context, redirectUrl: String?): Intent {
-        return context.buildIntent(SignInActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("link", redirectUrl)
-        }
+    override fun navigateToSignIn(context: Context, redirectUrl: String?): Intent = context.buildIntent(SignInActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+        putExtra("link", redirectUrl)
     }
 
-    override fun navigateToNotificationSetting(context: Context): Intent {
-        return context.buildIntent(NotificationActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToNotificationSetting(context: Context): Intent = context.buildIntent(NotificationActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToStore(context: Context): Intent {
-        return context.buildIntent(StoreActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToStore(context: Context): Intent = context.buildIntent(StoreActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToDining(context: Context): Intent {
-        return context.buildIntent(DiningActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToDining(context: Context): Intent = context.buildIntent(DiningActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToBusTimeTable(context: Context): Intent {
-        return context.buildIntent(BusTimetableActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToBusTimeTable(context: Context): Intent = context.buildIntent(BusTimetableActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToBusSearch(context: Context): Intent {
-        return context.buildIntent(BusSearchActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToBusSearch(context: Context): Intent = context.buildIntent(BusSearchActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToUnibus(context: Context): Intent {
-        return context.buildIntent(UnibusActivity::class.java).apply {
-            putExtra("url", "https://koreatech.unibus.kr/")
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToUnibus(context: Context): Intent = context.buildIntent(UnibusActivity::class.java).apply {
+        putExtra("url", "https://koreatech.unibus.kr/")
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToCallvan(context: Context): Intent {
-        return context.buildIntent(CallvanActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToCallvan(context: Context): Intent = context.buildIntent(CallvanActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToRecruitment(context: Context): Intent {
-        return context.buildIntent(RecruitmentActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToRecruitment(context: Context): Intent = context.buildIntent(RecruitmentActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToLand(context: Context): Intent {
-        return context.buildIntent(LandActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToLand(context: Context): Intent = context.buildIntent(LandActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
     override fun navigateToBusiness(context: Context): Intent {
@@ -173,28 +151,20 @@ class NavigatorImpl @Inject constructor() : Navigator {
         return Intent(Intent.ACTION_VIEW, ownerUrl.toUri())
     }
 
-    override fun navigateToOperatingInfo(context: Context): Intent {
-        return context.buildIntent(OperatingInfoActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToOperatingInfo(context: Context): Intent = context.buildIntent(OperatingInfoActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToTimetable(context: Context, isAnonymous: Boolean): Intent {
-        return context.buildIntent(TimetableActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(TimetableActivity.IS_ANONYMOUS, isAnonymous)
-        }
+    override fun navigateToTimetable(context: Context, isAnonymous: Boolean): Intent = context.buildIntent(TimetableActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+        putExtra(TimetableActivity.IS_ANONYMOUS, isAnonymous)
     }
 
-    override fun navigateToLostAndFound(context: Context): Intent {
-        return context.buildIntent(LostAndFoundActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToLostAndFound(context: Context): Intent = context.buildIntent(LostAndFoundActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToChatList(context: Context): Intent {
-        return context.buildIntent(ChatActivity::class.java)
-    }
+    override fun navigateToChatList(context: Context): Intent = context.buildIntent(ChatActivity::class.java)
 
     override fun navigateToChatRoom(
         context: Context,
@@ -216,19 +186,13 @@ class NavigatorImpl @Inject constructor() : Navigator {
         }
     }
 
-    override fun navigateToDepartmentInfo(context: Context): Intent {
-        return Intent(context, DepartmentActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+    override fun navigateToDepartmentInfo(context: Context): Intent = Intent(context, DepartmentActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
 
-    override fun navigateToUserInfo(context: Context): Intent {
-        return Intent(context, UserInfoActivity::class.java)
-    }
+    override fun navigateToUserInfo(context: Context): Intent = Intent(context, UserInfoActivity::class.java)
 
-    override fun navigateToChangePassword(context: Context): Intent {
-        return Intent(context, ChangePasswordActivity::class.java)
-    }
+    override fun navigateToChangePassword(context: Context): Intent = Intent(context, ChangePasswordActivity::class.java)
 
     override fun navigateToTerm(context: Context, termType: TermType): Intent {
         return Intent(context, TermActivity::class.java).apply {
@@ -236,15 +200,9 @@ class NavigatorImpl @Inject constructor() : Navigator {
         }
     }
 
-    override fun navigateToOpenSourceLicense(context: Context): Intent {
-        return Intent(context, OssLicensesMenuActivity::class.java)
-    }
+    override fun navigateToOpenSourceLicense(context: Context): Intent = Intent(context, OssLicensesMenuActivity::class.java)
 
-    override fun navigateToDeveloperSetting(context: Context): Intent {
-        return Intent(context, DeveloperSettingActivity::class.java)
-    }
+    override fun navigateToDeveloperSetting(context: Context): Intent = Intent(context, DeveloperSettingActivity::class.java)
 
-    override fun navigateToContact(context: Context): Intent {
-        return Intent(Intent.ACTION_VIEW, URL.KOIN_ASK_FORM.toUri())
-    }
+    override fun navigateToContact(context: Context): Intent = Intent(Intent.ACTION_VIEW, URL.KOIN_ASK_FORM.toUri())
 }

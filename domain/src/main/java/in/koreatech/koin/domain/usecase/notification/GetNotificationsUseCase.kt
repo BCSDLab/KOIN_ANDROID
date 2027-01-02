@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetNotificationsUseCase @Inject constructor(
     private val notificationRepository: NotificationRepository
 ) {
-    suspend operator fun invoke(): Result<List<Notification>> {
-        return notificationRepository.getNotificationsFromLocal()
-    }
+    suspend operator fun invoke(): Result<List<Notification>> = notificationRepository.getNotificationsFromLocal()
 }

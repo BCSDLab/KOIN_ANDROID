@@ -8,6 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class SubscribeLostItemChatRoomUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    operator fun invoke(articleId: Int, chatRoomId: Int): Flow<ChatRoomMessage> =
-        chatRepository.subscribeLostItemChatRoom(articleId, chatRoomId)
+    operator fun invoke(articleId: Int, chatRoomId: Int): Flow<ChatRoomMessage> = chatRepository.subscribeLostItemChatRoom(articleId, chatRoomId)
 }

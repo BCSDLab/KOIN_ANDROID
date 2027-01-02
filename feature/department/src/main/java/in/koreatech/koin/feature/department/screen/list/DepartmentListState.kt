@@ -13,8 +13,7 @@ data class DepartmentListState(
 ) : DepartmentSearchState<DepartmentListState> {
     val isSearching: Boolean get() = query.isNotBlank()
 
-    override fun withSearch(query: String, searchUiState: DepartmentSearchUiState) =
-        copy(query = query, searchUiState = searchUiState)
+    override fun withSearch(query: String, searchUiState: DepartmentSearchUiState) = copy(query = query, searchUiState = searchUiState)
 }
 
 sealed interface DepartmentListSideEffect {

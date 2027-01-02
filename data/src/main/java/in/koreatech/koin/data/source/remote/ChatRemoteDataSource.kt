@@ -29,39 +29,27 @@ class ChatRemoteDataSource @Inject constructor(
 ) {
     val connectionState: Flow<KoinStompConnectionState> = koinStomp.connectionState
 
-    suspend fun connectWS(): Result<Unit> {
-        return koinStomp.connect()
-    }
+    suspend fun connectWS(): Result<Unit> = koinStomp.connect()
 
-    suspend fun disconnectWS(): Result<Unit> {
-        return koinStomp.disconnect()
-    }
+    suspend fun disconnectWS(): Result<Unit> = koinStomp.disconnect()
 
     @Deprecated("")
-    suspend fun getChatRoomList(): List<ChatListItemResponse> {
-        return chatAuthApi.getChatRoomList()
-    }
+    suspend fun getChatRoomList(): List<ChatListItemResponse> = chatAuthApi.getChatRoomList()
 
     @Deprecated("")
-    suspend fun getChatRoomFromArticleId(articleId: Int): ChatRoomResponse {
-        return chatAuthApi.getChatRoomFromArticleId(articleId)
-    }
+    suspend fun getChatRoomFromArticleId(articleId: Int): ChatRoomResponse = chatAuthApi.getChatRoomFromArticleId(articleId)
 
     @Deprecated("")
     suspend fun getChatRoom(
         articleId: Int,
         chatRoomId: Int
-    ): ChatRoomResponse {
-        return chatAuthApi.getChatRoom(articleId, chatRoomId)
-    }
+    ): ChatRoomResponse = chatAuthApi.getChatRoom(articleId, chatRoomId)
 
     @Deprecated("")
     suspend fun getChatMessages(
         articleId: Int,
         chatRoomId: Int
-    ): List<ChatMessageResponse> {
-        return chatAuthApi.getChatMessages(articleId, chatRoomId)
-    }
+    ): List<ChatMessageResponse> = chatAuthApi.getChatMessages(articleId, chatRoomId)
 
     @Deprecated("")
     fun subscribeChatRoom(
@@ -87,13 +75,11 @@ class ChatRemoteDataSource @Inject constructor(
         articleId: Int,
         chatRoomId: Int,
         message: ChatMessageRequest
-    ): Result<Unit> {
-        return koinStomp.sendMessage(
-            destination = "/app/chat/$articleId/$chatRoomId",
-            message = message,
-            serializer = ChatMessageRequest.serializer()
-        )
-    }
+    ): Result<Unit> = koinStomp.sendMessage(
+        destination = "/app/chat/$articleId/$chatRoomId",
+        message = message,
+        serializer = ChatMessageRequest.serializer()
+    )
 
     @Deprecated("")
     suspend fun blockUser(
@@ -108,8 +94,7 @@ class ChatRemoteDataSource @Inject constructor(
         }
     }
 
-    suspend fun getChatRooms(domainType: String?): List<ChatRoomInfoResponse> =
-        chatAuthApi.getChatRooms(domainType)
+    suspend fun getChatRooms(domainType: String?): List<ChatRoomInfoResponse> = chatAuthApi.getChatRooms(domainType)
 
     suspend fun getChatRoomInfo(roomId: String): ChatRoomInfoResponse = chatAuthApi.getChatRoomInfo(roomId)
 
@@ -125,11 +110,9 @@ class ChatRemoteDataSource @Inject constructor(
         return frames.map { json.decodeFromString(ChatRoomEventResponse.serializer(), it) }
     }
 
-    suspend fun sendChatMessage(roomId: String, message: SendChatMessageRequest): ChatRoomMessageResponse =
-        chatAuthApi.sendChatMessage(roomId, message)
+    suspend fun sendChatMessage(roomId: String, message: SendChatMessageRequest): ChatRoomMessageResponse = chatAuthApi.sendChatMessage(roomId, message)
 
-    suspend fun markChatRead(roomId: String, request: ChatReadRequest): Unit =
-        chatAuthApi.markChatRead(roomId, request)
+    suspend fun markChatRead(roomId: String, request: ChatReadRequest): Unit = chatAuthApi.markChatRead(roomId, request)
 
     suspend fun updateChatPresence(roomId: String): Unit = chatAuthApi.updateChatPresence(roomId)
 

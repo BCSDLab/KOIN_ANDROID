@@ -11,7 +11,5 @@ class AddTimetableLectureUseCase @Inject constructor(
     suspend operator fun invoke(
         frameId: Int,
         lectures: List<Lecture>
-    ): Result<TimetableLectures> {
-        return timetableRepository.postTimetableLectures(frameId, lectures)
-    }
+    ): Result<TimetableLectures> = timetableRepository.postTimetableLectures(frameId, lectures)
 }

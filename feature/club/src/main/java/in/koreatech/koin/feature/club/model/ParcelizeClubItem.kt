@@ -23,31 +23,27 @@ data class ParcelizeClubItem(
     ) : Parcelable
 }
 
-fun Clubs.toParcelizeClubItems(): List<ParcelizeClubItem> {
-    return clubs.map { club ->
-        ParcelizeClubItem(
-            id = club.id,
-            name = club.name,
-            category = club.category,
-            likes = club.likes,
-            imageUrl = club.imageUrl,
-            isLiked = club.isLiked,
-            isLikeHidden = club.isLikeHidden,
-            recruitmentInfo = club.recruitmentInfo.toParcelizeClubItemRecruitmentInfo()
-        )
-    }
-}
-
-private fun Clubs.ClubItemRecruitmentInfo.toParcelizeClubItemRecruitmentInfo(): ParcelizeClubItem.ParcelizeClubItemRecruitmentInfo {
-    return ParcelizeClubItem.ParcelizeClubItemRecruitmentInfo(
-        status = when (status) {
-            "NONE" -> KoinClubRecruitmentLabelType.NONE
-            "RECRUITING" -> KoinClubRecruitmentLabelType.RECRUITING
-            "ALWAYS" -> KoinClubRecruitmentLabelType.RECRUITMENT_ALWAYS
-            "CLOSED" -> KoinClubRecruitmentLabelType.RECRUITMENT_FINISHED
-            "BEFORE" -> KoinClubRecruitmentLabelType.BEFORE
-            else -> KoinClubRecruitmentLabelType.NONE
-        },
-        dDay = this.dDay
+fun Clubs.toParcelizeClubItems(): List<ParcelizeClubItem> = clubs.map { club ->
+    ParcelizeClubItem(
+        id = club.id,
+        name = club.name,
+        category = club.category,
+        likes = club.likes,
+        imageUrl = club.imageUrl,
+        isLiked = club.isLiked,
+        isLikeHidden = club.isLikeHidden,
+        recruitmentInfo = club.recruitmentInfo.toParcelizeClubItemRecruitmentInfo()
     )
 }
+
+private fun Clubs.ClubItemRecruitmentInfo.toParcelizeClubItemRecruitmentInfo(): ParcelizeClubItem.ParcelizeClubItemRecruitmentInfo = ParcelizeClubItem.ParcelizeClubItemRecruitmentInfo(
+    status = when (status) {
+        "NONE" -> KoinClubRecruitmentLabelType.NONE
+        "RECRUITING" -> KoinClubRecruitmentLabelType.RECRUITING
+        "ALWAYS" -> KoinClubRecruitmentLabelType.RECRUITMENT_ALWAYS
+        "CLOSED" -> KoinClubRecruitmentLabelType.RECRUITMENT_FINISHED
+        "BEFORE" -> KoinClubRecruitmentLabelType.BEFORE
+        else -> KoinClubRecruitmentLabelType.NONE
+    },
+    dDay = this.dDay
+)

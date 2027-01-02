@@ -32,29 +32,27 @@ class OwnerRegisterRepositoryImpl(
         phoneNumber: String,
         shopId: Int?,
         shopName: String
-    ): Result<Unit> {
-        return try {
-            ownerRemoteDataSource.postOwnerEmailRegister(
-                OwnerEmailRegisterRequest(
-                    attachments.toFileUrlList(),
-                    companyNumber,
-                    email,
-                    name,
-                    password.toSHA256(),
-                    phoneNumber,
-                    shopId,
-                    shopName
-                )
+    ): Result<Unit> = try {
+        ownerRemoteDataSource.postOwnerEmailRegister(
+            OwnerEmailRegisterRequest(
+                attachments.toFileUrlList(),
+                companyNumber,
+                email,
+                name,
+                password.toSHA256(),
+                phoneNumber,
+                shopId,
+                shopName
             )
+        )
 
-            Result.success(Unit)
-        } catch (e: EOFException) {
-            Result.failure(e)
-        } catch (e: HttpException) {
-            Result.failure(e)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+        Result.success(Unit)
+    } catch (e: EOFException) {
+        Result.failure(e)
+    } catch (e: HttpException) {
+        Result.failure(e)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 
     override suspend fun ownerRegister(
@@ -93,25 +91,23 @@ class OwnerRegisterRepositoryImpl(
         isDeliveryOk: Boolean,
         isCardOk: Boolean,
         isBankOk: Boolean
-    ): Result<Unit> {
-        return suspendRunCatching {
-            ownerRemoteDataSource.postStoreRegister(
-                StoreRegisterResponse(
-                    address = address,
-                    mainCategoryId = category,
-                    categoryIds = category.toCategory(),
-                    delivery = isDeliveryOk,
-                    deliveryPrice = deliveryPrice.toInt(),
-                    description = description,
-                    imageUrls = imageUri.toStringArray(),
-                    name = name,
-                    open = operatingTime.toMyStoreDayOffResponse(),
-                    payBank = isBankOk,
-                    payCard = isCardOk,
-                    phone = phoneNumber.toPhoneNumber() ?: ""
-                )
+    ): Result<Unit> = suspendRunCatching {
+        ownerRemoteDataSource.postStoreRegister(
+            StoreRegisterResponse(
+                address = address,
+                mainCategoryId = category,
+                categoryIds = category.toCategory(),
+                delivery = isDeliveryOk,
+                deliveryPrice = deliveryPrice.toInt(),
+                description = description,
+                imageUrls = imageUri.toStringArray(),
+                name = name,
+                open = operatingTime.toMyStoreDayOffResponse(),
+                payBank = isBankOk,
+                payCard = isCardOk,
+                phone = phoneNumber.toPhoneNumber() ?: ""
             )
-        }
+        )
     }
 
     override suspend fun storeMenuRegister(
@@ -123,21 +119,19 @@ class OwnerRegisterRepositoryImpl(
         menuName: String,
         menuOptionPrice: List<StoreMenuOptionPrice>,
         menuSinglePrice: String
-    ): Result<Unit> {
-        return suspendRunCatching {
-            ownerRemoteDataSource.postStoreMenu(
-                storeId,
-                StoreMenuRegisterResponse(
-                    menuCategoryId = menuCategoryId,
-                    description = description,
-                    imageUrls = menuImageUrlList,
-                    isSingle = isSingle,
-                    name = menuName,
-                    optionPrices = if (!isSingle)menuOptionPrice.toOptionPriceList() else null,
-                    singlePrice = if (isSingle)menuSinglePrice.toInt() else null
-                )
+    ): Result<Unit> = suspendRunCatching {
+        ownerRemoteDataSource.postStoreMenu(
+            storeId,
+            StoreMenuRegisterResponse(
+                menuCategoryId = menuCategoryId,
+                description = description,
+                imageUrls = menuImageUrlList,
+                isSingle = isSingle,
+                name = menuName,
+                optionPrices = if (!isSingle)menuOptionPrice.toOptionPriceList() else null,
+                singlePrice = if (isSingle)menuSinglePrice.toInt() else null
             )
-        }
+        )
     }
 
     override suspend fun storeMenuModify(
@@ -149,20 +143,18 @@ class OwnerRegisterRepositoryImpl(
         menuName: String,
         menuOptionPrice: List<StoreMenuOptionPrice>,
         menuSinglePrice: String
-    ): Result<Unit> {
-        return suspendRunCatching {
-            ownerRemoteDataSource.putStoreModifiedMenu(
-                menuId,
-                StoreMenuRegisterResponse(
-                    menuCategoryId = menuCategoryId,
-                    description = description,
-                    imageUrls = menuImageUrlList,
-                    isSingle = isSingle,
-                    name = menuName,
-                    optionPrices = if (!isSingle)menuOptionPrice.toOptionPriceList() else null,
-                    singlePrice = if (isSingle)menuSinglePrice.toInt() else null
-                )
+    ): Result<Unit> = suspendRunCatching {
+        ownerRemoteDataSource.putStoreModifiedMenu(
+            menuId,
+            StoreMenuRegisterResponse(
+                menuCategoryId = menuCategoryId,
+                description = description,
+                imageUrls = menuImageUrlList,
+                isSingle = isSingle,
+                name = menuName,
+                optionPrices = if (!isSingle)menuOptionPrice.toOptionPriceList() else null,
+                singlePrice = if (isSingle)menuSinglePrice.toInt() else null
             )
-        }
+        )
     }
 }

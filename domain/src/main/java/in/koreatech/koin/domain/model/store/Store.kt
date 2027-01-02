@@ -27,22 +27,20 @@ data class Store(
         val openTime: String,
         val closeTime: String
     ) {
-        fun openStore(): Boolean {
-            return if (openTime.isNotEmpty() && closeTime.isNotEmpty()) {
-                val openTime = LocalTime.parse(if (openTime == "24:00") "00:00" else openTime)
-                val closeTime = LocalTime.parse(if (closeTime == "24:00") "00:00" else closeTime)
-                val currentTime = LocalTime.parse(localTimeNow.HHMM)
+        fun openStore(): Boolean = if (openTime.isNotEmpty() && closeTime.isNotEmpty()) {
+            val openTime = LocalTime.parse(if (openTime == "24:00") "00:00" else openTime)
+            val closeTime = LocalTime.parse(if (closeTime == "24:00") "00:00" else closeTime)
+            val currentTime = LocalTime.parse(localTimeNow.HHMM)
 
-                if (openTime.isBefore(closeTime)) { // 17:00(오픈 시간) < 23:00(종료 시간)
-                    currentTime.isEqualOrBigger(openTime) && currentTime.isEqualOrSmaller(closeTime)
-                } else if (openTime.isAfter(closeTime)) { // 17:00(오픈 시간) > 02:00(종료 시간)
-                    currentTime.isEqualOrBigger(openTime) || currentTime.isEqualOrSmaller(closeTime)
-                } else { // 00:00 ~ 00:00 (하루종일 영업)
-                    true
-                }
-            } else {
-                false
+            if (openTime.isBefore(closeTime)) { // 17:00(오픈 시간) < 23:00(종료 시간)
+                currentTime.isEqualOrBigger(openTime) && currentTime.isEqualOrSmaller(closeTime)
+            } else if (openTime.isAfter(closeTime)) { // 17:00(오픈 시간) > 02:00(종료 시간)
+                currentTime.isEqualOrBigger(openTime) || currentTime.isEqualOrSmaller(closeTime)
+            } else { // 00:00 ~ 00:00 (하루종일 영업)
+                true
             }
+        } else {
+            false
         }
     }
 }
