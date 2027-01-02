@@ -30,6 +30,7 @@ import `in`.koreatech.koin.data.repository.TokenRepositoryImpl
 import `in`.koreatech.koin.data.repository.UploadUrlRepositoryImpl
 import `in`.koreatech.koin.data.repository.UserRepositoryImpl
 import `in`.koreatech.koin.data.repository.VersionRepositoryImpl
+import `in`.koreatech.koin.data.source.local.AppLanguageLocalDataSource
 import `in`.koreatech.koin.data.source.local.ArticleLocalDataSource
 import `in`.koreatech.koin.data.source.local.BannerLocalDataSource
 import `in`.koreatech.koin.data.source.local.CacheLocalDataSource
@@ -265,6 +266,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideSettingRepository(
-        settingLocalDataSource: SettingLocalDataSource
-    ): SettingRepository = SettingRepositoryImpl(settingLocalDataSource)
+        settingLocalDataSource: SettingLocalDataSource,
+        appLanguageLocalDataSource: AppLanguageLocalDataSource
+    ): SettingRepository = SettingRepositoryImpl(settingLocalDataSource, appLanguageLocalDataSource)
 }

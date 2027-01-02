@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TODO: Keep this list in sync with AppLanguage in the domain module. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ko-KR" />
+    <locale android:name="en-US" />
+</locale-config>

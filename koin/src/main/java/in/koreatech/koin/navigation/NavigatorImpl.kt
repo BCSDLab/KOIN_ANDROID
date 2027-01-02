@@ -3,11 +3,14 @@ package `in`.koreatech.koin.navigation
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import `in`.koreatech.bus.BusSearchActivity
 import `in`.koreatech.bus.BusTimetableActivity
+import `in`.koreatech.koin.constant.URL
 import `in`.koreatech.koin.core.BuildConfig
 import `in`.koreatech.koin.core.navigation.ChatDomain
 import `in`.koreatech.koin.core.navigation.Navigator
+import `in`.koreatech.koin.core.navigation.TermType
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_APPLICATION_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_ARTICLE_ID
 import `in`.koreatech.koin.core.navigation.utils.EXTRA_CHAT_CONTEXT_ID
@@ -28,12 +31,16 @@ import `in`.koreatech.koin.feature.land.LandActivity
 import `in`.koreatech.koin.feature.lostandfound.ui.LostAndFoundActivity
 import `in`.koreatech.koin.feature.recruitment.ui.RecruitmentActivity
 import `in`.koreatech.koin.feature.store.StoreActivity
+import `in`.koreatech.koin.feature.user.ui.changepassword.ChangePasswordActivity
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
+import `in`.koreatech.koin.feature.user.ui.userinfo.UserInfoActivity
+import `in`.koreatech.koin.ui.developer.DeveloperSettingActivity
 import `in`.koreatech.koin.ui.main.activity.MainActivity
 import `in`.koreatech.koin.ui.notification.NotificationActivity
 import `in`.koreatech.koin.ui.operating.OperatingInfoActivity
 import `in`.koreatech.koin.ui.scheme.SchemeActivity
 import `in`.koreatech.koin.ui.splash.SplashActivity
+import `in`.koreatech.koin.ui.term.TermActivity
 import `in`.koreatech.koin.ui.timetablev2.TimetableActivity
 import `in`.koreatech.koin.ui.unibus.UnibusActivity
 import javax.inject.Inject
@@ -181,4 +188,25 @@ class NavigatorImpl @Inject constructor() : Navigator {
     override fun navigateToDepartmentInfo(context: Context): Intent = Intent(context, DepartmentActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
+
+    override fun navigateToUserInfo(context: Context): Intent = Intent(context, UserInfoActivity::class.java)
+
+    override fun navigateToChangePassword(context: Context): Intent = Intent(context, ChangePasswordActivity::class.java)
+
+    override fun navigateToTerm(context: Context, termType: TermType): Intent {
+        val term = when (termType) {
+            TermType.PRIVACY_POLICY -> TermActivity.TERM_PRIVACY_POLICY
+            TermType.KOIN -> TermActivity.TERM_KOIN
+            TermType.MARKETING -> TermActivity.TERM_MARKETING
+        }
+        return Intent(context, TermActivity::class.java).apply {
+            putExtra(TermActivity.KEY_TERM, term)
+        }
+    }
+
+    override fun navigateToOpenSourceLicense(context: Context): Intent = Intent(context, OssLicensesMenuActivity::class.java)
+
+    override fun navigateToDeveloperSetting(context: Context): Intent = Intent(context, DeveloperSettingActivity::class.java)
+
+    override fun navigateToContact(context: Context): Intent = Intent(Intent.ACTION_VIEW, URL.KOIN_ASK_FORM.toUri())
 }

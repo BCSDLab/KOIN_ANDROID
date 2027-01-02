@@ -13,7 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import `in`.koreatech.koin.R
 import `in`.koreatech.koin.core.designsystem.theme.RebrandKoinTheme
 import `in`.koreatech.koin.feature.profile.ProfileScreen
-import `in`.koreatech.koin.ui.setting.SettingActivity
+import `in`.koreatech.koin.feature.setting.SettingActivity
 
 @AndroidEntryPoint
 class ProfileFragment : Fragment() {
