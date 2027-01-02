@@ -30,13 +30,13 @@ import `in`.koreatech.koin.feature.dining.ui.DiningActivity
 import `in`.koreatech.koin.feature.land.LandActivity
 import `in`.koreatech.koin.feature.lostandfound.ui.LostAndFoundActivity
 import `in`.koreatech.koin.feature.recruitment.ui.RecruitmentActivity
+import `in`.koreatech.koin.feature.setting.notification.NotificationActivity
 import `in`.koreatech.koin.feature.store.StoreActivity
 import `in`.koreatech.koin.feature.user.ui.changepassword.ChangePasswordActivity
 import `in`.koreatech.koin.feature.user.ui.signin.SignInActivity
 import `in`.koreatech.koin.feature.user.ui.userinfo.UserInfoActivity
 import `in`.koreatech.koin.ui.developer.DeveloperSettingActivity
 import `in`.koreatech.koin.ui.main.activity.MainActivity
-import `in`.koreatech.koin.ui.notification.NotificationActivity
 import `in`.koreatech.koin.ui.operating.OperatingInfoActivity
 import `in`.koreatech.koin.ui.scheme.SchemeActivity
 import `in`.koreatech.koin.ui.splash.SplashActivity
