@@ -16,57 +16,54 @@ import `in`.koreatech.koin.domain.model.user.Graduated
 import `in`.koreatech.koin.domain.model.user.StudentAcademicInfo
 import `in`.koreatech.koin.domain.model.user.User
 
-fun StudentUserResponse.toUser() =
-    User.Student(
-        id = id,
-        loginId = loginId,
-        anonymousNickname = anonymousNickname,
-        email = email,
-        name = name,
-        studentNumber = studentNumber,
-        gender = when (gender) {
-            0 -> Gender.Man
-            1 -> Gender.Woman
-            else -> Gender.Unknown
-        },
-        nickname = nickname,
-        phoneNumber = phoneNumber,
-        major = major,
-        userType = userType
-    )
+fun StudentUserResponse.toUser() = User.Student(
+    id = id,
+    loginId = loginId,
+    anonymousNickname = anonymousNickname,
+    email = email,
+    name = name,
+    studentNumber = studentNumber,
+    gender = when (gender) {
+        0 -> Gender.Man
+        1 -> Gender.Woman
+        else -> Gender.Unknown
+    },
+    nickname = nickname,
+    phoneNumber = phoneNumber,
+    major = major,
+    userType = userType
+)
 
-fun GeneralUserResponse.toUser() =
-    User.General(
-        id = id,
-        loginId = loginId,
-        anonymousNickname = anonymousNickname,
-        email = email,
-        name = name,
-        nickname = nickname,
-        phoneNumber = phoneNumber,
-        gender = when (gender) {
-            0 -> Gender.Man
-            1 -> Gender.Woman
-            else -> error("Unexpected gender value: $gender")
-        },
-        userType = userType
-    )
+fun GeneralUserResponse.toUser() = User.General(
+    id = id,
+    loginId = loginId,
+    anonymousNickname = anonymousNickname,
+    email = email,
+    name = name,
+    nickname = nickname,
+    phoneNumber = phoneNumber,
+    gender = when (gender) {
+        0 -> Gender.Man
+        1 -> Gender.Woman
+        else -> error("Unexpected gender value: $gender")
+    },
+    userType = userType
+)
 
-fun User.Student.toUserRequest() =
-    StudentUserRequest(
-        nickname = nickname,
-        name = name,
-        studentNumber = studentNumber,
-        major = major,
-        phoneNumber = phoneNumber,
-        gender = when (gender) {
-            Gender.Man -> 0
-            Gender.Woman -> 1
-            else -> null
-        },
-        email = email,
-        hashedPassword = null
-    )
+fun User.Student.toUserRequest() = StudentUserRequest(
+    nickname = nickname,
+    name = name,
+    studentNumber = studentNumber,
+    major = major,
+    phoneNumber = phoneNumber,
+    gender = when (gender) {
+        Gender.Man -> 0
+        Gender.Woman -> 1
+        else -> null
+    },
+    email = email,
+    hashedPassword = null
+)
 
 fun User.General.toUserRequest() = GeneralUserRequest(
     nickname = nickname,
@@ -81,16 +78,12 @@ fun User.General.toUserRequest() = GeneralUserRequest(
     hashedPassword = null
 )
 
-fun Graduated.toBoolean(): Boolean {
-    return this == Graduated.Graduate
-}
+fun Graduated.toBoolean(): Boolean = this == Graduated.Graduate
 
-fun Gender.toInt(): Int? {
-    return when (this) {
-        Gender.Man -> 0
-        Gender.Woman -> 1
-        else -> null
-    }
+fun Gender.toInt(): Int? = when (this) {
+    Gender.Man -> 0
+    Gender.Woman -> 1
+    else -> null
 }
 
 fun String.toPhoneNumber(): String {
@@ -131,29 +124,26 @@ fun String.toBusinessNumber(): String {
 
 fun String.toSchoolEamil() = "$this@koreatech.ac.kr"
 
-fun RefreshResponse.toAuthToken() =
-    AuthToken(
-        token = this.token,
-        refreshToken = this.refreshToken,
-        userType = null
-    )
+fun RefreshResponse.toAuthToken() = AuthToken(
+    token = this.token,
+    refreshToken = this.refreshToken,
+    userType = null
+)
 
-fun CodeRequestCountResponse.toCodeCount() =
-    CodeCount(
-        target = this.target,
-        totalCount = this.totalCount,
-        remainingCount = this.remainingCount,
-        currentCount = this.currentCount
-    )
+fun CodeRequestCountResponse.toCodeCount() = CodeCount(
+    target = this.target,
+    totalCount = this.totalCount,
+    remainingCount = this.remainingCount,
+    currentCount = this.currentCount
+)
 
 fun ABTestEntity.toABTest() = ABTest(
     variableName = variableName,
     accessHistoryId = accessHistoryId
 )
 
-fun StudentAcademicInfoResponse.toStudentAcademicInfo() =
-    StudentAcademicInfo(
-        studentNumber = this.studentNumber,
-        department = this.department,
-        major = this.major
-    )
+fun StudentAcademicInfoResponse.toStudentAcademicInfo() = StudentAcademicInfo(
+    studentNumber = this.studentNumber,
+    department = this.department,
+    major = this.major
+)

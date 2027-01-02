@@ -8,9 +8,7 @@ import kotlinx.coroutines.flow.Flow
 class OnboardingRepositoryImpl @Inject constructor(
     private val onboardingLocalDataSource: OnboardingLocalDataSource
 ) : OnboardingRepository {
-    override suspend fun getShouldOnboarding(onboardingType: String): Boolean {
-        return onboardingLocalDataSource.getShouldOnboarding(onboardingType)
-    }
+    override suspend fun getShouldOnboarding(onboardingType: String): Boolean = onboardingLocalDataSource.getShouldOnboarding(onboardingType)
 
     override suspend fun updateShouldOnboarding(
         onboardingType: String,
@@ -19,6 +17,5 @@ class OnboardingRepositoryImpl @Inject constructor(
         onboardingLocalDataSource.updateShouldOnboarding(onboardingType, shouldShow)
     }
 
-    override fun getShouldOnboardingFlow(onboardingType: String): Flow<Boolean> =
-        onboardingLocalDataSource.getShouldOnboardingFlow(onboardingType)
+    override fun getShouldOnboardingFlow(onboardingType: String): Flow<Boolean> = onboardingLocalDataSource.getShouldOnboardingFlow(onboardingType)
 }

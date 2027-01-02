@@ -100,11 +100,11 @@ class SemesterViewModel @Inject constructor(
      * 시간표에서 현재 보여지고 있는 프레임 Id
      * 프레임을 복구 할 때 보여지고 있는 프레임인지 학인 후 currentTimetableId 를 변경해야 하기에 필요함
      */
-    private val _originalTimetableId: MutableStateFlow<Int> = MutableStateFlow(-1)
+    private val originalTimetableId: MutableStateFlow<Int> = MutableStateFlow(-1)
 
     // 가장 최근 삭제한 프레임과 프레임의 학기
-    private val _deletedFrame: MutableStateFlow<TimetableFrame?> = MutableStateFlow(null)
-    private val _deletedFrameSemester: MutableStateFlow<SemesterModel?> = MutableStateFlow(null)
+    private val deletedFrame: MutableStateFlow<TimetableFrame?> = MutableStateFlow(null)
+    private val deletedFrameSemester: MutableStateFlow<SemesterModel?> = MutableStateFlow(null)
 
     private val availableYears: Flow<List<Int>> =
         getSemestersUseCase()
@@ -153,7 +153,7 @@ class SemesterViewModel @Inject constructor(
             emitAll(_screenState)
         }.stateIn(viewModelScope, SharingStarted.Lazily, ScreenState())
 
-    private var _isRestorePerformed = false
+    private var isRestorePerformed = false
     private var semesterSubmissionJob: Job? = null
 
     fun updateIntentData(
@@ -164,7 +164,7 @@ class SemesterViewModel @Inject constructor(
     ) {
         viewModelScope.launch {
             _currentTimetableId.value = timetableFrameId
-            _originalTimetableId.value = timetableFrameId
+            originalTimetableId.value = timetableFrameId
             _currentTimetableSemester.value = semester
             _currentTimetableName.value = frameName
         }
@@ -266,20 +266,19 @@ class SemesterViewModel @Inject constructor(
             }
     }
 
-    private suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean =
-        coroutineScope {
-            _screenState.value.userTimetableFrames.flatMap { (semester, frames) ->
-                if (semester in selectedSemesters) {
-                    emptyList()
-                } else {
-                    frames.map { frame ->
-                        async {
-                            getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isNotEmpty() ?: true
-                        }
+    private suspend fun requiresSemesterDeletionConfirmation(selectedSemesters: List<SemesterModel>): Boolean = coroutineScope {
+        _screenState.value.userTimetableFrames.flatMap { (semester, frames) ->
+            if (semester in selectedSemesters) {
+                emptyList()
+            } else {
+                frames.map { frame ->
+                    async {
+                        getTimetableLecturesUseCase(frame.id).getOrNull()?.timetable?.isNotEmpty() ?: true
                     }
                 }
-            }.awaitAll().any { it }
-        }
+            }
+        }.awaitAll().any { it }
+    }
 
     fun updateUserSemesters() {
         viewModelScope.launch {
@@ -347,8 +346,8 @@ class SemesterViewModel @Inject constructor(
                     }
 
                     // 삭제한 프레임과 학기 저장
-                    _deletedFrame.value = target
-                    _deletedFrameSemester.value = dialogUiState.value.editedSemester
+                    deletedFrame.value = target
+                    deletedFrameSemester.value = dialogUiState.value.editedSemester
 
                     // 시간표에서 선택한 프레임이 삭제된 경우..
                     if (currentTimetableId.value == target.id) {
@@ -377,37 +376,37 @@ class SemesterViewModel @Inject constructor(
 
     // TODO::hyeok atomic 으로 개선?
     fun restoreTimetableFrame() {
-        if (!_isRestorePerformed) {
-            _isRestorePerformed = true
+        if (!isRestorePerformed) {
+            isRestorePerformed = true
             viewModelScope.launch {
                 // 연속으로 복구버튼 누르는 경우 방지
                 delay(500L)
-                _isRestorePerformed = false
+                isRestorePerformed = false
             }
             viewModelScope.launch {
                 // 프레임이 삭제 된 경우 동작
                 dialogUiState.value.takeIf {
-                    _deletedFrame.value != null && _deletedFrameSemester.value != null
+                    deletedFrame.value != null && deletedFrameSemester.value != null
                 }?.let { uiState ->
-                    rollbackFrameUseCase(_deletedFrame.value!!.id)
+                    rollbackFrameUseCase(deletedFrame.value!!.id)
                         .onSuccess {
-                            val restoredFrame: TimetableFrame = _deletedFrame.value!!
-                            val isRestoredSemester: Boolean = _screenState.value.userTimetableFrames[_deletedFrameSemester.value].isNullOrEmpty()
+                            val restoredFrame: TimetableFrame = deletedFrame.value!!
+                            val isRestoredSemester: Boolean = _screenState.value.userTimetableFrames[deletedFrameSemester.value].isNullOrEmpty()
 
-                            refreshSemesterTimetableFrames(_deletedFrameSemester.value!!)
+                            refreshSemesterTimetableFrames(deletedFrameSemester.value!!)
 
                             // 시간표에서 보여주던 프레임이 복구된 경우 변경
-                            if (_originalTimetableId.value == restoredFrame.id) {
+                            if (originalTimetableId.value == restoredFrame.id) {
                                 _currentTimetableId.value = restoredFrame.id
                                 _currentTimetableName.value = restoredFrame.timetableName
 
                                 if (isRestoredSemester) {
-                                    _currentTimetableSemester.value = _deletedFrameSemester.value!!.toSemester()
+                                    _currentTimetableSemester.value = deletedFrameSemester.value!!.toSemester()
                                 }
                             }
 
-                            _deletedFrame.value = null
-                            _deletedFrameSemester.value = null
+                            deletedFrame.value = null
+                            deletedFrameSemester.value = null
                         }
                         .onFailure {
                             // TODO::hyeok 에러 핸들링

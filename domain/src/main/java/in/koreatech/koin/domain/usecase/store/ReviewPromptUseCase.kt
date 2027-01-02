@@ -6,7 +6,5 @@ import javax.inject.Inject
 class ReviewPromptUseCase @Inject constructor(
     private val notificationRepository: NotificationRepository
 ) {
-    suspend operator fun invoke(storeId: Int): Result<Unit> {
-        return notificationRepository.postReviewPromptNotification(storeId)
-    }
+    suspend operator fun invoke(storeId: Int): Result<Unit> = notificationRepository.postReviewPromptNotification(storeId)
 }

@@ -101,18 +101,14 @@ object RepositoryModule {
     fun provideNotificationRepository(
         notificationRemoteDataSource: NotificationRemoteDataSource,
         notificationLocalDataSource: NotificationLocalDataSource
-    ): NotificationRepository {
-        return NotificationRepositoryImpl(notificationRemoteDataSource, notificationLocalDataSource)
-    }
+    ): NotificationRepository = NotificationRepositoryImpl(notificationRemoteDataSource, notificationLocalDataSource)
 
     @Provides
     @Singleton
     fun provideTokenRepository(
         tokenLocalDataSource: TokenLocalDataSource,
         userLocalDataSource: UserLocalDataSource
-    ): TokenRepository {
-        return TokenRepositoryImpl(tokenLocalDataSource, userLocalDataSource)
-    }
+    ): TokenRepository = TokenRepositoryImpl(tokenLocalDataSource, userLocalDataSource)
 
     @Provides
     @Singleton
@@ -120,78 +116,60 @@ object RepositoryModule {
         userRemoteDataSource: UserRemoteDataSource,
         tokenLocalDataSource: TokenLocalDataSource,
         userLocalDataSource: UserLocalDataSource
-    ): UserRepository {
-        return UserRepositoryImpl(userRemoteDataSource, tokenLocalDataSource, userLocalDataSource)
-    }
+    ): UserRepository = UserRepositoryImpl(userRemoteDataSource, tokenLocalDataSource, userLocalDataSource)
 
     @Provides
     @Singleton
     fun provideSignupRepository(
         userRemoteDataSource: UserRemoteDataSource,
         signupTermsLocalDataSource: SignupTermsLocalDataSource
-    ): SignupRepository {
-        return SignupRepositoryImpl(userRemoteDataSource, signupTermsLocalDataSource)
-    }
+    ): SignupRepository = SignupRepositoryImpl(userRemoteDataSource, signupTermsLocalDataSource)
 
     @Provides
     @Singleton
     fun provideOwnerSignupRepository(
         ownerRemoteDataSource: OwnerRemoteDataSource,
         signupTermsLocalDataSource: SignupTermsLocalDataSource
-    ): OwnerSignupRepository {
-        return OwnerSignupRepositoryImpl(ownerRemoteDataSource, signupTermsLocalDataSource)
-    }
+    ): OwnerSignupRepository = OwnerSignupRepositoryImpl(ownerRemoteDataSource, signupTermsLocalDataSource)
 
     @Provides
     @Singleton
-    fun provideOwnerVerificationCodeRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerVerificationCodeRepository {
-        return OwnerVerificationCodeRepositoryImpl(ownerRemoteDataSource)
-    }
+    fun provideOwnerVerificationCodeRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerVerificationCodeRepository = OwnerVerificationCodeRepositoryImpl(ownerRemoteDataSource)
 
     @Provides
     @Singleton
-    fun provideUploadUrlRepository(uploadUrlRemoteDataSource: UploadUrlRemoteDataSource): UploadUrlRepository {
-        return UploadUrlRepositoryImpl(uploadUrlRemoteDataSource)
-    }
+    fun provideUploadUrlRepository(uploadUrlRemoteDataSource: UploadUrlRemoteDataSource): UploadUrlRepository = UploadUrlRepositoryImpl(uploadUrlRemoteDataSource)
 
     @Provides
     @Singleton
-    fun provideRegisterRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerRegisterRepository {
-        return OwnerRegisterRepositoryImpl(ownerRemoteDataSource)
-    }
+    fun provideRegisterRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerRegisterRepository = OwnerRegisterRepositoryImpl(ownerRemoteDataSource)
 
     @Provides
     @Singleton
     fun provideVersionRepository(
         versionLocalDataSource: VersionLocalDataSource,
         versionRemoteDataSource: VersionRemoteDataSource
-    ): VersionRepository {
-        return VersionRepositoryImpl(
-            versionLocalDataSource,
-            versionRemoteDataSource
-        )
-    }
+    ): VersionRepository = VersionRepositoryImpl(
+        versionLocalDataSource,
+        versionRemoteDataSource
+    )
 
     @Provides
     @Singleton
     fun provideDeptRepository(
         deptRemoteDataSource: DeptRemoteDataSource,
         deptLocalDataSource: DeptLocalDataSource
-    ): DeptRepository {
-        return DeptRepositoryImpl(
-            deptRemoteDataSource,
-            deptLocalDataSource
-        )
-    }
+    ): DeptRepository = DeptRepositoryImpl(
+        deptRemoteDataSource,
+        deptLocalDataSource
+    )
 
     @Provides
     @Singleton
     fun provideDiningRepository(
         diningRemoteDataSource: DiningRemoteDataSource,
         diningLocalDataSource: DiningLocalDataSource
-    ): DiningRepository {
-        return DiningRepositoryImpl(diningRemoteDataSource, diningLocalDataSource)
-    }
+    ): DiningRepository = DiningRepositoryImpl(diningRemoteDataSource, diningLocalDataSource)
 
     @Provides
     @Singleton
@@ -199,36 +177,26 @@ object RepositoryModule {
         storeRemoteDataSource: StoreRemoteDataSource,
         storeLocalDataSource: StoreLocalDataSource,
         cacheLocalDataSource: CacheLocalDataSource
-    ): StoreRepository {
-        return StoreRepositoryImpl(storeRemoteDataSource, storeLocalDataSource, cacheLocalDataSource)
-    }
+    ): StoreRepository = StoreRepositoryImpl(storeRemoteDataSource, storeLocalDataSource, cacheLocalDataSource)
 
     @Provides
     @Singleton
-    fun provideLandRepository(landRemoteDataSource: LandRemoteDataSource): LandRepository {
-        return LandRepositoryImpl(landRemoteDataSource)
-    }
+    fun provideLandRepository(landRemoteDataSource: LandRemoteDataSource): LandRepository = LandRepositoryImpl(landRemoteDataSource)
 
     @Provides
     @Singleton
     fun providePreSignedUrlRepository(
         preSignedUrlRemoteDataSource: PreSignedUrlRemoteDataSource,
         uploadImageLocalDataSource: UploadImageLocalDataSource
-    ): PreSignedUrlRepository {
-        return PreSignedUrlRepositoryImpl(preSignedUrlRemoteDataSource, uploadImageLocalDataSource)
-    }
+    ): PreSignedUrlRepository = PreSignedUrlRepositoryImpl(preSignedUrlRemoteDataSource, uploadImageLocalDataSource)
 
     @Provides
     @Singleton
-    fun provideOwnerChangePasswordRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerChangePasswordRepository {
-        return OwnerChangePasswordRepositoryImpl(ownerRemoteDataSource)
-    }
+    fun provideOwnerChangePasswordRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerChangePasswordRepository = OwnerChangePasswordRepositoryImpl(ownerRemoteDataSource)
 
     @Provides
     @Singleton
-    fun provideOwnerShopRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerShopRepository {
-        return OwnerShopRepositoryImpl(ownerRemoteDataSource)
-    }
+    fun provideOwnerShopRepository(ownerRemoteDataSource: OwnerRemoteDataSource): OwnerShopRepository = OwnerShopRepositoryImpl(ownerRemoteDataSource)
 
     @Provides
     @Singleton
@@ -237,86 +205,68 @@ object RepositoryModule {
         articleLocalDataSource: ArticleLocalDataSource,
         userRepository: UserRepository,
         @IoDispatcher dispatcher: CoroutineDispatcher
-    ): ArticleRepository {
-        return ArticleRepositoryImpl(
-            articleRemoteDataSource,
-            articleLocalDataSource,
-            userRepository,
-            CoroutineScope(SupervisorJob() + dispatcher)
-        )
-    }
+    ): ArticleRepository = ArticleRepositoryImpl(
+        articleRemoteDataSource,
+        articleLocalDataSource,
+        userRepository,
+        CoroutineScope(SupervisorJob() + dispatcher)
+    )
 
     @Provides
     @Singleton
     fun provideCoopShopRepository(
         coopShopLocalDataSource: CoopShopLocalDataSource,
         coopShopRemoteDataSource: CoopShopRemoteDataSource
-    ): CoopShopRepository {
-        return CoopShopRepositoryImpl(coopShopLocalDataSource, coopShopRemoteDataSource)
-    }
+    ): CoopShopRepository = CoopShopRepositoryImpl(coopShopLocalDataSource, coopShopRemoteDataSource)
 
     @Provides
     @Singleton
-    fun provideChatRepository(chatRemoteDataSource: ChatRemoteDataSource): ChatRepository {
-        return ChatRepositoryImpl(chatRemoteDataSource)
-    }
+    fun provideChatRepository(chatRemoteDataSource: ChatRemoteDataSource): ChatRepository = ChatRepositoryImpl(chatRemoteDataSource)
 
     @Provides
     @Singleton
     fun provideBannerRepository(
         bannerRemoteDataSource: BannerRemoteDataSource,
         bannerLocalDataSource: BannerLocalDataSource
-    ): BannerRepository {
-        return BannerRepositoryImpl(
-            bannerRemoteDataSource,
-            bannerLocalDataSource
-        )
-    }
+    ): BannerRepository = BannerRepositoryImpl(
+        bannerRemoteDataSource,
+        bannerLocalDataSource
+    )
 
     @Provides
     @Singleton
     fun provideClubRepository(
         clubRemoteDataSource: ClubRemoteDataSource
-    ): ClubRepository {
-        return ClubRepositoryImpl(
-            clubRemoteDataSource
-        )
-    }
+    ): ClubRepository = ClubRepositoryImpl(
+        clubRemoteDataSource
+    )
 
     @Provides
     @Singleton
     fun provideCartRepository(
         cartRemoteDataSource: CartRemoteDataSource
-    ): CartRepository {
-        return CartRepositoryImpl(
-            cartRemoteDataSource
-        )
-    }
+    ): CartRepository = CartRepositoryImpl(
+        cartRemoteDataSource
+    )
 
     @Provides
     @Singleton
     fun provideOrderShopRepository(
         orderShopRemoteDataSource: OrderShopRemoteDataSource
-    ): OrderShopRepository {
-        return OrderShopRepositoryImpl(
-            orderShopRemoteDataSource
-        )
-    }
+    ): OrderShopRepository = OrderShopRepositoryImpl(
+        orderShopRemoteDataSource
+    )
 
     @Provides
     @Singleton
     fun provideSessionRepository(
         sessionLocalDataSource: SessionLocalDataSource
-    ): SessionRepository {
-        return SessionRepositoryImpl(sessionLocalDataSource)
-    }
+    ): SessionRepository = SessionRepositoryImpl(sessionLocalDataSource)
 
     @Provides
     @Singleton
     fun provideSettingRepository(
         settingLocalDataSource: SettingLocalDataSource,
         appLanguageLocalDataSource: AppLanguageLocalDataSource
-    ): SettingRepository {
-        return SettingRepositoryImpl(settingLocalDataSource, appLanguageLocalDataSource)
-    }
+    ): SettingRepository = SettingRepositoryImpl(settingLocalDataSource, appLanguageLocalDataSource)
 }

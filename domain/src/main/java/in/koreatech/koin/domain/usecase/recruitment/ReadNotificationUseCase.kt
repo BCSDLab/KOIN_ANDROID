@@ -6,6 +6,5 @@ import javax.inject.Inject
 class ReadNotificationUseCase @Inject constructor(
     private val recruitmentRepository: RecruitmentRepository
 ) {
-    suspend operator fun invoke(notificationId: Int): Result<Unit> =
-        recruitmentRepository.readNotification(notificationId = notificationId)
+    suspend operator fun invoke(notificationId: Int): Result<Unit> = recruitmentRepository.readNotification(notificationId = notificationId)
 }

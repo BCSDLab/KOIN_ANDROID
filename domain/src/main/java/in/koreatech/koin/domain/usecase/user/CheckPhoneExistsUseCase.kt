@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CheckPhoneExistsUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(phone: String): Result<Unit> {
-        return userRepository.checkPhoneExists(phone)
-    }
+    suspend operator fun invoke(phone: String): Result<Unit> = userRepository.checkPhoneExists(phone)
 }

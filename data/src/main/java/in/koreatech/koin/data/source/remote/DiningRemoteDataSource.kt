@@ -10,9 +10,7 @@ class DiningRemoteDataSource @Inject constructor(
     private val diningApi: DiningApi,
     private val diningAuthApi: DiningAuthApi
 ) {
-    suspend fun getDining(date: String): List<DiningResponse> {
-        return diningApi.getDining(date)
-    }
+    suspend fun getDining(date: String): List<DiningResponse> = diningApi.getDining(date)
 
     suspend fun postDiningSoldOutReport(diningId: Int, imageUrl: String) {
         diningAuthApi.postDiningSoldOutReport(diningId, DiningSoldOutReportRequest(imageUrl))

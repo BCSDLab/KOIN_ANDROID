@@ -25,11 +25,10 @@ class OrderNotificationResolver @Inject constructor() : NotificationResolver {
         }
     }
 
-    private fun String?.orderIdOrNull(): Int? =
-        this?.toUri()
-            ?.takeIf { it.host == ORDER_HOST }
-            ?.getQueryParameter(ORDER_ID_QUERY)
-            ?.toIntOrNull()
+    private fun String?.orderIdOrNull(): Int? = this?.toUri()
+        ?.takeIf { it.host == ORDER_HOST }
+        ?.getQueryParameter(ORDER_ID_QUERY)
+        ?.toIntOrNull()
 
     private enum class OrderState(
         val progress: Int,

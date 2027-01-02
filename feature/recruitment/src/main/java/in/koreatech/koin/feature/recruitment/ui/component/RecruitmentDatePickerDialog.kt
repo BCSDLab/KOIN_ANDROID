@@ -122,8 +122,7 @@ fun RecruitmentDatePickerDialog(
     }
 }
 
-private fun LocalDate.toEpochMillisUtc(): Long =
-    this.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
+private fun LocalDate.toEpochMillisUtc(): Long = this.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview

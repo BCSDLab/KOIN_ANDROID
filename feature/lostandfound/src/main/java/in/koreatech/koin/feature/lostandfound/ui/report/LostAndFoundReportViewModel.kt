@@ -19,68 +19,64 @@ import org.orbitmvi.orbit.viewmodel.container
 @HiltViewModel
 class LostAndFoundReportViewModel @Inject constructor(
     private val reportLostAndFoundArticleUseCase: ReportLostAndFoundArticleUseCase
-) : ViewModel(), ContainerHost<LostAndFoundReportState, LostAndFoundReportSideEffect> {
+) : ViewModel(),
+    ContainerHost<LostAndFoundReportState, LostAndFoundReportSideEffect> {
     override val container =
         container<LostAndFoundReportState, LostAndFoundReportSideEffect>(LostAndFoundReportState())
 
     @OptIn(OrbitExperimental::class)
-    private suspend fun addReportReason(reportReason: ReportReason) =
-        subIntent {
-            reduce {
-                state.copy(selectedReason = state.selectedReason + lostAndFoundReportReasonList.indexOf(reportReason))
-            }
+    private suspend fun addReportReason(reportReason: ReportReason) = subIntent {
+        reduce {
+            state.copy(selectedReason = state.selectedReason + lostAndFoundReportReasonList.indexOf(reportReason))
         }
+    }
 
     @OptIn(OrbitExperimental::class)
-    private suspend fun removeReportReason(reportReason: ReportReason) =
-        subIntent {
-            reduce {
-                state.copy(
-                    selectedReason = state.selectedReason.filterNot { lostAndFoundReportReasonList[it] == reportReason }.toIntArray()
+    private suspend fun removeReportReason(reportReason: ReportReason) = subIntent {
+        reduce {
+            state.copy(
+                selectedReason = state.selectedReason.filterNot { lostAndFoundReportReasonList[it] == reportReason }.toIntArray()
+            )
+        }
+    }
+
+    fun setReportReason(reportReason: ReportReason) = intent {
+        if (lostAndFoundReportReasonList.indexOf(reportReason) in state.selectedReason) {
+            removeReportReason(reportReason)
+        } else {
+            addReportReason(reportReason)
+        }
+    }
+
+    fun setReportReasonDescription(reportReasonDescription: String) = blockingIntent {
+        reduce {
+            state.copy(reportReasonDescription = reportReasonDescription)
+        }
+    }
+
+    fun reportArticle(articleId: Int) = intent {
+        val reportReasonList = mutableListOf<ArticleLostAndFoundReportItem>()
+        state.selectedReason.forEach {
+            if (lostAndFoundReportReasonList[it] == ReportReason.OTHER) {
+                reportReasonList.add(
+                    ArticleLostAndFoundReportItem(lostAndFoundReportReasonList[it].apiTitle, state.reportReasonDescription)
+                )
+            } else {
+                reportReasonList.add(
+                    ArticleLostAndFoundReportItem(
+                        lostAndFoundReportReasonList[it].apiTitle,
+                        lostAndFoundReportReasonList[it].apiDescription
+                    )
                 )
             }
         }
-
-    fun setReportReason(reportReason: ReportReason) =
-        intent {
-            if (lostAndFoundReportReasonList.indexOf(reportReason) in state.selectedReason) {
-                removeReportReason(reportReason)
-            } else {
-                addReportReason(reportReason)
-            }
+        reportLostAndFoundArticleUseCase(
+            articleId,
+            reportReasonList
+        ).onSuccess {
+            postSideEffect(LostAndFoundReportSideEffect.ReportSuccess)
+        }.onFailure {
+            postSideEffect(LostAndFoundReportSideEffect.ReportFailure(it.message ?: ""))
         }
-
-    fun setReportReasonDescription(reportReasonDescription: String) =
-        blockingIntent {
-            reduce {
-                state.copy(reportReasonDescription = reportReasonDescription)
-            }
-        }
-
-    fun reportArticle(articleId: Int) =
-        intent {
-            val reportReasonList = mutableListOf<ArticleLostAndFoundReportItem>()
-            state.selectedReason.forEach {
-                if (lostAndFoundReportReasonList[it] == ReportReason.OTHER) {
-                    reportReasonList.add(
-                        ArticleLostAndFoundReportItem(lostAndFoundReportReasonList[it].apiTitle, state.reportReasonDescription)
-                    )
-                } else {
-                    reportReasonList.add(
-                        ArticleLostAndFoundReportItem(
-                            lostAndFoundReportReasonList[it].apiTitle,
-                            lostAndFoundReportReasonList[it].apiDescription
-                        )
-                    )
-                }
-            }
-            reportLostAndFoundArticleUseCase(
-                articleId,
-                reportReasonList
-            ).onSuccess {
-                postSideEffect(LostAndFoundReportSideEffect.ReportSuccess)
-            }.onFailure {
-                postSideEffect(LostAndFoundReportSideEffect.ReportFailure(it.message ?: ""))
-            }
-        }
+    }
 }

@@ -13,10 +13,9 @@ import kotlinx.coroutines.flow.map
 class GetUserSemestersUseCase @Inject constructor(
     private val timetableRepository: TimetableRepository
 ) {
-    operator fun invoke(isAnonymous: Boolean): Flow<List<String>> =
-        if (isAnonymous) {
-            timetableRepository.getSemesters().map { it.map { it.toLegacySemester() } }
-        } else {
-            timetableRepository.getUserSemesters().map { it.map { it.toLegacySemester() } }
-        }
+    operator fun invoke(isAnonymous: Boolean): Flow<List<String>> = if (isAnonymous) {
+        timetableRepository.getSemesters().map { it.map { it.toLegacySemester() } }
+    } else {
+        timetableRepository.getUserSemesters().map { it.map { it.toLegacySemester() } }
+    }
 }

@@ -20,7 +20,8 @@ class CallvanDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCallvanPostDetailUseCase: GetCallvanPostDetailUseCase,
     private val getNotificationsUseCase: GetNotificationsUseCase
-) : ViewModel(), ContainerHost<CallvanDetailState, CallvanDetailSideEffect> {
+) : ViewModel(),
+    ContainerHost<CallvanDetailState, CallvanDetailSideEffect> {
 
     override val container = container<CallvanDetailState, CallvanDetailSideEffect>(
         CallvanDetailState()

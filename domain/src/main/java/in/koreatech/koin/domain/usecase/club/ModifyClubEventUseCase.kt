@@ -15,16 +15,14 @@ class ModifyClubEventUseCase @Inject constructor(
         endDate: String,
         introduce: String,
         content: String?
-    ): Result<Unit> {
-        return clubRepository.modifyClubEvent(
-            clubId,
-            eventId,
-            name,
-            imageUrls,
-            startDate,
-            endDate,
-            introduce,
-            content
-        )
-    }
+    ): Result<Unit> = clubRepository.modifyClubEvent(
+        clubId,
+        eventId,
+        name,
+        imageUrls,
+        startDate,
+        endDate,
+        introduce,
+        content
+    )
 }

@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CheckIdMatchEmailUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(loginId: String, email: String): Result<Unit> {
-        return userRepository.checkIdMatchEmail(loginId, email)
-    }
+    suspend operator fun invoke(loginId: String, email: String): Result<Unit> = userRepository.checkIdMatchEmail(loginId, email)
 }

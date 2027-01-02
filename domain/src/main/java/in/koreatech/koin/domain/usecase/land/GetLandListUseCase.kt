@@ -8,13 +8,11 @@ import javax.inject.Inject
 class GetLandListUseCase @Inject constructor(
     private val landRepository: LandRepository
 ) {
-    suspend operator fun invoke(query: String = ""): Result<List<Land>> {
-        return try {
-            Result.success(landRepository.getLandList(query))
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    suspend operator fun invoke(query: String = ""): Result<List<Land>> = try {
+        Result.success(landRepository.getLandList(query))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

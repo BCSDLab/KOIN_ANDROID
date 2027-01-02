@@ -73,14 +73,14 @@ class ChangePasswordViewModel @Inject constructor(
             .map { it.first.isValidFormat && it.second }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), false)
 
-    private val _userInfo: StateFlow<User> = getUserStateUseCase().stateIn(
+    private val userInfo: StateFlow<User> = getUserStateUseCase().stateIn(
         viewModelScope,
         SharingStarted.Lazily,
         User.Anonymous
     )
 
     val userEmail: StateFlow<String> =
-        _userInfo
+        userInfo
             .filter { it.isStudent || it.isGeneral }
             .map { (it as? User.Student)?.loginId ?: (it as? User.General)?.loginId ?: "" }
             .stateIn(viewModelScope, SharingStarted.Lazily, "")

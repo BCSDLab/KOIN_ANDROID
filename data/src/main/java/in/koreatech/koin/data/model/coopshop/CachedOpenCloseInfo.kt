@@ -33,8 +33,7 @@ data class CachedOpenCloseTimeInfo(
     fun toOpenCloseTimeInfo(): OpenCloseTimeInfo = OpenCloseTimeInfo(type, openTime, closeTime)
 
     companion object {
-        fun from(info: OpenCloseTimeInfo): CachedOpenCloseTimeInfo =
-            CachedOpenCloseTimeInfo(info.type, info.openTime, info.closeTime)
+        fun from(info: OpenCloseTimeInfo): CachedOpenCloseTimeInfo = CachedOpenCloseTimeInfo(info.type, info.openTime, info.closeTime)
     }
 }
 

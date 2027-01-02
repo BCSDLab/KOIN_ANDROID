@@ -15,22 +15,20 @@ class ChangePasswordSmsUseCase @Inject constructor(
         phoneNumber: String,
         password: String,
         passwordChanged: String
-    ): Result<ChangePasswordContinuationState> {
-        return try {
-            when {
-                phoneNumber.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullEmail)
-                password.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPassword)
-                password.isNotValidPassword() -> Result.failure(ChangePasswordExceptionState.ToastIsNotPasswordForm)
-                passwordChanged.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPasswordChecked)
-                password != passwordChanged -> Result.failure(ChangePasswordExceptionState.NotCoincidePassword)
-                else ->
-                    ownerChangePasswordRepository.changePasswordSms(
-                        phoneNumber = phoneNumber,
-                        password = password.toSHA256()
-                    ).map { ChangePasswordContinuationState.PasswordChangeFinished }
-            }
-        } catch (t: CancellationException) {
-            throw t
+    ): Result<ChangePasswordContinuationState> = try {
+        when {
+            phoneNumber.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullEmail)
+            password.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPassword)
+            password.isNotValidPassword() -> Result.failure(ChangePasswordExceptionState.ToastIsNotPasswordForm)
+            passwordChanged.isBlank() -> Result.failure(ChangePasswordExceptionState.ToastNullPasswordChecked)
+            password != passwordChanged -> Result.failure(ChangePasswordExceptionState.NotCoincidePassword)
+            else ->
+                ownerChangePasswordRepository.changePasswordSms(
+                    phoneNumber = phoneNumber,
+                    password = password.toSHA256()
+                ).map { ChangePasswordContinuationState.PasswordChangeFinished }
         }
+    } catch (t: CancellationException) {
+        throw t
     }
 }

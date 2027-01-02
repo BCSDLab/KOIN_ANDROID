@@ -7,7 +7,5 @@ import javax.inject.Inject
 class SearchClubsUseCase @Inject constructor(
     private val clubRepository: ClubRepository
 ) {
-    suspend operator fun invoke(query: String): Result<ClubSearch> {
-        return clubRepository.searchClubs(query)
-    }
+    suspend operator fun invoke(query: String): Result<ClubSearch> = clubRepository.searchClubs(query)
 }

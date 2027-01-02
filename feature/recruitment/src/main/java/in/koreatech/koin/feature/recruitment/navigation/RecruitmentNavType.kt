@@ -56,19 +56,13 @@ data class RecruitmentRoleArg(
 )
 
 val RecruitmentRoleArgListNavType = object : NavType<List<RecruitmentRoleArg>>(isNullableAllowed = false) {
-    override fun get(bundle: Bundle, key: String): List<RecruitmentRoleArg>? {
-        return bundle.getString(key)?.let { Json.decodeFromString(it) }
-    }
+    override fun get(bundle: Bundle, key: String): List<RecruitmentRoleArg>? = bundle.getString(key)?.let { Json.decodeFromString(it) }
 
-    override fun parseValue(value: String): List<RecruitmentRoleArg> {
-        return Json.decodeFromString(value)
-    }
+    override fun parseValue(value: String): List<RecruitmentRoleArg> = Json.decodeFromString(value)
 
     override fun put(bundle: Bundle, key: String, value: List<RecruitmentRoleArg>) {
         bundle.putString(key, Json.encodeToString(value))
     }
 
-    override fun serializeAsValue(value: List<RecruitmentRoleArg>): String {
-        return Json.encodeToString(value)
-    }
+    override fun serializeAsValue(value: List<RecruitmentRoleArg>): String = Json.encodeToString(value)
 }

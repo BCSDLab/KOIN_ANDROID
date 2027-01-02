@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetOwnerShopEventsUseCase @Inject constructor(
     private val storeRepository: OwnerShopRepository
 ) {
-    suspend operator fun invoke(shopId: Int): ShopEvents {
-        return storeRepository.getOwnerShopEvents(shopId)
-    }
+    suspend operator fun invoke(shopId: Int): ShopEvents = storeRepository.getOwnerShopEvents(shopId)
 }

@@ -31,9 +31,9 @@ class MainActivityViewModel @Inject constructor(
     private val checkBannerRefusalUseCase: CheckBannerRefusalUseCase,
     private val getNotificationsFlowUseCase: GetNotificationsFlowUseCase
 ) : BaseViewModel() {
-    private val _selectedPosition = MutableStateFlow(0)
-    private val _diningData = MutableStateFlow<List<Dining>>(listOf())
-    private val _selectedType = MutableStateFlow(DiningUtil.getCurrentType())
+    private val selectedPosition = MutableStateFlow(0)
+    private val diningData = MutableStateFlow<List<Dining>>(listOf())
+    private val selectedType = MutableStateFlow(DiningUtil.getCurrentType())
 
     private val _isBannerRefusal = MutableStateFlow<Boolean?>(null)
     val isBannerRefusal: StateFlow<Boolean?> get() = _isBannerRefusal
@@ -67,15 +67,15 @@ class MainActivityViewModel @Inject constructor(
     fun updateDining() {
         viewModelScope.launchWithLoading {
             getDiningUseCase(TimeUtil.dateFormatToYYMMDD(DiningUtil.getCurrentDate())).catch {
-                _diningData.value = listOf()
-                _isLoading.value = false
+                diningData.value = listOf()
+                mutableIsLoading.value = false
             }.collectLatest { result ->
                 if (result.isNotEmpty()) {
-                    _selectedType.value = DiningUtil.getCurrentType()
+                    selectedType.value = DiningUtil.getCurrentType()
                 }
-                _diningData.value = result.typeFilter(DiningUtil.getCurrentType()).arrange()
-                _selectedPosition.value = 0
-                _isLoading.value = false
+                diningData.value = result.typeFilter(DiningUtil.getCurrentType()).arrange()
+                selectedPosition.value = 0
+                mutableIsLoading.value = false
             }
         }
     }

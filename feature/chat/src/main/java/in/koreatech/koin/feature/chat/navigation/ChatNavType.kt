@@ -9,7 +9,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal sealed class ChatNavType {
+sealed class ChatNavType {
     @Serializable
     data class ChatList(val showBlockedMessage: Boolean = false) : ChatNavType()
 

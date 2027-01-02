@@ -20,41 +20,38 @@ class GetNotOperationFilteredDiningUseCase @Inject constructor(
     private val diningRepository: DiningRepository,
     private val coopShopRepository: CoopShopRepository
 ) {
-    operator fun invoke(date: String): Flow<List<DiningWithOperationTime>> =
-        combine(
-            diningRepository.getDining(date),
-            coopShopRepository.getCoopShopById(CoopShopType.Dining.id),
-            coopShopRepository.getCoopShopById(CoopShopType.NungSu.id)
-        ) { dining, diningCoopShop, nungSuCoopShop ->
-            map(dining, nungSuCoopShop, diningCoopShop)
-        }
-
-    private fun map(diningList: List<Dining>, nungsuCoopShop: CoopShop?, diningCoopShop: CoopShop?): List<DiningWithOperationTime> {
-        return diningList.filter { it.place != DiningPlace.Campus2.place && it.menu.first() != "미운영" }.map { dining ->
-            val coopShop = if (dining.place == DiningPlace.Nungsu.place) nungsuCoopShop else diningCoopShop
-            val dayTypes = getDayTypes(dining.date)
-            val koreanType = DiningUtil.getKoreanName(dining.type)
-            val timeInfo = dayTypes.firstNotNullOfOrNull { dayType -> coopShop?.opens?.find { it.dayOfWeek == dayType } }?.opensByDayType?.find { it.type == koreanType }
-
-            DiningWithOperationTime(
-                id = dining.id,
-                date = dining.date,
-                type = dining.type,
-                place = dining.place,
-                priceCard = dining.priceCard,
-                priceCash = dining.priceCash,
-                kcal = dining.kcal,
-                menu = dining.menu,
-                imageUrl = dining.imageUrl,
-                createdAt = dining.createdAt,
-                updatedAt = dining.updatedAt,
-                soldOutAt = dining.soldOutAt,
-                changedAt = dining.changedAt,
-                startTime = timeInfo?.openTime.orEmpty(),
-                endTime = timeInfo?.closeTime.orEmpty()
-            )
-        }.sortedBy { diningOrder[it.place] ?: Int.MAX_VALUE }
+    operator fun invoke(date: String): Flow<List<DiningWithOperationTime>> = combine(
+        diningRepository.getDining(date),
+        coopShopRepository.getCoopShopById(CoopShopType.Dining.id),
+        coopShopRepository.getCoopShopById(CoopShopType.NungSu.id)
+    ) { dining, diningCoopShop, nungSuCoopShop ->
+        map(dining, nungSuCoopShop, diningCoopShop)
     }
+
+    private fun map(diningList: List<Dining>, nungsuCoopShop: CoopShop?, diningCoopShop: CoopShop?): List<DiningWithOperationTime> = diningList.filter { it.place != DiningPlace.Campus2.place && it.menu.first() != "미운영" }.map { dining ->
+        val coopShop = if (dining.place == DiningPlace.Nungsu.place) nungsuCoopShop else diningCoopShop
+        val dayTypes = getDayTypes(dining.date)
+        val koreanType = DiningUtil.getKoreanName(dining.type)
+        val timeInfo = dayTypes.firstNotNullOfOrNull { dayType -> coopShop?.opens?.find { it.dayOfWeek == dayType } }?.opensByDayType?.find { it.type == koreanType }
+
+        DiningWithOperationTime(
+            id = dining.id,
+            date = dining.date,
+            type = dining.type,
+            place = dining.place,
+            priceCard = dining.priceCard,
+            priceCash = dining.priceCash,
+            kcal = dining.kcal,
+            menu = dining.menu,
+            imageUrl = dining.imageUrl,
+            createdAt = dining.createdAt,
+            updatedAt = dining.updatedAt,
+            soldOutAt = dining.soldOutAt,
+            changedAt = dining.changedAt,
+            startTime = timeInfo?.openTime.orEmpty(),
+            endTime = timeInfo?.closeTime.orEmpty()
+        )
+    }.sortedBy { diningOrder[it.place] ?: Int.MAX_VALUE }
 
     private fun getDayTypes(dateString: String): List<CoopShopDayType> {
         val localDate = LocalDate.parse(dateString, DateTimeFormatter.ISO_LOCAL_DATE)

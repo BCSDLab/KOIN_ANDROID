@@ -42,7 +42,8 @@ class CartAddViewModel @Inject constructor(
     private val addCartItemUseCase: AddCartItemUseCase,
     private val resetCartUseCase: ResetCartUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<CartAddState, CartAddSideEffect> {
+) : ViewModel(),
+    ContainerHost<CartAddState, CartAddSideEffect> {
     override val container = container<CartAddState, CartAddSideEffect>(CartAddState()) {
         val orderableShopId = savedStateHandle.get<Int>(ORDERABLE_SHOP_ID)
         val orderableShopMenuId = savedStateHandle.get<Int>(ORDERABLE_SHOP_MENU_ID)

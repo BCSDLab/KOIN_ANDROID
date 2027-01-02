@@ -15,18 +15,16 @@ class OwnerVerificationCodeUseCase @Inject constructor(
     suspend operator fun invoke(
         phoneNumber: String,
         verificationCode: String
-    ): Pair<Unit?, ErrorHandler?> {
-        return try {
-            val authToken =
-                ownerVerificationCodeRepository.verifySmsCode(
-                    phoneNumber,
-                    verificationCode
-                )
-            tokenRepository.saveOwnerAccessToken(authToken.token)
-            Result.success(SignupContinuationState.SignupCheckComplete)
-            Unit to null
-        } catch (t: Throwable) {
-            null to ownerErrorHandler.handleVerifySmsCodeError(t)
-        }
+    ): Pair<Unit?, ErrorHandler?> = try {
+        val authToken =
+            ownerVerificationCodeRepository.verifySmsCode(
+                phoneNumber,
+                verificationCode
+            )
+        tokenRepository.saveOwnerAccessToken(authToken.token)
+        Result.success(SignupContinuationState.SignupCheckComplete)
+        Unit to null
+    } catch (t: Throwable) {
+        null to ownerErrorHandler.handleVerifySmsCodeError(t)
     }
 }

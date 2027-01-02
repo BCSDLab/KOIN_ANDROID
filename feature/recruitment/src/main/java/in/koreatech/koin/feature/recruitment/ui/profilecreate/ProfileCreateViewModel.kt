@@ -37,7 +37,8 @@ class ProfileCreateViewModel @Inject constructor(
     private val updateStudentAcademicInfoUseCase: UpdateStudentAcademicInfoUseCase,
     private val getUserInfoUseCase: GetUserInfoUseCase,
     private val getDeptNamesUseCase: GetDeptNamesUseCase
-) : ViewModel(), ContainerHost<ProfileCreateState, ProfileCreateSideEffect> {
+) : ViewModel(),
+    ContainerHost<ProfileCreateState, ProfileCreateSideEffect> {
 
     private val arguments = savedStateHandle.toRoute<RecruitmentNavType.ProfileCreate>()
 

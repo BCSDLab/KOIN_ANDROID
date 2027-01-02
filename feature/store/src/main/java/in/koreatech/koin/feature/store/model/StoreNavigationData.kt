@@ -13,19 +13,13 @@ data class StoreNavigationData(
 )
 
 val StoreNavigationDataType = object : NavType<StoreNavigationData>(isNullableAllowed = false) {
-    override fun get(bundle: Bundle, key: String): StoreNavigationData? {
-        return bundle.getString(key)?.let { Json.decodeFromString(it) }
-    }
+    override fun get(bundle: Bundle, key: String): StoreNavigationData? = bundle.getString(key)?.let { Json.decodeFromString(it) }
 
-    override fun parseValue(value: String): StoreNavigationData {
-        return Json.decodeFromString(value)
-    }
+    override fun parseValue(value: String): StoreNavigationData = Json.decodeFromString(value)
 
     override fun put(bundle: Bundle, key: String, value: StoreNavigationData) {
         bundle.putString(key, Json.encodeToString(StoreNavigationData.serializer(), value))
     }
 
-    override fun serializeAsValue(value: StoreNavigationData): String {
-        return Json.encodeToString(StoreNavigationData.serializer(), value)
-    }
+    override fun serializeAsValue(value: StoreNavigationData): String = Json.encodeToString(StoreNavigationData.serializer(), value)
 }

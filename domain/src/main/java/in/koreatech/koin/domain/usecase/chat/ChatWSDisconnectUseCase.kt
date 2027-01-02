@@ -6,7 +6,5 @@ import javax.inject.Inject
 class ChatWSDisconnectUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(): Result<Unit> {
-        return chatRepository.disconnectWS()
-    }
+    suspend operator fun invoke(): Result<Unit> = chatRepository.disconnectWS()
 }

@@ -36,7 +36,8 @@ class SignUpStudentViewModel @Inject constructor(
     private val checkLoginIdDuplicateUseCase: CheckLoginIdDuplicateUseCase,
     private val checkEmailDuplicateUseCase: CheckEmailDuplicateUseCase,
     private val getDeptNamesUseCase: GetDeptNamesUseCase
-) : ViewModel(), ContainerHost<SignUpStudentState, SignUpStudentSideEffect> {
+) : ViewModel(),
+    ContainerHost<SignUpStudentState, SignUpStudentSideEffect> {
     private val sessionId: String = checkNotNull(savedStateHandle.get<String>(SESSION_ID))
 
     override val container = container<SignUpStudentState, SignUpStudentSideEffect>(SignUpStudentState(), savedStateHandle) {

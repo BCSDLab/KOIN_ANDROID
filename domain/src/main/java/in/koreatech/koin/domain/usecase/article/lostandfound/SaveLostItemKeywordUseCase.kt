@@ -8,6 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class SaveLostItemKeywordUseCase @Inject constructor(
     private val articleRepository: ArticleRepository
 ) {
-    operator fun invoke(keyword: String): Flow<Unit> =
-        articleRepository.saveKeyword(KeywordType.LOST_ITEM, keyword)
+    operator fun invoke(keyword: String): Flow<Unit> = articleRepository.saveKeyword(KeywordType.LOST_ITEM, keyword)
 }

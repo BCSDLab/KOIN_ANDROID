@@ -71,11 +71,9 @@ class KoinNavigationDrawerViewModel @Inject constructor(
             }
     }
 
-    fun getSignUpSessionId(): String {
-        return getSessionIdUseCase(
-            sessionName = "sign_up",
-            isLoggedIn = false,
-            shouldExpireOtherSessions = true
-        )
-    }
+    fun getSignUpSessionId(): String = getSessionIdUseCase(
+        sessionName = "sign_up",
+        isLoggedIn = false,
+        shouldExpireOtherSessions = true
+    )
 }

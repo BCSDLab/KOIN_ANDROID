@@ -8,9 +8,7 @@ import javax.inject.Inject
 class GetStoreWithMenuUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(storeId: Int): Result<StoreWithMenu> {
-        return suspendRunCatching {
-            storeRepository.getStoreWithMenu(storeId)
-        }
+    suspend operator fun invoke(storeId: Int): Result<StoreWithMenu> = suspendRunCatching {
+        storeRepository.getStoreWithMenu(storeId)
     }
 }

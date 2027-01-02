@@ -19,17 +19,15 @@ class CategoryFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                RebrandKoinTheme {
-                    CategoryScreen(
-                        navigateToNotification = {
-                            findNavController().navigate(R.id.action_category_to_notification)
-                        }
-                    )
-                }
+    ): View = ComposeView(requireContext()).apply {
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        setContent {
+            RebrandKoinTheme {
+                CategoryScreen(
+                    navigateToNotification = {
+                        findNavController().navigate(R.id.action_category_to_notification)
+                    }
+                )
             }
         }
     }

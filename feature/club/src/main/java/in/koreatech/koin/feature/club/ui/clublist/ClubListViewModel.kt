@@ -33,7 +33,8 @@ class ClubListViewModel @Inject constructor(
     private val setClubLikeUseCase: SetClubLikeUseCase,
     private val cancelClubLikeUseCase: CancelClubLikeUseCase,
     private val searchClubsUseCase: SearchClubsUseCase
-) : ViewModel(), ContainerHost<ClubListState, ClubListSideEffect> {
+) : ViewModel(),
+    ContainerHost<ClubListState, ClubListSideEffect> {
     override val container =
         container<ClubListState, ClubListSideEffect>(ClubListState(), savedStateHandle) {
             val categoryId = savedStateHandle.get<Int?>(CATEGORY_ID)

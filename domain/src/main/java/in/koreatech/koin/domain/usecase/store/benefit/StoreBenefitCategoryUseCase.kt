@@ -7,8 +7,7 @@ import javax.inject.Inject
 class StoreBenefitCategoryUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(): Result<BenefitCategoryList> =
-        runCatching {
-            storeRepository.getStoreBenefitCategories()
-        }
+    suspend operator fun invoke(): Result<BenefitCategoryList> = runCatching {
+        storeRepository.getStoreBenefitCategories()
+    }
 }

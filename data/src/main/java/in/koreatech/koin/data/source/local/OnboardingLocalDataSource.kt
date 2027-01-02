@@ -13,13 +13,11 @@ import kotlinx.coroutines.flow.map
 class OnboardingLocalDataSource @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
-    suspend fun getShouldOnboarding(onboardingType: String): Boolean {
-        return dataStore.data.catch {
-            emit(emptyPreferences())
-        }.map { preferences ->
-            preferences[booleanPreferencesKey(onboardingType)]
-        }.firstOrNull() ?: true
-    }
+    suspend fun getShouldOnboarding(onboardingType: String): Boolean = dataStore.data.catch {
+        emit(emptyPreferences())
+    }.map { preferences ->
+        preferences[booleanPreferencesKey(onboardingType)]
+    }.firstOrNull() ?: true
 
     suspend fun updateShouldOnboarding(
         onboardingType: String,
@@ -30,10 +28,9 @@ class OnboardingLocalDataSource @Inject constructor(
         }
     }
 
-    fun getShouldOnboardingFlow(onboardingType: String) =
-        dataStore.data.catch {
-            emit(emptyPreferences())
-        }.map { preferences ->
-            preferences[booleanPreferencesKey(onboardingType)] ?: true
-        }
+    fun getShouldOnboardingFlow(onboardingType: String) = dataStore.data.catch {
+        emit(emptyPreferences())
+    }.map { preferences ->
+        preferences[booleanPreferencesKey(onboardingType)] ?: true
+    }
 }

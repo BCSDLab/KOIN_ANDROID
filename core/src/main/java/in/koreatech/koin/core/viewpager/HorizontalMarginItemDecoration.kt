@@ -9,8 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 class HorizontalMarginItemDecoration(
     context: Context,
     @DimenRes horizontalMarginInDp: Int
-) :
-    RecyclerView.ItemDecoration() {
+) : RecyclerView.ItemDecoration() {
     private val horizontalMarginInPx: Int =
         context.resources.getDimension(horizontalMarginInDp).toInt()
 

@@ -42,43 +42,37 @@ class VersionLocalDataSource @Inject constructor(
         }
     }
 
-    suspend fun getLatestVersionCode(): Int? {
-        return dataStore.data
-            .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
-            .map { pref ->
-                pref[KEY_LATEST_VERSION_CODE]
-            }.firstOrNull()
-    }
+    suspend fun getLatestVersionCode(): Int? = dataStore.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { pref ->
+            pref[KEY_LATEST_VERSION_CODE]
+        }.firstOrNull()
 
-    suspend fun getLatestVersionName(): String? {
-        return dataStore.data
-            .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
-            .map { pref ->
-                pref[KEY_LATEST_VERSION_NAME]
-            }.firstOrNull()
-    }
+    suspend fun getLatestVersionName(): String? = dataStore.data
+        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { pref ->
+            pref[KEY_LATEST_VERSION_NAME]
+        }.firstOrNull()
 
     // 이후 버전 코드가 2^31 이상이 되는 경우 개선
     @Suppress("DEPRECATION")
-    fun getCurrentVersionCode(): Int? =
-        try {
-            applicationContext.packageManager.getPackageInfo(
-                applicationContext.packageName,
-                0
-            ).versionCode
-        } catch (e: Exception) {
-            null
-        }
+    fun getCurrentVersionCode(): Int? = try {
+        applicationContext.packageManager.getPackageInfo(
+            applicationContext.packageName,
+            0
+        ).versionCode
+    } catch (e: Exception) {
+        null
+    }
 
-    fun getCurrentVersionName(): String? =
-        try {
-            applicationContext.packageManager.getPackageInfo(
-                applicationContext.packageName,
-                0
-            ).versionName
-        } catch (e: Exception) {
-            null
-        }
+    fun getCurrentVersionName(): String? = try {
+        applicationContext.packageManager.getPackageInfo(
+            applicationContext.packageName,
+            0
+        ).versionName
+    } catch (e: Exception) {
+        null
+    }
 
     private companion object {
         const val PREF_NAME = "PREF_VERSION"

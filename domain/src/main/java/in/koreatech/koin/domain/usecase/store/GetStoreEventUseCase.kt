@@ -7,7 +7,5 @@ import javax.inject.Inject
 class GetStoreEventUseCase @Inject constructor(
     private val storeRepository: StoreRepository
 ) {
-    suspend operator fun invoke(): List<StoreEvent> {
-        return storeRepository.getStoreEvents()
-    }
+    suspend operator fun invoke(): List<StoreEvent> = storeRepository.getStoreEvents()
 }

@@ -7,14 +7,12 @@ import javax.inject.Inject
 class SendAuthSmsCodeUseCase @Inject constructor(
     private val ownerChangePasswordRepository: OwnerChangePasswordRepository
 ) {
-    suspend operator fun invoke(phoneNumber: String): Result<ChangePasswordContinuationState> {
-        return try {
-            ownerChangePasswordRepository.requestSmsVerification(
-                phoneNumber = phoneNumber
-            )
-            Result.success(ChangePasswordContinuationState.AuthCodeSent)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+    suspend operator fun invoke(phoneNumber: String): Result<ChangePasswordContinuationState> = try {
+        ownerChangePasswordRepository.requestSmsVerification(
+            phoneNumber = phoneNumber
+        )
+        Result.success(ChangePasswordContinuationState.AuthCodeSent)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 }

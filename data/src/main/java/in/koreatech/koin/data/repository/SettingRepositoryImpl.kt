@@ -10,9 +10,7 @@ class SettingRepositoryImpl @Inject constructor(
     private val settingLocalDataSource: SettingLocalDataSource,
     private val appLanguageLocalDataSource: AppLanguageLocalDataSource
 ) : SettingRepository {
-    override suspend fun getDeveloperSettingValue(key: String): Boolean {
-        return settingLocalDataSource.getDeveloperSettingValue(key)
-    }
+    override suspend fun getDeveloperSettingValue(key: String): Boolean = settingLocalDataSource.getDeveloperSettingValue(key)
 
     override suspend fun setDeveloperSettingValue(key: String, value: Boolean) {
         settingLocalDataSource.setDeveloperSettingValue(key, value)

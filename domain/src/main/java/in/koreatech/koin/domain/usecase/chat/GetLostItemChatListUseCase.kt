@@ -8,6 +8,5 @@ import kotlinx.coroutines.flow.Flow
 class GetLostItemChatListUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    operator fun invoke(): Flow<List<ChatRoomInfo>> =
-        chatRepository.getLostItemChatRoomList()
+    operator fun invoke(): Flow<List<ChatRoomInfo>> = chatRepository.getLostItemChatRoomList()
 }

@@ -7,6 +7,5 @@ import javax.inject.Inject
 class GetLocalTimetableLecturesUseCase @Inject constructor(
     private val timetableRepository: TimetableRepository
 ) {
-    suspend operator fun invoke(semester: String): Result<TimetableLectures> =
-        timetableRepository.getTimetableLectures(semester)
+    suspend operator fun invoke(semester: String): Result<TimetableLectures> = timetableRepository.getTimetableLectures(semester)
 }

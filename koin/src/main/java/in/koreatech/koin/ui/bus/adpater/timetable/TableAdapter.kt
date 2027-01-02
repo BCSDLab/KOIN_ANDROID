@@ -8,8 +8,7 @@ import `in`.koreatech.koin.ui.bus.adpater.timetable.viewholder.TableFooterViewHo
 import `in`.koreatech.koin.ui.bus.adpater.timetable.viewholder.TableHeaderViewHolder
 import `in`.koreatech.koin.ui.bus.adpater.timetable.viewholder.TableItemViewHolder
 
-abstract class TableAdapter<T>(itemCallback: ItemCallback<T>) :
-    ListAdapter<T, ViewHolder>(itemCallback) {
+abstract class TableAdapter<T>(itemCallback: ItemCallback<T>) : ListAdapter<T, ViewHolder>(itemCallback) {
     private var updatedAt: String? = null
 
     override fun getItemViewType(position: Int) = when (position) {
@@ -18,13 +17,11 @@ abstract class TableAdapter<T>(itemCallback: ItemCallback<T>) :
         else -> ITEM
     }
 
-    final override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        return when (viewType) {
-            HEADER -> onCreateHeaderViewHolder(parent)
-            ITEM -> onCreateItemViewHolder(parent)
-            FOOTER -> onCreateFooterViewHolder(parent)
-            else -> throw IllegalArgumentException("Wrong viewtype")
-        }
+    final override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder = when (viewType) {
+        HEADER -> onCreateHeaderViewHolder(parent)
+        ITEM -> onCreateItemViewHolder(parent)
+        FOOTER -> onCreateFooterViewHolder(parent)
+        else -> throw IllegalArgumentException("Wrong viewtype")
     }
 
     final override fun onBindViewHolder(holder: ViewHolder, position: Int) {

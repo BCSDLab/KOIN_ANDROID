@@ -10,12 +10,11 @@ data class ArticleLostAndFoundPaginationResponse(
     @SerializedName("total_page") val totalPage: Int,
     @SerializedName("current_page") val currentPage: Int
 ) {
-    fun toArticleLostAndFoundPagination() =
-        ArticleLostAndFoundPagination(
-            articleLostAndFoundHeader = articles.map { it.toArticleLostAndFoundHeader() },
-            totalCount = totalCount,
-            currentCount = currentCount,
-            totalPage = totalPage,
-            currentPage = currentPage
-        )
+    fun toArticleLostAndFoundPagination() = ArticleLostAndFoundPagination(
+        articleLostAndFoundHeader = articles.map { it.toArticleLostAndFoundHeader() },
+        totalCount = totalCount,
+        currentCount = currentCount,
+        totalPage = totalPage,
+        currentPage = currentPage
+    )
 }

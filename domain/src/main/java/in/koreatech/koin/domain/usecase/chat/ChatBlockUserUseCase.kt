@@ -10,7 +10,5 @@ class ChatBlockUserUseCase @Inject constructor(
     suspend operator fun invoke(
         articleId: Int,
         chatRoomId: Int
-    ): Result<Unit> {
-        return chatRepository.blockUser(articleId, chatRoomId)
-    }
+    ): Result<Unit> = chatRepository.blockUser(articleId, chatRoomId)
 }

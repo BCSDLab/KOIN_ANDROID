@@ -8,10 +8,9 @@ data class ShuttleTimetableRouteInfoResponse(
     @SerializedName("detail") val detail: String?,
     @SerializedName("arrival_time") val arrivalTimes: List<String?>?
 ) {
-    fun toShuttleTimetableRouteInfo() =
-        ShuttleTimetableRouteInfo(
-            name = name.orEmpty(),
-            detail = detail.orEmpty(),
-            arrivalTimes = arrivalTimes?.map { it.orEmpty() }.orEmpty()
-        )
+    fun toShuttleTimetableRouteInfo() = ShuttleTimetableRouteInfo(
+        name = name.orEmpty(),
+        detail = detail.orEmpty(),
+        arrivalTimes = arrivalTimes?.map { it.orEmpty() }.orEmpty()
+    )
 }

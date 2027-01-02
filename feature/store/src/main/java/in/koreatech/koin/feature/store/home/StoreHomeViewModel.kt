@@ -35,7 +35,8 @@ class StoreHomeViewModel @Inject constructor(
     private val getOrderableShopsUseCase: GetOrderableShopsUseCase,
     private val getOrderInProgressUseCase: GetOrderInProgressUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<StoreHomeState, StoreHomeSideEffect> {
+) : ViewModel(),
+    ContainerHost<StoreHomeState, StoreHomeSideEffect> {
     override val container = container<StoreHomeState, StoreHomeSideEffect>(StoreHomeState())
 
     init {

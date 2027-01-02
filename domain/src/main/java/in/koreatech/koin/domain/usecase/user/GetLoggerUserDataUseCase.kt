@@ -11,14 +11,13 @@ import kotlinx.coroutines.flow.map
 class GetLoggerUserDataUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    operator fun invoke(): Flow<LoggerUserData> =
-        userRepository.getUserInfoFlow().map {
-            it.toLoggerUserData() ?: LoggerUserData(
-                userId = "",
-                gender = "",
-                major = ""
-            )
-        }
+    operator fun invoke(): Flow<LoggerUserData> = userRepository.getUserInfoFlow().map {
+        it.toLoggerUserData() ?: LoggerUserData(
+            userId = "",
+            gender = "",
+            major = ""
+        )
+    }
 }
 
 /**
@@ -26,38 +25,37 @@ class GetLoggerUserDataUseCase @Inject constructor(
  *
  * @See LoggerUserData
  */
-private fun User.toLoggerUserData(): LoggerUserData? =
-    when (this) {
-        is User.Anonymous -> null
-        is User.Student -> {
-            val id_prefix = studentNumber?.substring(0..5) ?: "anonymous"
-            val id_postfix = id
+private fun User.toLoggerUserData(): LoggerUserData? = when (this) {
+    is User.Anonymous -> null
+    is User.Student -> {
+        val id_prefix = studentNumber?.substring(0..5) ?: "anonymous"
+        val id_postfix = id
 
-            LoggerUserData(
-                userId = "${id_prefix}_${id_postfix}",
-                gender =
-                when (gender) {
-                    is Gender.Man -> "0"
-                    is Gender.Woman -> "1"
-                    is Gender.Unknown -> ""
-                },
-                major = major ?: ""
-            )
-        }
-
-        is User.General -> {
-            val id_prefix = "anonymous"
-            val id_postfix = id
-
-            LoggerUserData(
-                userId = "${id_prefix}_${id_postfix}",
-                gender =
-                when (gender) {
-                    is Gender.Man -> "0"
-                    is Gender.Woman -> "1"
-                    is Gender.Unknown -> ""
-                },
-                major = ""
-            )
-        }
+        LoggerUserData(
+            userId = "${id_prefix}_${id_postfix}",
+            gender =
+            when (gender) {
+                is Gender.Man -> "0"
+                is Gender.Woman -> "1"
+                is Gender.Unknown -> ""
+            },
+            major = major ?: ""
+        )
     }
+
+    is User.General -> {
+        val id_prefix = "anonymous"
+        val id_postfix = id
+
+        LoggerUserData(
+            userId = "${id_prefix}_${id_postfix}",
+            gender =
+            when (gender) {
+                is Gender.Man -> "0"
+                is Gender.Woman -> "1"
+                is Gender.Unknown -> ""
+            },
+            major = ""
+        )
+    }
+}

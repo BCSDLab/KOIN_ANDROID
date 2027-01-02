@@ -220,88 +220,86 @@ enum class BannerCategory {
 @Stable
 fun koinStoreBannerItemColors(
     bannerCategory: BannerCategory
-): KoinStoreBannerItemColor {
-    return when (bannerCategory) {
-        BannerCategory.CHICKEN -> KoinStoreBannerItemColor(
-            backgroundColor = KoinTheme.colors.primary200,
-            textColor = Color(0xFF1767C2),
-            storeNameColor = RebrandKoinTheme.colors.neutral0,
-            chipBackgroundColor = Color(0xFF1767C2),
-            chipTextColor = RebrandKoinTheme.colors.warning500
-        )
+): KoinStoreBannerItemColor = when (bannerCategory) {
+    BannerCategory.CHICKEN -> KoinStoreBannerItemColor(
+        backgroundColor = KoinTheme.colors.primary200,
+        textColor = Color(0xFF1767C2),
+        storeNameColor = RebrandKoinTheme.colors.neutral0,
+        chipBackgroundColor = Color(0xFF1767C2),
+        chipTextColor = RebrandKoinTheme.colors.warning500
+    )
 
-        BannerCategory.BBQ -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFF6B8E23),
-            textColor = Color(0xFFFFF3B0),
-            storeNameColor = RebrandKoinTheme.colors.neutral700,
-            chipBackgroundColor = Color(0xFFFFF3B0),
-            chipTextColor = RebrandKoinTheme.colors.neutral800
-        )
+    BannerCategory.BBQ -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFF6B8E23),
+        textColor = Color(0xFFFFF3B0),
+        storeNameColor = RebrandKoinTheme.colors.neutral700,
+        chipBackgroundColor = Color(0xFFFFF3B0),
+        chipTextColor = RebrandKoinTheme.colors.neutral800
+    )
 
-        BannerCategory.PIZZA -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFFF64538),
-            textColor = Color(0xFF7BE0AD),
-            storeNameColor = RebrandKoinTheme.colors.neutral0,
-            chipBackgroundColor = Color(0xFF7BE0AD),
-            chipTextColor = Color(0xFFF1FFF8)
-        )
+    BannerCategory.PIZZA -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFFF64538),
+        textColor = Color(0xFF7BE0AD),
+        storeNameColor = RebrandKoinTheme.colors.neutral0,
+        chipBackgroundColor = Color(0xFF7BE0AD),
+        chipTextColor = Color(0xFFF1FFF8)
+    )
 
-        BannerCategory.KOREAN -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFF7B2D26),
-            textColor = Color(0xFFFFD6BA),
-            storeNameColor = Color(0xFFF5E6DE),
-            chipBackgroundColor = Color(0xFFFFD6BA),
-            chipTextColor = RebrandKoinTheme.colors.neutral800
-        )
+    BannerCategory.KOREAN -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFF7B2D26),
+        textColor = Color(0xFFFFD6BA),
+        storeNameColor = Color(0xFFF5E6DE),
+        chipBackgroundColor = Color(0xFFFFD6BA),
+        chipTextColor = RebrandKoinTheme.colors.neutral800
+    )
 
-        BannerCategory.LUNCHBOX -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFFB5E61D),
-            textColor = Color(0xFF2F2F2F),
-            storeNameColor = RebrandKoinTheme.colors.neutral0,
-            chipBackgroundColor = Color(0xFF2F2F2F),
-            chipTextColor = RebrandKoinTheme.colors.warning500
-        )
+    BannerCategory.LUNCHBOX -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFFB5E61D),
+        textColor = Color(0xFF2F2F2F),
+        storeNameColor = RebrandKoinTheme.colors.neutral0,
+        chipBackgroundColor = Color(0xFF2F2F2F),
+        chipTextColor = RebrandKoinTheme.colors.warning500
+    )
 
-        BannerCategory.PUB -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFF2C1E14),
-            textColor = Color(0xFFF4A261),
-            storeNameColor = Color(0xFFF5E6DE),
-            chipBackgroundColor = Color(0xFFF4A261),
-            chipTextColor = RebrandKoinTheme.colors.neutral800
-        )
+    BannerCategory.PUB -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFF2C1E14),
+        textColor = Color(0xFFF4A261),
+        storeNameColor = Color(0xFFF5E6DE),
+        chipBackgroundColor = Color(0xFFF4A261),
+        chipTextColor = RebrandKoinTheme.colors.neutral800
+    )
 
-        BannerCategory.JOKBAL -> KoinStoreBannerItemColor(
-            backgroundColor = RebrandKoinTheme.colors.warning500,
-            textColor = Color(0xFFFB714C),
-            storeNameColor = RebrandKoinTheme.colors.neutral0,
-            chipBackgroundColor = Color(0xFFFB714C),
-            chipTextColor = RebrandKoinTheme.colors.warning500
-        )
+    BannerCategory.JOKBAL -> KoinStoreBannerItemColor(
+        backgroundColor = RebrandKoinTheme.colors.warning500,
+        textColor = Color(0xFFFB714C),
+        storeNameColor = RebrandKoinTheme.colors.neutral0,
+        chipBackgroundColor = Color(0xFFFB714C),
+        chipTextColor = RebrandKoinTheme.colors.warning500
+    )
 
-        BannerCategory.CAFE -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFFFFC9B9),
-            textColor = Color(0xFF8FB996),
-            storeNameColor = RebrandKoinTheme.colors.neutral0,
-            chipBackgroundColor = Color(0xFF8FB996),
-            chipTextColor = Color(0xFF3A3A3A)
-        )
+    BannerCategory.CAFE -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFFFFC9B9),
+        textColor = Color(0xFF8FB996),
+        storeNameColor = RebrandKoinTheme.colors.neutral0,
+        chipBackgroundColor = Color(0xFF8FB996),
+        chipTextColor = Color(0xFF3A3A3A)
+    )
 
-        BannerCategory.CHINESE -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFFF0E5D8),
-            textColor = Color(0xFF2A6F4E),
-            storeNameColor = RebrandKoinTheme.colors.neutral700,
-            chipBackgroundColor = Color(0xFF2A6F4E),
-            chipTextColor = RebrandKoinTheme.colors.warning500
-        )
+    BannerCategory.CHINESE -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFFF0E5D8),
+        textColor = Color(0xFF2A6F4E),
+        storeNameColor = RebrandKoinTheme.colors.neutral700,
+        chipBackgroundColor = Color(0xFF2A6F4E),
+        chipTextColor = RebrandKoinTheme.colors.warning500
+    )
 
-        BannerCategory.VAN -> KoinStoreBannerItemColor(
-            backgroundColor = Color(0xFFF3F4F6),
-            textColor = Color(0xFF219EBC),
-            storeNameColor = Color(0xFF73737C),
-            chipBackgroundColor = Color(0xFF219EBC),
-            chipTextColor = Color(0xFF3A3A3A)
-        )
-    }
+    BannerCategory.VAN -> KoinStoreBannerItemColor(
+        backgroundColor = Color(0xFFF3F4F6),
+        textColor = Color(0xFF219EBC),
+        storeNameColor = Color(0xFF73737C),
+        chipBackgroundColor = Color(0xFF219EBC),
+        chipTextColor = Color(0xFF3A3A3A)
+    )
 }
 
 @Immutable

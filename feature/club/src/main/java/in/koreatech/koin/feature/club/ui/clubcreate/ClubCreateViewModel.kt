@@ -22,7 +22,8 @@ class ClubCreateViewModel @Inject constructor(
     private val getUserStatusUseCase: GetUserStatusUseCase,
     private val createClubUseCase: CreateClubUseCase,
     private val uploadImageUseCase: UploadImageUseCase
-) : ViewModel(), ContainerHost<ClubCreateState, ClubCreateSideEffect> {
+) : ViewModel(),
+    ContainerHost<ClubCreateState, ClubCreateSideEffect> {
     override val container = container<ClubCreateState, ClubCreateSideEffect>(ClubCreateState())
 
     init {

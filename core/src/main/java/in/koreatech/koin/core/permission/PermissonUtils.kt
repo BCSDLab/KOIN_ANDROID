@@ -13,9 +13,9 @@ private val NOTIFICATION_REQUIRED_PERMISSION =
         }
     }.toTypedArray()
 
-fun Context.checkNotificationPermission() =
-    NOTIFICATION_REQUIRED_PERMISSION.all {
-        ContextCompat.checkSelfPermission(
-            this, it
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+fun Context.checkNotificationPermission() = NOTIFICATION_REQUIRED_PERMISSION.all {
+    ContextCompat.checkSelfPermission(
+        this,
+        it
+    ) == PackageManager.PERMISSION_GRANTED
+}

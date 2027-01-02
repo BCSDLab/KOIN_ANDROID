@@ -13,9 +13,7 @@ class GetMarketPreSignedUrlUseCase @Inject constructor(
         contentLength: Long,
         contentType: String,
         fileName: String
-    ): Result<Pair<String, String>> {
-        return withContext(coroutineDispatcher) {
-            uploadUrlRepository.getUploadMarketUrlResult(contentLength, contentType, fileName)
-        }
+    ): Result<Pair<String, String>> = withContext(coroutineDispatcher) {
+        uploadUrlRepository.getUploadMarketUrlResult(contentLength, contentType, fileName)
     }
 }

@@ -35,32 +35,28 @@ data class ArticleResponse(
     @SerializedName("attachments") val attachments: List<AttachmentResponse>?,
     @SerializedName("url") val url: String?
 ) {
-    fun toArticleHeader() =
-        ArticleHeader(
-            id = id ?: 0,
-            boardId = boardId ?: 0,
-            title = title ?: "",
-            author = author ?: "",
-            viewCount = viewCount ?: 0,
-            registeredAt = registeredAt ?: "",
-            updatedAt = updatedAt ?: ""
-        )
+    fun toArticleHeader() = ArticleHeader(
+        id = id ?: 0,
+        boardId = boardId ?: 0,
+        title = title ?: "",
+        author = author ?: "",
+        viewCount = viewCount ?: 0,
+        registeredAt = registeredAt ?: "",
+        updatedAt = updatedAt ?: ""
+    )
 
-    fun toArticle() =
-        Article(
-            header = toArticleHeader(),
-            aiSummary = null,
-            content = content ?: "",
-            prevArticleId = prevArticleId,
-            nextArticleId = nextArticleId,
-            attachments = attachments?.map { it.toAttachment() } ?: listOf(),
-            url = url ?: ""
-        )
+    fun toArticle() = Article(
+        header = toArticleHeader(),
+        aiSummary = null,
+        content = content ?: "",
+        prevArticleId = prevArticleId,
+        nextArticleId = nextArticleId,
+        attachments = attachments?.map { it.toAttachment() } ?: listOf(),
+        url = url ?: ""
+    )
 }
 
-fun Document.toHtmlModel(): HtmlModel {
-    return this.body().toHtmlModel(mapOf(CssAttribute.DEFAULT_FONT_SIZE to "12px"))
-}
+fun Document.toHtmlModel(): HtmlModel = this.body().toHtmlModel(mapOf(CssAttribute.DEFAULT_FONT_SIZE to "12px"))
 
 fun Node.toHtmlModel(parentStyles: Map<CssAttribute, String>): HtmlModel {
     val selfAttributes = mutableMapOf<HtmlAttribute, String>()

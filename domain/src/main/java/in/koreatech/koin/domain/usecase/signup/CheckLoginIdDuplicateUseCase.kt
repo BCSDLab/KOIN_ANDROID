@@ -6,7 +6,5 @@ import javax.inject.Inject
 class CheckLoginIdDuplicateUseCase @Inject constructor(
     private val signupRepository: SignupRepository
 ) {
-    suspend operator fun invoke(userId: String): Result<Unit> {
-        return signupRepository.isLoginIdDuplicated(userId)
-    }
+    suspend operator fun invoke(userId: String): Result<Unit> = signupRepository.isLoginIdDuplicated(userId)
 }

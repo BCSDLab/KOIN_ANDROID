@@ -7,6 +7,5 @@ import javax.inject.Inject
 class GetLostItemChatRoomUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(articleId: Int, chatRoomId: Int?): Result<ChatRoomInfo> =
-        chatRepository.getLostItemChatRoom(articleId, chatRoomId)
+    suspend operator fun invoke(articleId: Int, chatRoomId: Int?): Result<ChatRoomInfo> = chatRepository.getLostItemChatRoom(articleId, chatRoomId)
 }

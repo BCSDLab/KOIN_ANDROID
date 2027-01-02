@@ -19,13 +19,11 @@ class DiningRepositoryImpl @Inject constructor(
     private val diningRemoteDataSource: DiningRemoteDataSource,
     private val diningLocalDataSource: DiningLocalDataSource
 ) : DiningRepository {
-    override fun getDining(date: String): Flow<List<Dining>> {
-        return diningLocalDataSource.observeDining(date)
-            .map { dining -> dining.map { it.toDining() } }
-            .onStart {
-                fetchDining(date)
-            }
-    }
+    override fun getDining(date: String): Flow<List<Dining>> = diningLocalDataSource.observeDining(date)
+        .map { dining -> dining.map { it.toDining() } }
+        .onStart {
+            fetchDining(date)
+        }
 
     override suspend fun fetchDining(date: String): Result<Unit> = suspendRunCatching {
         val dining = diningRemoteDataSource.getDining(date).map(DiningResponse::toDining)

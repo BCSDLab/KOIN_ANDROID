@@ -17,128 +17,116 @@ import retrofit2.HttpException
 class OwnerChangePasswordRepositoryImpl @Inject constructor(
     private val ownerRemoteDataSource: OwnerRemoteDataSource
 ) : OwnerChangePasswordRepository {
-    override suspend fun requestEmailVerification(email: String): Result<Unit> {
-        return try {
-            ownerRemoteDataSource.changePasswordVerificationEmail(
-                OwnerVerificationEmailRequest(
-                    address = email
-                )
+    override suspend fun requestEmailVerification(email: String): Result<Unit> = try {
+        ownerRemoteDataSource.changePasswordVerificationEmail(
+            OwnerVerificationEmailRequest(
+                address = email
             )
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            e.httpExceptionMapper()
-        } catch (t: CancellationException) {
-            throw t
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+        )
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        e.httpExceptionMapper()
+    } catch (t: CancellationException) {
+        throw t
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     override suspend fun authenticateCode(
         email: String,
         authCode: String
-    ): Result<Unit> {
-        return try {
-            ownerRemoteDataSource.changePasswordVerificationCode(
-                OwnerVerificationCodeRequest(
-                    address = email,
-                    certificationCode = authCode
-                )
+    ): Result<Unit> = try {
+        ownerRemoteDataSource.changePasswordVerificationCode(
+            OwnerVerificationCodeRequest(
+                address = email,
+                certificationCode = authCode
             )
+        )
 
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            e.httpExceptionMapper()
-        } catch (t: CancellationException) {
-            throw t
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        e.httpExceptionMapper()
+    } catch (t: CancellationException) {
+        throw t
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     override suspend fun changePassword(
         email: String,
         password: String
-    ): Result<Unit> {
-        return try {
-            ownerRemoteDataSource.ownerChangePassword(
-                OwnerChangePasswordRequest(
-                    address = email,
-                    password = password
-                )
+    ): Result<Unit> = try {
+        ownerRemoteDataSource.ownerChangePassword(
+            OwnerChangePasswordRequest(
+                address = email,
+                password = password
             )
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            e.httpExceptionMapper()
-        } catch (t: CancellationException) {
-            throw t
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+        )
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        e.httpExceptionMapper()
+    } catch (t: CancellationException) {
+        throw t
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
-    override suspend fun requestSmsVerification(phoneNumber: String) {
-        return try {
-            ownerRemoteDataSource.changePasswordVerificationSms(
-                VerificationSmsRequest(
-                    phoneNumber = phoneNumber
-                )
+    override suspend fun requestSmsVerification(phoneNumber: String) = try {
+        ownerRemoteDataSource.changePasswordVerificationSms(
+            VerificationSmsRequest(
+                phoneNumber = phoneNumber
             )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: HttpException) {
-            if (e.code() == 400) {
-                throw OwnerError.NotValidPhoneNumberException
-            } else if (e.code() == 404) {
-                throw OwnerError.NotExistsPhoneNumberException
-            } else {
-                throw e
-            }
-        } catch (e: Exception) {
+        )
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: HttpException) {
+        if (e.code() == 400) {
+            throw OwnerError.NotValidPhoneNumberException
+        } else if (e.code() == 404) {
+            throw OwnerError.NotExistsPhoneNumberException
+        } else {
             throw e
         }
+    } catch (e: Exception) {
+        throw e
     }
 
     override suspend fun authenticateSmsCode(
         phoneNumber: String,
         authCode: String
-    ): Result<Unit> {
-        return try {
-            ownerRemoteDataSource.changePasswordVerificationSmsCode(
-                VerificationCodeSmsRequest(
-                    phoneNumber = phoneNumber,
-                    certificationCode = authCode
-                )
+    ): Result<Unit> = try {
+        ownerRemoteDataSource.changePasswordVerificationSmsCode(
+            VerificationCodeSmsRequest(
+                phoneNumber = phoneNumber,
+                certificationCode = authCode
             )
+        )
 
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            e.httpExceptionMapper()
-        } catch (t: CancellationException) {
-            throw t
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        e.httpExceptionMapper()
+    } catch (t: CancellationException) {
+        throw t
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
     override suspend fun changePasswordSms(
         phoneNumber: String,
         password: String
-    ): Result<Unit> {
-        return try {
-            ownerRemoteDataSource.ownerChangePasswordSms(
-                OwnerChangePasswordSmsRequest(
-                    phoneNumber = phoneNumber,
-                    password = password
-                )
+    ): Result<Unit> = try {
+        ownerRemoteDataSource.ownerChangePasswordSms(
+            OwnerChangePasswordSmsRequest(
+                phoneNumber = phoneNumber,
+                password = password
             )
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            e.httpExceptionMapper()
-        } catch (t: CancellationException) {
-            throw t
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+        )
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        e.httpExceptionMapper()
+    } catch (t: CancellationException) {
+        throw t
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

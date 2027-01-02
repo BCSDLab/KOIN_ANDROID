@@ -20,50 +20,45 @@ data class ArticleV2Response(
     @SerializedName("attachments") val attachments: List<AttachmentResponse>?,
     @SerializedName("url") val url: String?
 ) {
-    fun toArticleHeader() =
-        ArticleHeader(
-            id = id ?: 0,
-            boardId = boardId ?: 0,
-            title = title ?: "",
-            author = author ?: "",
-            viewCount = viewCount ?: 0,
-            registeredAt = registeredAt ?: "",
-            updatedAt = updatedAt ?: ""
-        )
+    fun toArticleHeader() = ArticleHeader(
+        id = id ?: 0,
+        boardId = boardId ?: 0,
+        title = title ?: "",
+        author = author ?: "",
+        viewCount = viewCount ?: 0,
+        registeredAt = registeredAt ?: "",
+        updatedAt = updatedAt ?: ""
+    )
 
-    fun toArticle() =
-        Article(
-            header = toArticleHeader(),
-            aiSummary = aiSummary?.toArticleAiSummary(),
-            content = content ?: "",
-            prevArticleId = prevArticleId,
-            nextArticleId = nextArticleId,
-            attachments = attachments?.map { it.toAttachment() } ?: emptyList(),
-            url = url ?: ""
-        )
+    fun toArticle() = Article(
+        header = toArticleHeader(),
+        aiSummary = aiSummary?.toArticleAiSummary(),
+        content = content ?: "",
+        prevArticleId = prevArticleId,
+        nextArticleId = nextArticleId,
+        attachments = attachments?.map { it.toAttachment() } ?: emptyList(),
+        url = url ?: ""
+    )
 }
 
 data class AiSummaryResponse(
     @SerializedName("status") val status: String,
     @SerializedName("items") val items: List<SummaryItem>
 ) {
-    fun toArticleAiSummary() =
-        ArticleAiSummary(
-            status = status,
-            summaryItems = items.toSummaryItems()
-        )
+    fun toArticleAiSummary() = ArticleAiSummary(
+        status = status,
+        summaryItems = items.toSummaryItems()
+    )
 
     data class SummaryItem(
         @SerializedName("icon") val icon: String,
         @SerializedName("text") val text: String
     ) {
-        fun toSummaryItem() =
-            ArticleAiSummary.SummaryItem(
-                icon = icon,
-                text = text
-            )
+        fun toSummaryItem() = ArticleAiSummary.SummaryItem(
+            icon = icon,
+            text = text
+        )
     }
 
-    private fun List<SummaryItem>.toSummaryItems() =
-        this.map { it.toSummaryItem() }
+    private fun List<SummaryItem>.toSummaryItems() = this.map { it.toSummaryItem() }
 }

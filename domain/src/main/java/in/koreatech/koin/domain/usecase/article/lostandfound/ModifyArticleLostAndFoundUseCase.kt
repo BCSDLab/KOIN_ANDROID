@@ -14,15 +14,13 @@ class ModifyArticleLostAndFoundUseCase @Inject constructor(
         content: String?,
         newImage: List<String>?,
         deleteImageIds: List<Int>?
-    ): Result<Unit> {
-        return articleRepository.modifyArticleLostAndFound(
-            articleId,
-            category,
-            foundPlace.ifBlank { "장소 미상" },
-            foundDate,
-            content,
-            newImage,
-            deleteImageIds
-        )
-    }
+    ): Result<Unit> = articleRepository.modifyArticleLostAndFound(
+        articleId,
+        category,
+        foundPlace.ifBlank { "장소 미상" },
+        foundDate,
+        content,
+        newImage,
+        deleteImageIds
+    )
 }

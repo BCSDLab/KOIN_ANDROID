@@ -9,7 +9,5 @@ class DeleteTimetableFrameLectureUseCase @Inject constructor(
     suspend operator fun invoke(
         frameId: Int,
         lectureId: Int
-    ): Result<Unit> {
-        return timetableRepository.deleteTimetableFrameLecture(frameId, lectureId)
-    }
+    ): Result<Unit> = timetableRepository.deleteTimetableFrameLecture(frameId, lectureId)
 }

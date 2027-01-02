@@ -10,10 +10,8 @@ enum class OrderOption(@StringRes val stringResId: Int) {
     RATING(R.string.store_order_option_rating_desc)
 }
 
-fun OrderOption.toStoreSorter(): StoreSorter {
-    return when (this) {
-        OrderOption.NONE -> StoreSorter.NONE
-        OrderOption.COUNT -> StoreSorter.COUNT
-        OrderOption.RATING -> StoreSorter.RATING
-    }
+fun OrderOption.toStoreSorter(): StoreSorter = when (this) {
+    OrderOption.NONE -> StoreSorter.NONE
+    OrderOption.COUNT -> StoreSorter.COUNT
+    OrderOption.RATING -> StoreSorter.RATING
 }

@@ -10,7 +10,5 @@ import javax.inject.Inject
 class TokenErrorHandlerImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : TokenErrorHandler {
-    override fun handleLogoutError(throwable: Throwable): ErrorHandler {
-        return ErrorHandler(context.getString(R.string.error_failed_logout))
-    }
+    override fun handleLogoutError(throwable: Throwable): ErrorHandler = ErrorHandler(context.getString(R.string.error_failed_logout))
 }

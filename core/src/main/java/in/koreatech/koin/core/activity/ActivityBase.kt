@@ -14,7 +14,9 @@ import com.google.firebase.analytics.logEvent
 import `in`.koreatech.koin.core.progressdialog.CustomProgressDialog
 import `in`.koreatech.koin.core.progressdialog.IProgressDialog
 
-abstract class ActivityBase : AppCompatActivity, IProgressDialog {
+abstract class ActivityBase :
+    AppCompatActivity,
+    IProgressDialog {
     constructor() : super()
     constructor(
         @LayoutRes contentLayoutId: Int

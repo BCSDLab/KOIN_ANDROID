@@ -16,7 +16,8 @@ import org.orbitmvi.orbit.viewmodel.container
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val getTeamRecruitmentProfileUseCase: GetTeamRecruitmentProfileUseCase
-) : ViewModel(), ContainerHost<ProfileState, ProfileSideEffect> {
+) : ViewModel(),
+    ContainerHost<ProfileState, ProfileSideEffect> {
 
     override val container = container<ProfileState, ProfileSideEffect>(ProfileState())
 

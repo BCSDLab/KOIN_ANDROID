@@ -6,9 +6,7 @@ import javax.inject.Inject
 class BannerLocalDataSource @Inject constructor(
     private val bannerDataStore: BannerDataStore
 ) {
-    suspend fun getBannerRefusalDate(): Int {
-        return bannerDataStore.getBannerRefusalDate()
-    }
+    suspend fun getBannerRefusalDate(): Int = bannerDataStore.getBannerRefusalDate()
 
     suspend fun saveBannerRefusalDate(date: Int) {
         bannerDataStore.saveBannerRefusalDate(date)

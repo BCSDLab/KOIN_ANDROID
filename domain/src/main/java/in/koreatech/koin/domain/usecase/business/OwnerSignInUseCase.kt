@@ -15,15 +15,13 @@ class OwnerSignInUseCase @Inject constructor(
     suspend operator fun invoke(
         phoneNumber: String,
         password: String
-    ): Pair<Unit?, ErrorHandler?> {
-        return try {
-            val authToken = userRepository.getOwnerToken(phoneNumber, password.toSHA256())
-            tokenRepository.saveAccessToken(authToken.token)
-            tokenRepository.saveOwnerAccessToken(authToken.token)
-            tokenRepository.saveRefreshToken(authToken.refreshToken)
-            Unit to null
-        } catch (throwable: Throwable) {
-            null to userErrorHandler.handleGetTokenError(throwable)
-        }
+    ): Pair<Unit?, ErrorHandler?> = try {
+        val authToken = userRepository.getOwnerToken(phoneNumber, password.toSHA256())
+        tokenRepository.saveAccessToken(authToken.token)
+        tokenRepository.saveOwnerAccessToken(authToken.token)
+        tokenRepository.saveRefreshToken(authToken.refreshToken)
+        Unit to null
+    } catch (throwable: Throwable) {
+        null to userErrorHandler.handleGetTokenError(throwable)
     }
 }

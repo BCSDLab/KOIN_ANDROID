@@ -13,15 +13,13 @@ class ModifyShopInfoUseCase @Inject constructor(
     suspend operator fun invoke(
         shopId: Int,
         storeDetailInfo: StoreDetailInfo
-    ): ErrorHandler? {
-        return try {
-            storeRepository.modifyOwnerShopInfo(
-                shopId,
-                storeDetailInfo
-            )
-            null
-        } catch (throwable: Throwable) {
-            errorHandler.handleModifyOwnerShopInfoError(throwable)
-        }
+    ): ErrorHandler? = try {
+        storeRepository.modifyOwnerShopInfo(
+            shopId,
+            storeDetailInfo
+        )
+        null
+    } catch (throwable: Throwable) {
+        errorHandler.handleModifyOwnerShopInfoError(throwable)
     }
 }

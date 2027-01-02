@@ -30,7 +30,8 @@ class CartEditViewModel @Inject constructor(
     private val getCartItemEditUseCase: GetCartItemEditUseCase,
     private val getCartItemsCountUseCase: GetCartItemsCountUseCase,
     private val updateCartItemUseCase: UpdateCartItemUseCase
-) : ViewModel(), ContainerHost<CartEditState, CartEditSideEffect> {
+) : ViewModel(),
+    ContainerHost<CartEditState, CartEditSideEffect> {
     override val container = container<CartEditState, CartEditSideEffect>(CartEditState()) {
         val cartMenuItemId = savedStateHandle.get<Int>(CART_MENU_ITEM_ID)
 

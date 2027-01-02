@@ -18,13 +18,10 @@ enum class RecruitmentCategory(
     companion object {
         val ALL: ImmutableList<RecruitmentCategory> = entries.toImmutableList()
 
-        fun from(value: String): RecruitmentCategory =
-            entries.firstOrNull { it.apiValue == value } ?: ETC
+        fun from(value: String): RecruitmentCategory = entries.firstOrNull { it.apiValue == value } ?: ETC
     }
 }
 
-fun String.toRecruitmentCategory(): RecruitmentCategory =
-    RecruitmentCategory.entries.firstOrNull { it.name == this } ?: RecruitmentCategory.ETC
+fun String.toRecruitmentCategory(): RecruitmentCategory = RecruitmentCategory.entries.firstOrNull { it.name == this } ?: RecruitmentCategory.ETC
 
-fun String.toDateRange(endDate: String): String =
-    "${replace("-", ".")} ~ ${endDate.replace("-", ".")}"
+fun String.toDateRange(endDate: String): String = "${replace("-", ".")} ~ ${endDate.replace("-", ".")}"

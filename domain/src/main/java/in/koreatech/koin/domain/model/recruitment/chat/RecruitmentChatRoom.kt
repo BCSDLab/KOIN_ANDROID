@@ -15,8 +15,7 @@ enum class RecruitmentChatRoomType {
     UNKNOWN;
 
     companion object {
-        fun fromString(value: String): RecruitmentChatRoomType =
-            entries.find { it.name == value } ?: UNKNOWN
+        fun fromString(value: String): RecruitmentChatRoomType = entries.find { it.name == value } ?: UNKNOWN
     }
 }
 

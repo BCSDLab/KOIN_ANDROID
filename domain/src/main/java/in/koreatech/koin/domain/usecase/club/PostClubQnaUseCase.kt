@@ -10,7 +10,5 @@ class PostClubQnaUseCase @Inject constructor(
         clubId: Int,
         parentId: Int?,
         content: String
-    ): Result<Unit> {
-        return clubRepository.postClubQna(clubId, parentId, content)
-    }
+    ): Result<Unit> = clubRepository.postClubQna(clubId, parentId, content)
 }

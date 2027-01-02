@@ -34,7 +34,8 @@ class StoreNearbyViewModel @Inject constructor(
     private val getCartItemsCountUseCase: GetCartItemsCountUseCase,
     private val getNearbyShopUseCase: GetNearbyShopUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<StoreNearbyState, StoreNearbySideEffect> {
+) : ViewModel(),
+    ContainerHost<StoreNearbyState, StoreNearbySideEffect> {
     override val container = container<StoreNearbyState, StoreNearbySideEffect>(StoreNearbyState())
 
     init {

@@ -216,17 +216,13 @@ class RecruitmentMainViewModel @Inject constructor(
         }
     }
 
-    fun selectPendingStatus(status: RecruitmentStatus?) =
-        updatePendingFilter { it.copy(selectedStatus = status) }
+    fun selectPendingStatus(status: RecruitmentStatus?) = updatePendingFilter { it.copy(selectedStatus = status) }
 
-    fun selectPendingSort(sort: RecruitmentSort) =
-        updatePendingFilter { it.copy(selectedSort = sort) }
+    fun selectPendingSort(sort: RecruitmentSort) = updatePendingFilter { it.copy(selectedSort = sort) }
 
-    fun togglePendingCategory(category: RecruitmentCategory?) =
-        updatePendingFilter { it.copy(selectedCategories = it.selectedCategories.toggle(category)) }
+    fun togglePendingCategory(category: RecruitmentCategory?) = updatePendingFilter { it.copy(selectedCategories = it.selectedCategories.toggle(category)) }
 
-    fun selectPendingLocation(location: RecruitmentLocation?) =
-        updatePendingFilter { it.copy(selectedLocation = location) }
+    fun selectPendingLocation(location: RecruitmentLocation?) = updatePendingFilter { it.copy(selectedLocation = location) }
 
     fun resetPendingFilter() = updatePendingFilter { RecruitmentFilterState() }
 
@@ -237,21 +233,18 @@ class RecruitmentMainViewModel @Inject constructor(
 
     fun removeStatusFilter() = updateFilter { it.copy(selectedStatus = null) }
 
-    fun removeCategoryFilter(category: RecruitmentCategory) =
-        updateFilter { it.copy(selectedCategories = (it.selectedCategories - category).toPersistentList()) }
+    fun removeCategoryFilter(category: RecruitmentCategory) = updateFilter { it.copy(selectedCategories = (it.selectedCategories - category).toPersistentList()) }
 
     fun removeLocationFilter() = updateFilter { it.copy(selectedLocation = null) }
 
-    private fun updatePendingFilter(transform: (RecruitmentFilterState) -> RecruitmentFilterState) =
-        blockingIntent {
-            reduce { state.copy(pendingFilterState = transform(state.pendingFilterState)) }
-        }
+    private fun updatePendingFilter(transform: (RecruitmentFilterState) -> RecruitmentFilterState) = blockingIntent {
+        reduce { state.copy(pendingFilterState = transform(state.pendingFilterState)) }
+    }
 
-    private fun updateFilter(transform: (RecruitmentFilterState) -> RecruitmentFilterState) =
-        intent {
-            reduce { state.copy(filterState = transform(state.filterState)) }
-            fetchRecruitmentsSub()
-        }
+    private fun updateFilter(transform: (RecruitmentFilterState) -> RecruitmentFilterState) = intent {
+        reduce { state.copy(filterState = transform(state.filterState)) }
+        fetchRecruitmentsSub()
+    }
 
     companion object {
         private const val SEARCH_DEBOUNCE_MILLIS = 300L

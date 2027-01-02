@@ -41,7 +41,8 @@ class LostAndFoundListViewModel @Inject constructor(
     private val fetchLostAndFoundArticlePaginationV2UseCase: FetchLostAndFoundArticlePaginationV2UseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase,
     private val fetchLostItemKeywordUseCase: FetchLostItemKeywordUseCase
-) : ViewModel(), ContainerHost<LostAndFoundListState, LostAndFoundListSideEffect> {
+) : ViewModel(),
+    ContainerHost<LostAndFoundListState, LostAndFoundListSideEffect> {
     override val container: Container<LostAndFoundListState, LostAndFoundListSideEffect> = container(
         initialState = LostAndFoundListState()
     )

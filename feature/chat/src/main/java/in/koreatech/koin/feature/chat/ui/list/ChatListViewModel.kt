@@ -25,7 +25,8 @@ import timber.log.Timber
 class ChatListViewModel @Inject constructor(
     private val getUserStatusUseCase: GetUserStatusUseCase,
     private val subscribeChatRoomsUseCase: SubscribeChatRoomsUseCase
-) : ViewModel(), ContainerHost<ChatListState, ChatListSideEffect> {
+) : ViewModel(),
+    ContainerHost<ChatListState, ChatListSideEffect> {
     override val container = container<ChatListState, ChatListSideEffect>(ChatListState())
 
     private var isChatListVisible = false

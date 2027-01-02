@@ -22,7 +22,6 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include ':koin', ':core'
 include ':data'
 include ':domain'
-include ':business'
 include ':core:notification'
 include ':core:navigation'
 include ':core:onboarding'

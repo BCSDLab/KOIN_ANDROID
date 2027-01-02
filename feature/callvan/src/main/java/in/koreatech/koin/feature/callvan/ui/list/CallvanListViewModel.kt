@@ -59,7 +59,8 @@ class CallvanListViewModel @Inject constructor(
     private val onboardingManager: OnboardingManager,
     private val getNotificationPermissionInfoUseCase: GetNotificationPermissionInfoUseCase,
     private val updateNotificationSubscriptionUseCase: UpdateNotificationSubscriptionUseCase
-) : ViewModel(), ContainerHost<CallvanListState, CallvanListSideEffect> {
+) : ViewModel(),
+    ContainerHost<CallvanListState, CallvanListSideEffect> {
 
     override val container = container<CallvanListState, CallvanListSideEffect>(
         CallvanListState()

@@ -41,31 +41,25 @@ internal fun formatDepartureTime(
     daytime: String,
     hour: String,
     minute: String
-): String {
-    return "$date $daytime $hour:${minute.padStart(2, '0')}"
-}
+): String = "$date $daytime $hour:${minute.padStart(2, '0')}"
 
 /**
  * [LocalDateTime]을 yyyy-MM-dd 형식으로 변환.
  *
  * ex) 2024-11-11
  */
-internal fun LocalDateTime.formatUpdatedTime(): String {
-    return this.format(
-        DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    )
-}
+internal fun LocalDateTime.formatUpdatedTime(): String = this.format(
+    DateTimeFormatter.ofPattern("yyyy-MM-dd")
+)
 
 /**
  * [LocalTime]을 a hh:mm 형식으로 변환.
  *
  * ex) 오후 10:30
  */
-internal fun LocalTime.formatTime(): String {
-    return this.format(
-        DateTimeFormatter.ofPattern("a hh:mm")
-    )
-}
+internal fun LocalTime.formatTime(): String = this.format(
+    DateTimeFormatter.ofPattern("a hh:mm")
+)
 
 /**
  * [LocalTime] 비교하여 지난 시간을 표시.
@@ -93,6 +87,4 @@ internal fun LocalTime.formatBeforeTime(compareTo: LocalTime): String {
  * ex) 2024년 9월 2일
  */
 @Composable
-internal fun LocalDate.formatPeriod(): String {
-    return stringResource(R.string.bus_period_format, year, monthValue, dayOfMonth)
-}
+internal fun LocalDate.formatPeriod(): String = stringResource(R.string.bus_period_format, year, monthValue, dayOfMonth)

@@ -21,17 +21,15 @@ class PreSignedUrlRepositoryImpl @Inject constructor(
         inputStream: InputStream,
         mediaType: String,
         mediaSize: Long
-    ): Result<Unit> {
-        return try {
-            val file = S3RequestBody(inputStream, mediaType.toMediaType(), mediaSize)
-            preSignedUrlRemoteDataSource.putPreSignedUrl(url, file)
+    ): Result<Unit> = try {
+        val file = S3RequestBody(inputStream, mediaType.toMediaType(), mediaSize)
+        preSignedUrlRemoteDataSource.putPreSignedUrl(url, file)
 
-            Result.success(Unit)
-        } catch (e: HttpException) {
-            Result.failure(e)
-        } catch (t: Throwable) {
-            Result.failure(t)
-        }
+        Result.success(Unit)
+    } catch (e: HttpException) {
+        Result.failure(e)
+    } catch (t: Throwable) {
+        Result.failure(t)
     }
 
     override suspend fun uploadFile(
@@ -39,10 +37,8 @@ class PreSignedUrlRepositoryImpl @Inject constructor(
         imageUri: String,
         mediaType: String,
         mediaSize: Long
-    ): Result<Unit> {
-        return suspendRunCatching {
-            val file = uploadImageLocalDataSource.uriToBitmap(imageUri, mediaSize).toRequestBody(mediaType.toMediaTypeOrNull())
-            preSignedUrlRemoteDataSource.putPreSignedUrl(url, file)
-        }
+    ): Result<Unit> = suspendRunCatching {
+        val file = uploadImageLocalDataSource.uriToBitmap(imageUri, mediaSize).toRequestBody(mediaType.toMediaTypeOrNull())
+        preSignedUrlRemoteDataSource.putPreSignedUrl(url, file)
     }
 }

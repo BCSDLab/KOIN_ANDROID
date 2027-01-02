@@ -13,8 +13,6 @@ fun ImmutableList<SkillEntry>.withNewSkill(): ImmutableList<SkillEntry> {
     return (this + SkillEntry(id = nextId, text = "")).toPersistentList()
 }
 
-fun ImmutableList<SkillEntry>.withSkillText(id: Long, text: String): ImmutableList<SkillEntry> =
-    map { skill -> if (skill.id == id) skill.copy(text = text) else skill }.toPersistentList()
+fun ImmutableList<SkillEntry>.withSkillText(id: Long, text: String): ImmutableList<SkillEntry> = map { skill -> if (skill.id == id) skill.copy(text = text) else skill }.toPersistentList()
 
-fun ImmutableList<SkillEntry>.withoutSkill(id: Long): ImmutableList<SkillEntry> =
-    filterNot { it.id == id }.toPersistentList()
+fun ImmutableList<SkillEntry>.withoutSkill(id: Long): ImmutableList<SkillEntry> = filterNot { it.id == id }.toPersistentList()

@@ -7,7 +7,5 @@ import javax.inject.Inject
 class RequestEmailVerificationUseCase @Inject constructor(
     private val userRepository: UserRepository
 ) {
-    suspend operator fun invoke(email: String): Result<CodeCount> {
-        return userRepository.requestEmailVerification(email)
-    }
+    suspend operator fun invoke(email: String): Result<CodeCount> = userRepository.requestEmailVerification(email)
 }

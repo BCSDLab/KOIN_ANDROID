@@ -12,11 +12,11 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
-open class BaseViewModel() : ViewModel() {
-    protected val _isLoading = MutableLiveData(false)
-    val isLoading: LiveData<Boolean> get() = _isLoading
+open class BaseViewModel : ViewModel() {
+    protected val mutableIsLoading = MutableLiveData(false)
+    val isLoading: LiveData<Boolean> get() = mutableIsLoading
 
-    protected val _errorToast = SingleLiveEvent<String>()
+    private val _errorToast = SingleLiveEvent<String>()
     val errorToast: LiveData<String> get() = _errorToast
 
     fun CoroutineScope.launchWithLoading(
@@ -28,7 +28,7 @@ open class BaseViewModel() : ViewModel() {
         context,
         start
     ) {
-        _isLoading.value = true
+        mutableIsLoading.value = true
         try {
             if (ignoreCancellationException) {
                 ignoreCancellationException { block() }
@@ -36,7 +36,7 @@ open class BaseViewModel() : ViewModel() {
                 block()
             }
         } finally {
-            _isLoading.value = false
+            mutableIsLoading.value = false
         }
     }
 
@@ -49,7 +49,7 @@ open class BaseViewModel() : ViewModel() {
         context,
         start
     ) {
-        _isLoading.value = true
+        mutableIsLoading.value = true
         try {
             if (ignoreCancellationException) {
                 ignoreCancellationException { block() }
@@ -57,7 +57,7 @@ open class BaseViewModel() : ViewModel() {
                 block()
             }
         } finally {
-            _isLoading.value = false
+            mutableIsLoading.value = false
         }
     }
 

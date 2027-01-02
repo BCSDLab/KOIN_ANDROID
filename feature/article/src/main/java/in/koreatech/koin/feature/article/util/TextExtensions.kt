@@ -121,14 +121,12 @@ fun SpannableStringBuilder.setFontSize(start: Int, end: Int, styles: Map<CssAttr
     }
 }
 
-fun String?.parseTextAlignment(): Int {
-    return when (this) {
-        "left" -> View.TEXT_ALIGNMENT_VIEW_START
-        "start" -> View.TEXT_ALIGNMENT_VIEW_START
-        "center" -> View.TEXT_ALIGNMENT_CENTER
-        "right" -> View.TEXT_ALIGNMENT_VIEW_END
-        "end" -> View.TEXT_ALIGNMENT_VIEW_END
-        "justify" -> View.TEXT_ALIGNMENT_GRAVITY
-        else -> View.TEXT_ALIGNMENT_GRAVITY
-    }
+fun String?.parseTextAlignment(): Int = when (this) {
+    "left" -> View.TEXT_ALIGNMENT_VIEW_START
+    "start" -> View.TEXT_ALIGNMENT_VIEW_START
+    "center" -> View.TEXT_ALIGNMENT_CENTER
+    "right" -> View.TEXT_ALIGNMENT_VIEW_END
+    "end" -> View.TEXT_ALIGNMENT_VIEW_END
+    "justify" -> View.TEXT_ALIGNMENT_GRAVITY
+    else -> View.TEXT_ALIGNMENT_GRAVITY
 }

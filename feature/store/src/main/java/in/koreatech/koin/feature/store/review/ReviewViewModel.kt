@@ -35,7 +35,8 @@ class ReviewViewModel @Inject constructor(
     private val getStoreReviewUseCase: GetStoreReviewUseCase,
     private val deleteReviewUseCase: DeleteReviewUseCase,
     private val getUserStatusUseCase: GetUserStatusUseCase
-) : ViewModel(), ContainerHost<ReviewState, ReviewSideEffect> {
+) : ViewModel(),
+    ContainerHost<ReviewState, ReviewSideEffect> {
     override val container = container<ReviewState, ReviewSideEffect>(ReviewState()) {
         val route = savedStateHandle.toRoute<StoreReviewNavType.StoreReviewHome>(
             typeMap = mapOf(typeOf<StoreNavigationData>() to StoreNavigationDataType)

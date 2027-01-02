@@ -25,7 +25,8 @@ class NotificationViewModel @Inject constructor(
     private val updateNotificationsReadByIdUseCase: UpdateNotificationsReadByIdUseCase,
     private val deleteNotificationUseCase: DeleteNotificationUseCase,
     private val deleteNotificationsUseCase: DeleteNotificationsUseCase
-) : ViewModel(), ContainerHost<NotificationState, NotificationSideEffect> {
+) : ViewModel(),
+    ContainerHost<NotificationState, NotificationSideEffect> {
     override val container = container<NotificationState, NotificationSideEffect>(NotificationState()) {
         observeNotifications()
     }

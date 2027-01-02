@@ -26,10 +26,8 @@ class GetNearbyShopUseCase @Inject constructor(
 
 private fun List<Shop>.orderByStoreSorter(
     storeSorter: StoreSorter
-): List<Shop> {
-    return when (storeSorter) {
-        StoreSorter.NONE -> this
-        StoreSorter.COUNT -> sortedByDescending { it.reviewCount }
-        StoreSorter.RATING -> sortedByDescending { it.ratingAverage }
-    }
+): List<Shop> = when (storeSorter) {
+    StoreSorter.NONE -> this
+    StoreSorter.COUNT -> sortedByDescending { it.reviewCount }
+    StoreSorter.RATING -> sortedByDescending { it.ratingAverage }
 }

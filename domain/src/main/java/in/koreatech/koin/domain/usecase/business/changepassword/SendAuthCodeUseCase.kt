@@ -10,18 +10,16 @@ import kotlinx.coroutines.CancellationException
 class SendAuthCodeUseCase @Inject constructor(
     private val ownerChangePasswordRepository: OwnerChangePasswordRepository
 ) {
-    suspend operator fun invoke(email: String): Result<ChangePasswordContinuationState> {
-        return try {
-            when {
-                email == "" -> Result.failure(ChangePasswordExceptionState.ToastNullEmail)
-                email.isOwnerNotEmailValid() -> Result.failure(ChangePasswordExceptionState.ToastIsNotEmail)
-                else ->
-                    ownerChangePasswordRepository.requestEmailVerification(
-                        email = email
-                    ).map { ChangePasswordContinuationState.AuthCodeSent }
-            }
-        } catch (t: CancellationException) {
-            throw t
+    suspend operator fun invoke(email: String): Result<ChangePasswordContinuationState> = try {
+        when {
+            email == "" -> Result.failure(ChangePasswordExceptionState.ToastNullEmail)
+            email.isOwnerNotEmailValid() -> Result.failure(ChangePasswordExceptionState.ToastIsNotEmail)
+            else ->
+                ownerChangePasswordRepository.requestEmailVerification(
+                    email = email
+                ).map { ChangePasswordContinuationState.AuthCodeSent }
         }
+    } catch (t: CancellationException) {
+        throw t
     }
 }
